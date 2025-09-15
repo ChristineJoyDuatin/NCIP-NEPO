@@ -36,9 +36,10 @@
                 <li class="nav-item {{ request()->routeIs('applicant.profile') ? 'active' : '' }}">
                     <a class="nav-link" href="{{ route('applicant.profile') }}"><i class="fas fa-user"></i> Profile</a>
                 </li>
-                <li class="nav-item {{ request()->routeIs('applicant.coc') || request()->routeIs('applicant.coc.form') ? 'active' : '' }}">
-                    <a href="{{ route('applicant.coc') }}">COC Application</a>
-                </li>  
+                        <a class="nav-link" href="{{ route('applicant.coc.application') }}">
+                        <i class="fas fa-file-alt"></i> COC Application
+                        </a>
+
             </ul>
         <div class="logout mt-auto p-3 text-center">
             <form method="POST" action="{{ route('logout') }}">

@@ -4,14 +4,16 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use App\Models\IPRecord;
-use App\Models\User; // ✅ idagdag para sa accounts
+use App\Models\User;
+use App\Models\IpAccount; // 🔹 For archived applicants
 use Illuminate\Support\Facades\Response;
 
 class IPRecordController extends Controller
 {
+    // -------------------- Listing IP Records --------------------
     public function index(Request $request)
     {
-        $query = IPRecord::where('is_archived', false);
+        $query = IPRecord::query();
 
         if ($request->filled('search')) {
             $query->where(function ($q) use ($request) {
@@ -35,26 +37,40 @@ class IPRecordController extends Controller
         return view('admin.ip_records.index', compact('records', 'municipalities', 'ipGroups'));
     }
 
-    public function archive()
-    {
-        // 📌 Archived IP Records
-        $records = IPRecord::where('is_archived', true)->paginate(10);
-
-        // 📌 Archived Accounts (Soft Deleted Users)
-        $accounts = User::onlyTrashed()->paginate(10);
-
-        return view('admin.ip_records.archive', compact('records', 'accounts'));
-    }
-
-    public function restore($id)
+    // -------------------- Archive / Soft Delete --------------------
+    public function archive($id)
     {
         $record = IPRecord::findOrFail($id);
-        $record->is_archived = false;
-        $record->save();
+        $record->delete(); // Soft delete
 
-        return redirect()->route('ip_records.archive')->with('success', 'IP Record restored successfully.');
+        return redirect()->route('admin.archive.ip_records')
+            ->with('success', 'IP Record archived successfully.');
     }
 
+    // -------------------- Restore Archived Record --------------------
+    public function restore($id)
+    {
+        $record = IPRecord::onlyTrashed()->findOrFail($id);
+        $record->restore();
+
+        return redirect()->route('admin.archive.ip_records')
+            ->with('success', 'IP Record restored successfully.');
+    }
+
+    // -------------------- View All Archived Records --------------------
+ // Show all archived IP records
+public function archivedRecords()
+{
+    $records = IPRecord::onlyTrashed()->paginate(10);
+    $staffAdminAccounts = User::onlyTrashed()
+                              ->whereIn('role', ['admin','staff'])
+                              ->paginate(10, ['*'], 'staffAdminPage');
+    $ipAccounts = IpAccount::onlyTrashed()->paginate(10, ['*'], 'ipPage');
+
+    return view('admin.archive.index', compact('records', 'staffAdminAccounts', 'ipAccounts'));
+}
+
+    // -------------------- CRUD Methods --------------------
     public function create()
     {
         return view('admin.ip_records.create');
@@ -62,36 +78,12 @@ class IPRecordController extends Controller
 
     public function store(Request $request)
     {
-        $validated = $request->validate([
-            'first_name' => 'required|string|max:255',
-            'last_name' => 'required|string|max:255',
-            'sex' => 'required|string|max:10',
-            'ip_group' => 'required|string|max:100',
-            'birth_date' => 'required|date',
-            'origin_province' => 'nullable|string|max:100',
-            'origin_municipality' => 'nullable|string|max:100',
-            'origin_barangay' => 'nullable|string|max:100',
-            'census_date' => 'required|date',
-            'province' => 'required|string|max:100',
-            'municipality' => 'required|string|max:100',
-            'barangay' => 'required|string|max:100',
-            'civil_status' => 'required|string|max:50',
-            'religion' => 'required|string|max:100',
-            'ncip_number' => 'required|string|max:100',
-            'occupation' => 'required|string|max:100',
-            'income' => 'nullable|string|max:100',
-            'pwd' => 'nullable|string|max:100',
-            'educational_level' => 'required|string|max:50',
-            'degree' => 'nullable|string|max:100',
-            'image' => 'nullable|image|mimes:jpeg,png,jpg|max:2048',
-        ]);
+        $validated = $this->validateRecord($request);
 
         if ($request->hasFile('image')) {
             $filename = time() . '_' . $request->file('image')->getClientOriginalName();
             $validated['image'] = $request->file('image')->storeAs('uploads/images', $filename, 'public');
         }
-
-        $validated['is_archived'] = false;
 
         IPRecord::create($validated);
 
@@ -113,30 +105,7 @@ class IPRecordController extends Controller
     public function update(Request $request, $id)
     {
         $record = IPRecord::findOrFail($id);
-
-        $validated = $request->validate([
-            'first_name' => 'required|string|max:255',
-            'last_name' => 'required|string|max:255',
-            'sex' => 'required|string|max:10',
-            'ip_group' => 'required|string|max:100',
-            'birth_date' => 'required|date',
-            'origin_province' => 'required|string|max:100',
-            'origin_municipality' => 'required|string|max:100',
-            'origin_barangay' => 'required|string|max:100',
-            'census_date' => 'required|date',
-            'province' => 'required|string|max:100',
-            'municipality' => 'required|string|max:100',
-            'barangay' => 'required|string|max:100',
-            'civil_status' => 'required|string|max:50',
-            'religion' => 'required|string|max:100',
-            'ncip_number' => 'required|string|max:100',
-            'occupation' => 'required|string|max:100',
-            'income' => 'nullable|string|max:100',
-            'pwd' => 'nullable|string|max:100',
-            'educational_level' => 'required|string|max:50',
-            'degree' => 'nullable|string|max:100',
-            'image' => 'nullable|image|mimes:jpeg,png,jpg|max:2048',
-        ]);
+        $validated = $this->validateRecord($request);
 
         if ($request->hasFile('image')) {
             $filename = time() . '_' . $request->file('image')->getClientOriginalName();
@@ -151,15 +120,15 @@ class IPRecordController extends Controller
     public function destroy($id)
     {
         $record = IPRecord::findOrFail($id);
-        $record->is_archived = true;
-        $record->save();
+        $record->delete(); // Soft delete
 
         return redirect()->route('ip_records.index')->with('success', 'IP Record moved to archive.');
     }
 
+    // -------------------- Download CSV --------------------
     public function download(Request $request)
     {
-        $query = IPRecord::where('is_archived', false);
+        $query = IPRecord::query();
 
         if ($request->filled('search')) {
             $query->where(function ($q) use ($request) {
@@ -229,5 +198,33 @@ class IPRecordController extends Controller
     {
         $record = IPRecord::findOrFail($id);
         return view('admin.ip_records.transaction', compact('record'));
+    }
+
+    // -------------------- Validation Helper --------------------
+    private function validateRecord(Request $request)
+    {
+        return $request->validate([
+            'first_name' => 'required|string|max:255',
+            'last_name' => 'required|string|max:255',
+            'sex' => 'required|string|max:10',
+            'ip_group' => 'required|string|max:100',
+            'birth_date' => 'required|date',
+            'origin_province' => 'nullable|string|max:100',
+            'origin_municipality' => 'nullable|string|max:100',
+            'origin_barangay' => 'nullable|string|max:100',
+            'census_date' => 'required|date',
+            'province' => 'required|string|max:100',
+            'municipality' => 'required|string|max:100',
+            'barangay' => 'required|string|max:100',
+            'civil_status' => 'required|string|max:50',
+            'religion' => 'required|string|max:100',
+            'ncip_number' => 'required|string|max:100',
+            'occupation' => 'required|string|max:100',
+            'income' => 'nullable|string|max:100',
+            'pwd' => 'nullable|string|max:100',
+            'educational_level' => 'required|string|max:50',
+            'degree' => 'nullable|string|max:100',
+            'image' => 'nullable|image|mimes:jpeg,png,jpg|max:2048',
+        ]);
     }
 }

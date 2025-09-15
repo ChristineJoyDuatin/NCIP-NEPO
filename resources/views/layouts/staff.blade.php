@@ -12,10 +12,12 @@
 </head>
 <body>
 
+    <!-- Hamburger Toggle -->
     <div class="hamburger" onclick="toggleSidebar()">
         <i class="fas fa-bars"></i>
     </div>
 
+    <!-- Sidebar -->
     <div class="sidebar" id="sidebar">
         <div class="logo">
             <img src="{{ asset('images/ncip logo.png') }}" alt="NCIP Logo">
@@ -45,16 +47,22 @@
         </div>
     </div>
 
+    <!-- Main Content -->
     <div class="main" id="mainContent">
         <div class="topbar-wrapper">
             <div class="topbar d-flex justify-content-between align-items-center">
                 <h2>@yield('title', 'Dashboard')</h2>
                 <div class="profile d-flex align-items-center gap-2">
-                    <img src="{{ Auth::user()->profile_picture ? asset('storage/' . Auth::user()->profile_picture) : asset('assets/images/default.png') }}"
+                    @php
+                        $staff = Auth::user();
+                    @endphp
+                    <img src="{{ $staff && $staff->profile_picture 
+                        ? asset('storage/' . $staff->profile_picture) 
+                        : asset('assets/images/default.png') }}"
                          class="rounded-circle" width="40" height="40" alt="Profile">
                     <div>
-                        <strong>{{ Auth::user()->name }}</strong><br>
-                        <span>{{ ucfirst(Auth::user()->role) }}</span>
+                        <strong>{{ $staff->name ?? 'Staff Name' }}</strong><br>
+                        <span>{{ ucfirst($staff->role ?? 'Staff') }}</span>
                     </div>
                 </div>
             </div>

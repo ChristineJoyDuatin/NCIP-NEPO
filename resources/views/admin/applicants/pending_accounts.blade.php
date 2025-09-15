@@ -54,14 +54,30 @@
                         </span>
                     </td>
                     <td class="text-center">
-                        <form method="POST" action="{{ route('admin.applicants.approve', $account->id) }}" style="display:inline;">
-                            @csrf
-                            <button type="submit" class="btn btn-sm btn-success">Approve</button>
-                        </form>
-                        <form method="POST" action="{{ route('admin.applicants.decline', $account->id) }}" style="display:inline;">
-                            @csrf
-                            <button type="submit" class="btn btn-sm btn-danger">Decline</button>
-                        </form>
+                        <div class="dropdown">
+                            <button class="btn btn-sm btn-light" type="button" id="actionDropdown{{ $account->id }}" data-bs-toggle="dropdown" aria-expanded="false">
+                                <i class="bi bi-three-dots-vertical"></i>
+                            </button>
+                            <ul class="dropdown-menu" aria-labelledby="actionDropdown{{ $account->id }}">
+                                <li>
+                                    <a class="dropdown-item" href="{{ route('admin.applicants.view', $account->id) }}">
+                                        View
+                                    </a>
+                                </li>
+                                <li>
+                                    <form method="POST" action="{{ route('admin.applicants.approve', $account->id) }}">
+                                        @csrf
+                                        <button type="submit" class="dropdown-item text-success">Approve</button>
+                                    </form>
+                                </li>
+                                <li>
+                                    <form method="POST" action="{{ route('admin.applicants.decline', $account->id) }}">
+                                        @csrf
+                                        <button type="submit" class="dropdown-item text-danger">Decline</button>
+                                    </form>
+                                </li>
+                            </ul>
+                        </div>
                     </td>
                 </tr>
             @empty

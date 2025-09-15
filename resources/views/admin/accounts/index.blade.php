@@ -55,6 +55,7 @@
                         @endif
                     </td>
                     <td class="text-center">
+                        <!-- Dropdown -->
                         <div class="dropdown">
                             <button class="btn btn-sm btn-light border" data-bs-toggle="dropdown" aria-expanded="false">
                                 <i class="fas fa-ellipsis-v"></i>
@@ -71,17 +72,41 @@
                                     </a>
                                 </li>
                                 <li>
-                                    <form action="{{ route('admin.accounts.destroy', $account->id) }}" method="POST">
-                                        @csrf
-                                        @method('DELETE')
-                                        <button type="submit" class="dropdown-item text-danger"
-                                            onclick="return confirm('Are you sure you want to archive this account?')">
-                                            <i class="fas fa-archive me-2"></i> Archive
-                                        </button>
-                                    </form>
+                                    <!-- Archive Button triggers modal -->
+                                    <button class="dropdown-item text-danger" data-bs-toggle="modal" data-bs-target="#archiveModal{{ $account->id }}">
+                                        <i class="fas fa-archive me-2"></i> Archive
+                                    </button>
                                 </li>
                             </ul>
                         </div>
+
+                        <!-- Archive Confirmation Modal -->
+                        <div class="modal fade" id="archiveModal{{ $account->id }}" tabindex="-1" aria-labelledby="archiveModalLabel{{ $account->id }}" aria-hidden="true">
+                            <div class="modal-dialog modal-dialog-centered">
+                                <div class="modal-content shadow">
+                                    <div class="modal-header bg-danger text-white">
+                                        <h5 class="modal-title" id="archiveModalLabel{{ $account->id }}">
+                                            <i class="fas fa-exclamation-triangle me-1"></i> Confirm Archive
+                                        </h5>
+                                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                                    </div>
+                                    <div class="modal-body">
+                                        Are you sure you want to move <strong>{{ $account->name }}</strong> to the archive?
+                                        <br>
+                                        <small class="text-muted">This action won't delete the account permanently. It can be restored later.</small>
+                                    </div>
+                                    <div class="modal-footer">
+                                        <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
+                                        <form action="{{ route('admin.accounts.destroy', $account->id) }}" method="POST">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button type="submit" class="btn btn-danger btn-sm">Yes, Archive</button>
+                                        </form>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- End Modal -->
                     </td>
                 </tr>
             @empty

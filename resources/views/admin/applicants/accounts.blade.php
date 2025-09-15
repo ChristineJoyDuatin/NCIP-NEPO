@@ -46,21 +46,27 @@
                                 <i class="fas fa-ellipsis-v"></i>
                             </button>
                             <ul class="dropdown-menu dropdown-menu-end">
+                                <!-- ✅ View applicant details -->
                                 <li>
-                                    <a href="{{ route('admin.applicants.accounts') }}" class="dropdown-item">View</a>
+                                    <a href="{{ route('admin.applicants.view', $user->id) }}" class="dropdown-item">View</a>
                                 </li>
+
+                                <!-- ✅ Archive account -->
                                 <li>
-                                    <form action="{{ route('admin.accounts.archiveAccount', $user->id) }}" method="POST">
+                                    <form action="{{ route('admin.applicants.accounts.archive', $user->id) }}" method="POST">
                                         @csrf
                                         <button class="dropdown-item text-danger">Archive</button>
                                     </form>
+                                    
                                 </li>
                             </ul>
                         </div>
                     </td>
                 </tr>
             @empty
-                <tr><td colspan="6" class="text-center text-muted py-4">No approved accounts.</td></tr>
+                <tr>
+                    <td colspan="6" class="text-center text-muted py-4">No approved accounts.</td>
+                </tr>
             @endforelse
         </tbody>
     </table>

@@ -1,4 +1,4 @@
-<!DOCTYPE html> 
+<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
@@ -7,8 +7,6 @@
   <link rel="stylesheet" href="{{ asset('css/login.css') }}">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" rel="stylesheet">
-
-  <!-- Font Awesome CDN for icons -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
 </head>
 <body>
@@ -42,7 +40,7 @@
             </span>
           </div>
 
-          <!-- ERRORS -->
+          <!-- ERROR MESSAGES -->
           @if ($errors->any())
             <div class="error">
               @foreach ($errors->all() as $error)
@@ -51,8 +49,15 @@
             </div>
           @endif
 
-          <!-- FORGOT PASSWORD -->
-          <a href="#" class="forgot">Forgot password?</a>
+          <!-- REMEMBER ME -->
+          <div class="remember-me">
+            <label>
+              <input type="checkbox" name="remember" /> Remember me
+            </label>
+          </div>
+
+          <!-- FORGOT PASSWORD LINK -->
+          <a href="{{ route('password.request') }}" class="forgot">Forgot password?</a>
 
           <!-- LOGIN BUTTON -->
           <button type="submit">Login</button>
@@ -67,6 +72,7 @@
     </div>
   </div>
 
+  <!-- Password Toggle Script -->
   <script>
     function togglePassword() {
       const passwordInput = document.getElementById('password');

@@ -12,10 +12,10 @@
     <!-- Bootstrap CSS -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
 
-    <!-- Chart.js (Optional - for Dashboard) -->
+    <!-- Chart.js (Optional) -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
-    <!-- Alpine.js (Optional - for dynamic interactions like dropdowns) -->
+    <!-- Alpine.js (Optional) -->
     <script src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js" defer></script>
 </head>
 <body>
@@ -33,8 +33,8 @@
         </div>
 
         <ul class="nav">
-            <li class="{{ request()->routeIs('dashboard') ? 'active' : '' }}">
-                <a href="{{ route('dashboard') }}">
+            <li class="{{ request()->routeIs('admin.dashboard') ? 'active' : '' }}">
+                <a href="{{ route('admin.dashboard') }}">
                     <i class="fas fa-chart-pie"></i> Dashboard
                 </a>
             </li>
@@ -45,9 +45,17 @@
                 </a>
             </li>
 
-            <li class="{{ request()->routeIs('admin.applicants.index') ? 'active' : '' }}">
-                <a href="{{ route('admin.applicants.index') }}">
+            <li class="{{ request()->routeIs('admin.applicants.*') ? 'active' : '' }}">
+                <a href="{{ route('admin.applicants.pending') }}">
                     <i class="fas fa-users"></i> Applicant
+                </a>
+            </li>
+
+
+            <!-- Content link disabled for now -->
+            <li class="disabled">
+                <a href="#" style="pointer-events: none; opacity: 0.5;">
+                    <i class="fas fa-file-alt"></i> Content
                 </a>
             </li>
 
@@ -56,13 +64,12 @@
                     <i class="fas fa-user-shield"></i> Accounts
                 </a>
             </li>
-
-            <li class="{{ request()->routeIs('ip_records.archive') ? 'active' : '' }}">
-                <a href="{{ route('ip_records.archive') }}">
+            <li class="{{ request()->routeIs('admin.archive.ip_records') ? 'active' : '' }}">
+                <a href="{{ route('admin.archive.ip_records') }}">
                     <i class="fas fa-archive"></i> Archive
                 </a>
             </li>
-        </ul>
+
 
         <!-- Logout -->
         <div class="logout">

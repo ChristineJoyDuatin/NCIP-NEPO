@@ -26,13 +26,19 @@
             </button>
         </li>
         <li class="nav-item" role="presentation">
-            <button class="nav-link" id="accounts-tab" data-bs-toggle="tab" data-bs-target="#accounts" type="button" role="tab">
-                Accounts
+            <button class="nav-link" id="staff-admin-tab" data-bs-toggle="tab" data-bs-target="#staff-admin" type="button" role="tab">
+                Staff & Admin Accounts
+            </button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" id="ip-accounts-tab" data-bs-toggle="tab" data-bs-target="#ip-accounts" type="button" role="tab">
+                Applicant Accounts
             </button>
         </li>
     </ul>
 
     <div class="tab-content" id="archiveTabsContent">
+
         <!-- Archived IP Records -->
         <div class="tab-pane fade show active" id="ip-records" role="tabpanel">
             <table class="table table-striped ip-table">
@@ -51,9 +57,9 @@
                             <td>{{ $record->first_name }} {{ $record->last_name }}</td>
                             <td>{{ $record->barangay }}, {{ $record->municipality }}, {{ $record->province }}</td>
                             <td>{{ $record->ip_group }}</td>
-                            <td>{{ \Carbon\Carbon::parse($record->updated_at)->format('m/d/Y') }}</td>
+                            <td>{{ $record->deleted_at ? $record->deleted_at->format('m/d/Y') : '' }}</td>
                             <td class="text-center">
-                                <form action="{{ route('ip_records.restore', $record->id) }}" method="POST">
+                                <form action="{{ route('admin.archive.ip_records.restore', $record->id) }}" method="POST">
                                     @csrf
                                     <button type="submit" class="btn btn-sm btn-success">
                                         <i class="fas fa-undo me-1"></i> Restore
@@ -68,41 +74,32 @@
                     @endforelse
                 </tbody>
             </table>
-
             <div class="pagination mt-3">
                 {{ $records->links() }}
             </div>
         </div>
 
-        <!-- Archived Accounts -->
-        <div class="tab-pane fade" id="accounts" role="tabpanel">
+        <!-- Archived Staff & Admin Accounts -->
+        <div class="tab-pane fade" id="staff-admin" role="tabpanel">
             <table class="table table-striped align-middle">
                 <thead class="bg-dark text-white">
                     <tr>
                         <th>Name</th>
                         <th>Email</th>
                         <th>Role</th>
-                        <th>Status</th>
                         <th>Date Archived</th>
                         <th class="text-center">Action</th>
                     </tr>
                 </thead>
                 <tbody>
-                    @forelse($accounts as $account)
+                    @forelse($staffAdminAccounts as $account)
                         <tr>
                             <td>{{ $account->first_name }} {{ $account->last_name }}</td>
                             <td>{{ $account->email }}</td>
                             <td>{{ ucfirst($account->role) }}</td>
-                            <td>
-                                @if($account->status === 'active')
-                                    <span class="badge bg-success">Active</span>
-                                @else
-                                    <span class="badge bg-danger">Inactive</span>
-                                @endif
-                            </td>
-                            <td>{{ $account->deleted_at->format('m/d/Y') }}</td>
+                            <td>{{ $account->deleted_at ? $account->deleted_at->format('m/d/Y') : '' }}</td>
                             <td class="text-center">
-                                <form action="{{ route('admin.accounts.restore', $account->id) }}" method="POST">
+                                <form action="{{ route('admin.archive.accounts.restore', $account->id) }}" method="POST">
                                     @csrf
                                     <button type="submit" class="btn btn-sm btn-success">
                                         <i class="fas fa-undo me-1"></i> Restore
@@ -112,17 +109,56 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="6" class="text-center text-muted py-4">No archived accounts found.</td>
+                            <td colspan="5" class="text-center text-muted py-4">No archived staff/admin accounts.</td>
                         </tr>
                     @endforelse
                 </tbody>
             </table>
-
             <div class="pagination mt-3">
-                {{ $accounts->links() }}
+                {{ $staffAdminAccounts->links() }}
             </div>
         </div>
-    </div>
 
+        <!-- Archived Applicant Accounts -->
+        <div class="tab-pane fade" id="ip-accounts" role="tabpanel">
+            <table class="table table-striped align-middle">
+                <thead class="bg-dark text-white">
+                    <tr>
+                        <th>Name</th>
+                        <th>Email</th>
+                        <th>Tribe</th>
+                        <th>Date Archived</th>
+                        <th class="text-center">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @forelse($ipAccounts as $account)
+                        <tr>
+                            <td>{{ $account->first_name }} {{ $account->last_name }}</td>
+                            <td>{{ $account->email }}</td>
+                            <td>{{ $account->tribe ?? 'N/A' }}</td>
+                            <td>{{ $account->deleted_at ? $account->deleted_at->format('m/d/Y') : '' }}</td>
+                            <td class="text-center">
+                                <form action="{{ route('admin.archive.accounts.restore', $account->id) }}" method="POST">
+                                    @csrf
+                                    <button type="submit" class="btn btn-sm btn-success">
+                                        <i class="fas fa-undo me-1"></i> Restore
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                    @empty
+                        <tr>
+                            <td colspan="5" class="text-center">No archived applicant accounts found.</td>
+                        </tr>
+                    @endforelse
+                </tbody>
+            </table>
+            <div class="pagination mt-3">
+                {{ $ipAccounts->links() }}
+            </div>
+        </div>
+
+    </div>
 </div>
 @endsection

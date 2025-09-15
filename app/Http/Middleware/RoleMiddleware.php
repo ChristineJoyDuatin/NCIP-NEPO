@@ -13,19 +13,32 @@ class RoleMiddleware
      *
      * @param  \Illuminate\Http\Request  $request
      * @param  \Closure  $next
-     * @param  string  $roles
+     * @param  string  $roles Comma-separated roles (e.g., 'admin,staff,applicant')
+     * @param  string|null $guard Optional guard ('web' or 'applicant')
      * @return mixed
      */
-    public function handle(Request $request, Closure $next, $roles)
+    public function handle(Request $request, Closure $next, $roles, $guard = null)
     {
-        if (!Auth::check()) {
-            return redirect('/login');
-        }
-
-        // convert "admin,staff" into ['admin','staff']
         $rolesArray = explode(',', $roles);
 
-        if (!in_array(Auth::user()->role, $rolesArray)) {
+        // Default guard = 'web'
+        $guard = $guard ?? 'web';
+
+        if ($guard === 'applicant') {
+            if (!Auth::guard('applicant')->check()) {
+                return redirect('/login');
+            }
+
+            $user = Auth::guard('applicant')->user();
+        } else {
+            if (!Auth::guard('web')->check()) {
+                return redirect('/login');
+            }
+
+            $user = Auth::guard('web')->user();
+        }
+
+        if (!in_array($user->role, $rolesArray)) {
             abort(403, 'Unauthorized action.');
         }
 

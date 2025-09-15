@@ -16,44 +16,47 @@
     </div>
 
     <!-- Sidebar -->
-    <div class="sidebar" id="sidebar">
+     <div class="sidebar" id="sidebar">
         <div class="logo">
-            <img src="{{ asset('images/ncip logo.png') }}" alt="Logo">
-            <h4>Central Luzon,<br> Nueva Ecija</h4>
+            <img src="{{ asset('images/ncip logo.png') }}" alt="NCIP Logo">
+            <h4>Central Luzon,<br>Nueva Ecija</h4>
         </div>
 
         <ul class="nav">
-            <li class="{{ request()->routeIs('dashboard') ? 'active' : '' }}">
-                <a href="{{ route('dashboard') }}">
+            <li class="{{ request()->routeIs('admin.dashboard') ? 'active' : '' }}">
+                <a href="{{ route('admin.dashboard') }}">
                     <i class="fas fa-chart-pie"></i> Dashboard
                 </a>
             </li>
-            <li class="{{ request()->routeIs('ip_records.*') ? 'active' : '' }}">
+
+            <li class="{{ request()->routeIs('ip_records.index') ? 'active' : '' }}">
                 <a href="{{ route('ip_records.index') }}">
                     <i class="fas fa-folder-open"></i> IP Record
                 </a>
             </li>
-            <li class="{{ request()->routeIs('admin.applicants.index') ? 'active' : '' }}">
-                    <a href="{{ route('admin.applicants.index') }}">
-                        <i class="fas fa-users"></i> Applicant
-                    </a>
+
+            <li class="{{ request()->routeIs('admin.applicants.*') ? 'active' : '' }}">
+                <a href="{{ route('admin.applicants.pending') }}">
+                    <i class="fas fa-users"></i> Applicant
+                </a>
             </li>
+            <!-- Content link disabled for now -->
             <li class="disabled">
-                <i class="fas fa-file-alt"></i> Content
+                <a href="#" style="pointer-events: none; opacity: 0.5;">
+                    <i class="fas fa-file-alt"></i> Content
+                </a>
             </li>
+
             <li class="{{ request()->routeIs('admin.accounts.*') ? 'active' : '' }}">
                 <a href="{{ route('admin.accounts.index') }}">
                     <i class="fas fa-user-shield"></i> Accounts
                 </a>
             </li>
-            
-            <li class="{{ request()->routeIs('ip_records.archive') ? 'active' : '' }}">
-                <a href="{{ route('ip_records.archive') }}">
+            <li class="{{ request()->routeIs('admin.archive.ip_records') ? 'active' : '' }}">
+                <a href="{{ route('admin.archive.ip_records') }}">
                     <i class="fas fa-archive"></i> Archive
                 </a>
             </li>
-        </ul>
-
         <!-- Logout at bottom -->
         <div class="logout">
             <form method="POST" action="{{ route('logout') }}">

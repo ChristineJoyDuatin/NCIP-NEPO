@@ -4,15 +4,14 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 class IPRecord extends Model
 {
-    use HasFactory;
+    use HasFactory, SoftDeletes;
 
-    // Define the table name explicitly
     protected $table = 'ip_records';
 
-    // Mass assignable fields
     protected $fillable = [
         'first_name',
         'last_name',
@@ -38,10 +37,71 @@ class IPRecord extends Model
         'is_archived',
     ];
 
-    // Cast fields to proper types
     protected $casts = [
-        'birth_date' => 'date',
-        'census_date' => 'date',
+        'birth_date' => 'date:Y-m-d',
+        'census_date' => 'date:Y-m-d',
         'is_archived' => 'boolean',
     ];
+
+    // -----------------------------
+    // SCOPES
+    // -----------------------------
+    
+    public function scopeArchived($query)
+    {
+        return $query->where('is_archived', true);
+    }
+
+    public function scopeActive($query)
+    {
+        return $query->where('is_archived', false);
+    }
+
+    // -----------------------------
+    // ACCESSORS
+    // -----------------------------
+
+    public function getFullNameAttribute()
+    {
+        return "{$this->first_name} {$this->last_name}";
+    }
+
+    public function getAgeAttribute()
+    {
+        return $this->birth_date ? $this->birth_date->age : null;
+    }
+
+    // Optional: return image URL or default placeholder
+    public function getImageUrlAttribute()
+    {
+        return $this->image 
+            ? asset('storage/' . $this->image) 
+            : asset('images/default-profile.png');
+    }
+
+    // -----------------------------
+    // RELATIONSHIPS (Placeholders)
+    // -----------------------------
+
+    // If IPGroup is a separate table
+    public function group()
+    {
+        return $this->belongsTo(IPGroup::class, 'ip_group', 'id');
+    }
+
+    // If Province/Municipality/Barangay are separate tables
+    public function provinceInfo()
+    {
+        return $this->belongsTo(Province::class, 'province', 'id');
+    }
+
+    public function municipalityInfo()
+    {
+        return $this->belongsTo(Municipality::class, 'municipality', 'id');
+    }
+
+    public function barangayInfo()
+    {
+        return $this->belongsTo(Barangay::class, 'barangay', 'id');
+    }
 }

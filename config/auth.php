@@ -8,12 +8,11 @@ return [
     ],
 
     'guards' => [
-        'web' => [
+        'web' => [ // staff at admin dito lahat
             'driver' => 'session',
             'provider' => 'users',
         ],
 
-        // 🔹 Guard for Indigenous Applicants
         'applicant' => [
             'driver' => 'session',
             'provider' => 'ip_accounts',
@@ -23,10 +22,9 @@ return [
     'providers' => [
         'users' => [
             'driver' => 'eloquent',
-            'model' => env('AUTH_MODEL', App\Models\User::class),
+            'model' => App\Models\User::class,
         ],
 
-        // 🔹 Provider for IpAccount model
         'ip_accounts' => [
             'driver' => 'eloquent',
             'model' => App\Models\IpAccount::class,
@@ -36,12 +34,11 @@ return [
     'passwords' => [
         'users' => [
             'provider' => 'users',
-            'table' => env('AUTH_PASSWORD_RESET_TOKEN_TABLE', 'password_reset_tokens'),
+            'table' => 'password_reset_tokens',
             'expire' => 60,
             'throttle' => 60,
         ],
     ],
 
     'password_timeout' => env('AUTH_PASSWORD_TIMEOUT', 10800),
-
 ];

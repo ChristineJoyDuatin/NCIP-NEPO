@@ -139,16 +139,17 @@ class AccountController extends Controller
     }
 
     public function restore($id)
-    {
-        $account = User::onlyTrashed()->where('id', $id)->first();
+{
+    $account = User::onlyTrashed()->where('id', $id)->first();
 
-        if (!$account) {
-            return redirect()->route('ip_records.archive')
-                ->with('error', 'Account not found or already active.');
-        }
-
-        $account->restore();
-
-        return redirect()->route('ip_records.archive')->with('success', 'Account restored successfully!');
+    if (!$account) {
+        return redirect()->route('admin.accounts.archive')
+            ->with('error', 'Account not found or already active.');
     }
+
+    $account->restore();
+
+    return redirect()->route('admin.accounts.archive')->with('success', 'Account restored successfully!');
+}
+
 }

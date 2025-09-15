@@ -4,15 +4,15 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes; // ✅ Import SoftDeletes
 
 class IpApplicant extends Model
 {
-    use HasFactory;
+    use HasFactory, SoftDeletes; // ✅ Enable SoftDeletes
 
-    protected $table = 'ip_applicants'; 
+    protected $table = 'ip_applicants';
 
     protected $fillable = [
-        // Step 1 fields
         'first_name',
         'last_name',
         'sex',
@@ -34,13 +34,11 @@ class IpApplicant extends Model
         'educational_level',
         'degree',
         'image',
-        'purpose',           // 🟢 bagong field
-        'purpose_others',    // 🟢 bagong field
-        'spouse_first_name', // 🟢 bagong field
-        'spouse_last_name',  // 🟢 bagong field
-        'height_waiver',     // 🟢 bagong field (JSON)
-
-        // Step 2 fields
+        'purpose',
+        'purpose_others',
+        'spouse_first_name',
+        'spouse_last_name',
+        'height_waiver',
         'educational_attainment',
         'degree_obtained',
         'father_name',
@@ -69,14 +67,16 @@ class IpApplicant extends Model
         'location',
         'applicant_name',
         'date_accomplishment',
+        'document_path',
+        'document_text',
     ];
 
     protected $casts = [
         'birth_date' => 'date',
         'census_date' => 'date',
-        'height_waiver' => 'array', // JSON cast para sa Laravel
-        'land_matter' => 'boolean', // Step 2 boolean field
-        'date_accomplishment' => 'date', // Step 2 date
-        'issuance_date' => 'date', // Step 2 date
+        'height_waiver' => 'array',
+        'land_matter' => 'boolean',
+        'date_accomplishment' => 'date',
+        'issuance_date' => 'date',
     ];
 }
