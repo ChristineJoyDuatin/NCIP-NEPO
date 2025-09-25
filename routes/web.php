@@ -17,7 +17,8 @@ use Illuminate\Support\Facades\Mail;
 use App\Http\Controllers\SignatureController;
 
 // 🌐 Public Welcome Page
-Route::get('/', fn() => view('welcome'));
+Route::get('/', fn() => view('auth.login'));
+
 
 // 🔀 Redirect Based on Role (Home Path)
 Route::get('/redirect-based-on-role', function () {
