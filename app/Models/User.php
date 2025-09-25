@@ -3,10 +3,10 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\SoftDeletes; 
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Database\Eloquent\SoftDeletes; 
 
 class User extends Authenticatable
 {
@@ -14,8 +14,6 @@ class User extends Authenticatable
 
     /**
      * The attributes that are mass assignable.
-     *
-     * @var list<string>
      */
     protected $fillable = [
         'name',
@@ -32,8 +30,6 @@ class User extends Authenticatable
 
     /**
      * The attributes that should be hidden for serialization.
-     *
-     * @var list<string>
      */
     protected $hidden = [
         'password',
@@ -41,15 +37,19 @@ class User extends Authenticatable
     ];
 
     /**
+     * Dates that should be treated as Carbon instances
+     */
+    protected $dates = ['deleted_at']; // ADD THIS LINE
+
+    /**
      * Get the attributes that should be cast.
-     *
-     * @return array<string, string>
      */
     protected function casts(): array
     {
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'deleted_at' => 'datetime', // ADD THIS LINE
         ];
     }
 
@@ -61,7 +61,6 @@ class User extends Authenticatable
             ->exists();
     }
 
- 
     public function getFullNameAttribute(): string
     {
         return trim("{$this->first_name} {$this->last_name}");

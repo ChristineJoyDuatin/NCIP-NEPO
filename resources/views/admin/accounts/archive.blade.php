@@ -59,12 +59,14 @@
                             <td>{{ $record->ip_group }}</td>
                             <td>{{ $record->deleted_at ? $record->deleted_at->format('m/d/Y') : '' }}</td>
                             <td class="text-center">
-                                <form action="{{ route('admin.archive.ip_records.restore', $record->id) }}" method="POST" class="d-inline">
+                              <form action="{{ route('admin.archive.ip_records.restore', $record->id) }}" method="POST" class="d-inline">
                                     @csrf
                                     <button type="submit" class="btn btn-sm btn-success">
                                         <i class="fas fa-undo me-1"></i> Restore
                                     </button>
                                 </form>
+
+
                             </td>
                         </tr>
                     @empty
@@ -74,8 +76,8 @@
                     @endforelse
                 </tbody>
             </table>
-            <div class="pagination mt-3">
-                {{ $records->links() ?? '' }}
+           <div class="pagination mt-3">
+                {{ $records->links('pagination::bootstrap-4') }}
             </div>
         </div>
 
@@ -99,12 +101,13 @@
                             <td>{{ ucfirst($account->role) }}</td>
                             <td>{{ $account->deleted_at ? $account->deleted_at->format('m/d/Y') : '' }}</td>
                             <td class="text-center">
-                                <form action="{{ route('admin.archive.accounts.restore', $account->id) }}" method="POST" class="d-inline">
-                                    @csrf
-                                    <button type="submit" class="btn btn-sm btn-success">
-                                        <i class="fas fa-undo me-1"></i> Restore
-                                    </button>
-                                </form>
+                               <form action="{{ route('admin.archive.accounts.restore', ['type' => 'user', 'id' => $account->id]) }}" method="POST">
+    @csrf
+    <button type="submit" class="btn btn-sm btn-success">
+        <i class="fas fa-undo me-1"></i> Restore
+    </button>
+</form>
+
                             </td>
                         </tr>
                     @empty
@@ -115,7 +118,7 @@
                 </tbody>
             </table>
             <div class="pagination mt-3">
-                {{ $staffAdminAccounts->links() ?? '' }}
+                {{ $staffAdminAccounts->links('pagination::bootstrap-4') }}
             </div>
         </div>
 
@@ -139,12 +142,14 @@
                             <td>{{ $account->tribe ?? 'N/A' }}</td>
                             <td>{{ $account->deleted_at ? $account->deleted_at->format('m/d/Y') : '' }}</td>
                             <td class="text-center">
-                                <form action="{{ route('admin.archive.accounts.restore', $account->id) }}" method="POST" class="d-inline">
+                              <form action="{{ route('admin.archive.accounts.restore', ['type' => 'applicant', 'id' => $account->id]) }}" method="POST">
                                     @csrf
                                     <button type="submit" class="btn btn-sm btn-success">
                                         <i class="fas fa-undo me-1"></i> Restore
                                     </button>
                                 </form>
+
+
                             </td>
                         </tr>
                     @empty
@@ -155,7 +160,7 @@
                 </tbody>
             </table>
             <div class="pagination mt-3">
-                {{ $ipAccounts->links() ?? '' }}
+                {{ $ipAccounts->links('pagination::bootstrap-4') }}
             </div>
         </div>
 

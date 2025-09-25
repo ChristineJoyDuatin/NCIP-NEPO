@@ -5,12 +5,15 @@ namespace App\Http\Controllers;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\Log;
+use App\Models\IpAccount;
+use App\Models\IpRecord;
 
 class AccountController extends Controller
 {
     public function index(Request $request)
     {
-        $query = User::query();
+        $query = User::query(); // This will only get non-deleted accounts
 
         if ($request->filled('search')) {
             $search = $request->search;
@@ -54,7 +57,6 @@ class AccountController extends Controller
                        ? $request->file('profile_picture')->store('profiles', 'public') 
                        : null;
 
-        // Ensure role defaults to staff
         $role = $request->role ?? 'staff';
 
         User::create([
@@ -98,12 +100,11 @@ class AccountController extends Controller
             $account->profile_picture = $request->file('profile_picture')->store('profiles', 'public');
         }
 
-        // Ensure role defaults to staff if empty
         $role = $request->role ?? 'staff';
 
         $account->update([
             'first_name'      => $request->first_name,
-            'last_name'       => $request->last_name,
+            'last_name'        => $request->last_name,
             'name'            => $request->first_name . ' ' . $request->last_name,
             'email'           => $request->email,
             'contact'         => $request->contact,
@@ -118,38 +119,52 @@ class AccountController extends Controller
 
     public function destroy(User $account)
     {
-        if ($account->profile_picture) {
-            Storage::disk('public')->delete($account->profile_picture);
+        try {
+            Log::info("Attempting to archive account: " . $account->id);
+            
+            // With soft deletes enabled, this will only set deleted_at timestamp
+            // NOT delete the profile picture since account can be restored
+            $result = $account->delete();
+            
+            Log::info("Archive result: " . ($result ? 'success' : 'failed'));
+            
+            return redirect()->route('admin.accounts.index')
+                ->with('success', 'Account archived successfully!');
+        } catch (\Exception $e) {
+            Log::error("Archive error: " . $e->getMessage());
+            
+            return redirect()->route('admin.accounts.index')
+                ->with('error', 'Failed to archive account.');
         }
-
-        $account->delete();
-
-        return redirect()->route('admin.accounts.index')->with('success', 'Account archived successfully!');
     }
 
     public function show(User $account)
     {
         return view('admin.accounts.show', compact('account'));
     }
-
-    public function archive()
-    {
-        $accounts = User::onlyTrashed()->paginate(10);
-        return view('admin.accounts.archive', compact('accounts'));
-    }
-
-    public function restore($id)
+public function restore($type, $id)
 {
-    $account = User::onlyTrashed()->where('id', $id)->first();
+    $account = IpAccount::withTrashed()->findOrFail($id);
 
-    if (!$account) {
-        return redirect()->route('admin.accounts.archive')
-            ->with('error', 'Account not found or already active.');
-    }
-
+    // Restore the account
     $account->restore();
 
-    return redirect()->route('admin.accounts.archive')->with('success', 'Account restored successfully!');
+    // 🔹 Restore related records kung applicant
+    if ($type === 'applicant') {
+        // CocApplications
+        \App\Models\CocApplication::withTrashed()
+            ->where('user_id', $account->id) // correct column
+            ->restore();
+
+        // IpRecords
+        \App\Models\IpRecord::withTrashed()
+            ->where('user_id', $account->id) // change from ip_account_id to user_id
+            ->restore();
+    }
+
+    return redirect()->back()->with('success', ucfirst($type) . ' account restored successfully.');
 }
+
+
 
 }

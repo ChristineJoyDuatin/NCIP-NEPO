@@ -4,6 +4,22 @@
 
 @section('content')
 <div class="main">
+    <div class="container mt-2">
+    @if(session('success'))
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="fas fa-check-circle me-2"></i> {{ session('success') }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    @endif
+
+    @if(session('error'))
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="fas fa-exclamation-circle me-2"></i> {{ session('error') }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    @endif
+</div>
+
 
     <!-- 🔍 Search + Toggle Buttons -->
     <div class="card border-0 shadow p-3 mb-4" style="min-width: 600px;">
@@ -44,7 +60,7 @@
         <tbody>
             @forelse($accounts as $account)
                 <tr>
-                    <td>{{ $account->name }}</td>
+                    <td>{{ $account->first_name }} {{ $account->last_name }}</td> <!-- FIXED -->
                     <td>{{ $account->email }}</td>
                     <td>{{ $account->role ?? 'Staff' }}</td>
                     <td>
@@ -62,12 +78,12 @@
                             </button>
                             <ul class="dropdown-menu dropdown-menu-end">
                                 <li>
-                                    <a href="{{ route('admin.accounts.show', $account->id) }}" class="dropdown-item">
+                                    <a href="{{ route('admin.accounts.show', $account) }}" class="dropdown-item">
                                         <i class="fas fa-eye me-2"></i> View
                                     </a>
                                 </li>
                                 <li>
-                                    <a href="{{ route('admin.accounts.edit', $account->id) }}" class="dropdown-item text-success">
+                                    <a href="{{ route('admin.accounts.edit', $account) }}" class="dropdown-item text-success">
                                         <i class="fas fa-edit me-2"></i> Edit
                                     </a>
                                 </li>
@@ -79,20 +95,21 @@
                                 </li>
                             </ul>
                         </div>
+                        
 
                         <!-- Archive Confirmation Modal -->
                         <div class="modal fade" id="archiveModal{{ $account->id }}" tabindex="-1" aria-labelledby="archiveModalLabel{{ $account->id }}" aria-hidden="true">
                             <div class="modal-dialog modal-dialog-centered">
-                                <div class="modal-content shadow">
-                                    <div class="modal-header bg-danger text-white">
+                                <div class="modal-content">
+                                    <div class="modal-header bg-warning text-dark">
                                         <h5 class="modal-title" id="archiveModalLabel{{ $account->id }}">
                                             <i class="fas fa-exclamation-triangle me-1"></i> Confirm Archive
                                         </h5>
-                                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                                     </div>
                                     <div class="modal-body">
-                                        Are you sure you want to move <strong>{{ $account->name }}</strong> to the archive?
-                                        <br>
+                                        Are you sure you want to move <strong>{{ $account->first_name }} {{ $account->last_name }}</strong> to the archive?
+                                        <br><br>
                                         <small class="text-muted">This action won't delete the account permanently. It can be restored later.</small>
                                     </div>
                                     <div class="modal-footer">
@@ -100,13 +117,13 @@
                                         <form action="{{ route('admin.accounts.destroy', $account->id) }}" method="POST">
                                             @csrf
                                             @method('DELETE')
-                                            <button type="submit" class="btn btn-danger btn-sm">Yes, Archive</button>
+                                            <button type="submit" class="btn btn-warning btn-sm">Yes, Archive</button>
                                         </form>
                                     </div>
                                 </div>
                             </div>
                         </div>
-                        <!-- End Modal -->
+                                        <!-- End Modal -->
                     </td>
                 </tr>
             @empty

@@ -36,7 +36,7 @@
             </li>
 
             <li class="{{ request()->routeIs('admin.applicants.*') ? 'active' : '' }}">
-                <a href="{{ route('admin.applicants.pending') }}">
+               <a href="{{ route('admin.applicants.index') }}">
                     <i class="fas fa-users"></i> Applicant
                 </a>
             </li>
@@ -113,36 +113,37 @@
 
     <!-- JS -->
     <script>
-        function toggleSidebar() {
-            const sidebar = document.getElementById('sidebar');
-            const main = document.getElementById('mainContent');
-            sidebar.classList.toggle('active');
-            main.classList.toggle('shifted');
-        }
+    function toggleSidebar() {
+        const sidebar = document.getElementById('sidebar');
+        const main = document.getElementById('mainContent');
+        sidebar.classList.toggle('active');
+        main.classList.toggle('shifted');
+    }
 
-        const ctx = document.getElementById('barChart').getContext('2d');
-        const chart = new Chart(ctx, {
-            type: 'bar',
-            data: {
-                labels: {!! json_encode($monthlyApplications->pluck('tribe')) !!},
-                datasets: [{
-                    label: 'Number of Applications',
-                    data: {!! json_encode($monthlyApplications->pluck('count')) !!},
-                    backgroundColor: 'rgba(54, 162, 235, 0.5)',
-                    borderColor: 'rgba(54, 162, 235, 1)',
-                    borderWidth: 1
-                }]
-            },
-            options: {
-                responsive: true,
-                scales: {
-                    y: {
-                        beginAtZero: true,
-                        precision: 0
-                    }
+    const ctx = document.getElementById('barChart').getContext('2d');
+    const chart = new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels: @json($chartLabels),   // ✅ Tribe names
+            datasets: [{
+                label: 'Number of Applications',
+                data: @json($chartData),   // ✅ Counts per tribe
+                backgroundColor: 'rgba(54, 162, 235, 0.5)',
+                borderColor: 'rgba(54, 162, 235, 1)',
+                borderWidth: 1
+            }]
+        },
+        options: {
+            responsive: true,
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    precision: 0
                 }
             }
-        });
-    </script>
+        }
+    });
+</script>
+
 </body>
 </html>

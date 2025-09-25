@@ -177,3 +177,116 @@ body {
 .btn-view:hover {
   background: #111827;
 }
+/* Only affect documents preview */
+.documents-preview {
+    margin-top: 20px;
+}
+
+.documents-preview .documents-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.documents-preview .doc-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 15px;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    background: #fff;
+}
+
+.documents-preview .doc-label {
+    font-weight: 600;
+    color: #333;
+}
+
+.documents-preview .view-btn {
+    padding: 5px 12px;
+    background: #007bff;
+    color: #fff;
+    font-size: 14px;
+    border-radius: 4px;
+    text-decoration: none;
+    transition: background 0.2s;
+}
+
+.documents-preview .view-btn:hover {
+    background: #0056b3;
+}
+
+.documents-preview .no-doc {
+    color: #777;
+    font-style: italic;
+}
+.genealogy-paper {
+    background: #fff;
+    border: 2px solid #000;
+    border-radius: 6px;
+    padding: 20px;
+    margin: 20px auto;
+    max-width: 1200px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    font-size: 14px;
+}
+
+/* Header */
+.genealogy-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 20px;
+}
+.genealogy-header .title {
+    font-weight: bold;
+    text-align: center;
+    font-size: 16px;
+    border: 1px solid #000;
+    padding: 4px 12px;
+}
+
+/* Rows */
+.tree-row {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: nowrap;
+    gap: 10px;
+    margin: 15px 0;
+}
+
+/* Box */
+.gen-box {
+    border: 1px solid #000;
+    padding: 8px 12px;
+    border-radius: 4px;
+    background: #fafafa;
+    min-width: 160px;
+    text-align: center;
+    font-size: 13px;
+}
+.gen-box.applicant {
+    background: #e9fbee;
+    border-color: #28a745;
+    font-weight: bold;
+}
+
+/* Equal sign */
+.equals {
+    font-weight: bold;
+    margin: 0 6px;
+}
+
+/* Footer */
+.genealogy-footer {
+    margin-top: 25px;
+    display: flex;
+    justify-content: space-between;
+    font-size: 13px;
+}
+.genealogy-footer .applicant-sign {
+    text-align: center;
+}
+

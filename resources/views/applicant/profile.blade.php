@@ -4,8 +4,6 @@
 
 @section('content')
 <div class="profile-content">
-
-    <!-- Profile Header -->
     <div class="profile-header mb-4">
         <div class="profile-header-content d-flex align-items-center gap-3">
             <div class="profile-avatar">
@@ -21,11 +19,7 @@
             </div>
         </div>
     </div>
-
-    <!-- Profile Grid -->
     <div class="profile-grid">
-
-        <!-- Personal Information Card -->
         <div class="profile-card">
             <div class="card-header">
                 <div class="card-title">
@@ -48,7 +42,6 @@
             </div>
         </div>
 
-        <!-- Indigenous Community Card -->
         <div class="profile-card">
             <div class="card-header">
                 <div class="card-title">
@@ -66,52 +59,49 @@
                 </div>
             </div>
         </div>
-<!-- Application Status Card -->
-<div class="profile-card">
-    <div class="card-header">
-        <div class="card-title">
-            <i class="fas fa-clipboard-check"></i> Application Status
-        </div>
-    </div>
-    <div class="card-body">
-        <div class="info-row">
-            <span class="info-label">Current Status</span>
-            <span class="info-value">
-                @if(!$application)
-                    <span class="badge bg-secondary">No Application Submitted</span>
-                @elseif($application->status === 'Approved')
-                    <span class="badge bg-success">Issued</span>
-                @elseif($application->status === 'Rejected')
-                    <span class="badge bg-danger">Rejected</span>
-                @else
-                    <span class="badge bg-warning text-dark">{{ $application->status }}</span>
-                @endif
-            </span>
+        <div class="profile-card">
+            <div class="card-header">
+                <div class="card-title">
+                    <i class="fas fa-clipboard-check"></i> Application Status
+                </div>
+            </div>
+            <div class="card-body">
+                <div class="info-row">
+                    <span class="info-label">Current Status</span>
+                    <span class="info-value">
+                        @if(!$application)
+                            <span class="badge bg-secondary">No Application Submitted</span>
+                        @elseif($application->status === 'Approved')
+                            <span class="badge bg-success">Issued</span>
+                        @elseif($application->status === 'Rejected')
+                            <span class="badge bg-danger">Rejected</span>
+                        @else
+                            <span class="badge bg-warning text-dark">{{ $application->status }}</span>
+                        @endif
+                    </span>
+                </div>
+
+                <div class="info-row mt-2">
+                    <span class="info-label">Application Date</span>
+                    <span class="info-value">
+                        {{ $application ? $application->created_at->format('F d, Y') : 'N/A' }}
+                    </span>
+                </div>
+
+                <div class="mt-3">
+                    @if($application)
+                        <a href="{{ route('applicant.track-status') }}" class="btn btn-success fw-semibold">
+                            <i class="fas fa-eye me-2"></i> View Detailed Status
+                        </a>
+                    @else
+                        <button class="btn btn-secondary fw-semibold" disabled>
+                            <i class="fas fa-eye me-2"></i> No Application Yet
+                        </button>
+                    @endif
+                </div>
+            </div>
         </div>
 
-        <div class="info-row mt-2">
-            <span class="info-label">Application Date</span>
-            <span class="info-value">
-                {{ $application ? $application->created_at->format('F d, Y') : 'N/A' }}
-            </span>
-        </div>
-
-        <div class="mt-3">
-            @if($application)
-                <a href="{{ route('applicant.track-status') }}" class="btn btn-success fw-semibold">
-                    <i class="fas fa-eye me-2"></i> View Detailed Status
-                </a>
-            @else
-                <button class="btn btn-secondary fw-semibold" disabled>
-                    <i class="fas fa-eye me-2"></i> No Application Yet
-                </button>
-            @endif
-        </div>
-    </div>
-</div>
-
-
-<!-- Styles (reuse your existing profile card styles) -->
 <style>
 .profile-content { padding: 2rem; }
 .profile-header { background: linear-gradient(135deg, #c2c4c1 0%, #2d5a2d 100%); border-radius: 12px; padding: 2rem; color: #fff; margin-bottom: 2rem; box-shadow: 0 4px 16px rgba(62,123,39,0.2); }

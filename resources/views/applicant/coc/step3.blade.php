@@ -4,10 +4,10 @@
 @section('page-title', 'NCIP COC Form 3')
 
 @section('content')
+       @include('applicant.coc.progress-circle', ['currentStep' => 3])
 <div class="container py-4 d-flex justify-content-center">
     <div class="paper-container">
         <div class="paper shadow p-5 bg-white">
-            @include('applicant.coc.progress-circle', ['currentStep' => 3])
 
             <h2 class="fw-bold mb-3 text-center">NCIP COC Form 3 (Genealogy)</h2>
 
@@ -63,53 +63,204 @@
                     </div>
                 </div>
 
-                {{-- Genealogy --}}
-                @php
-                    $ancestors = [
-                        'father' => 'Applicant Father',
-                        'grandfather' => 'Applicant Grandfather',
-                        'grandmother' => 'Applicant Grandmother',
-                        'great_grandfather' => 'Applicant Great Grandfather',
-                        'great_grandmother' => 'Applicant Great Grandmother',
-                    ];
-                @endphp
-
-                @foreach($ancestors as $key => $label)
-                    <div class="mb-4">
-                        <h5 class="fw-bold">{{ $label }}</h5>
-                        <div class="row g-3">
-                            <div class="col-md-6">
-                                <label class="form-label">First Name</label>
-                                <input type="text" name="{{ $key }}_first_name" class="form-control" placeholder="First name"
-                                       value="{{ old("{$key}_first_name", $step3["{$key}_first_name"] ?? '') }}">
-                            </div>
-                            <div class="col-md-6">
-                                <label class="form-label">Last Name</label>
-                                <input type="text" name="{{ $key }}_last_name" class="form-control" placeholder="Last name"
-                                       value="{{ old("{$key}_last_name", $step3["{$key}_last_name"] ?? '') }}">
-                            </div>
-                            <div class="col-md-6">
-                                <label class="form-label">Place of Origin</label>
-                                <input type="text" name="{{ $key }}_origin" class="form-control" placeholder="Place origin"
-                                       value="{{ old("{$key}_origin", $step3["{$key}_origin"] ?? '') }}">
-                            </div>
-                            <div class="col-md-6">
-                                <label class="form-label">IP Group</label>
-                                <input type="text" name="{{ $key }}_ipgroup" class="form-control" placeholder="IP group"
-                                       value="{{ old("{$key}_ipgroup", $step3["{$key}_ipgroup"] ?? '') }}">
-                            </div>
-                        </div>
-                    </div>
-                @endforeach
-
-                {{-- Buttons --}}
-                <div class="d-flex justify-content-between mt-4">
-                    <a href="{{ route('applicant.coc.step2') }}" class="btn btn-secondary">BACK</a>
-                    <button type="submit" class="btn btn-success">NEXT</button>
+        {{-- Father --}}
+        <div class="mb-4">
+            <h5 class="fw-bold">Father</h5>
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label class="form-label">First Name</label>
+                    <input type="text" name="father_first_name" class="form-control" placeholder="Enter first name"
+                           value="{{ old('father_first_name', $step3['father_first_name'] ?? '') }}">
                 </div>
-
-            </form>
+                <div class="col-md-6">
+                    <label class="form-label">Last Name</label>
+                    <input type="text" name="father_last_name" class="form-control" placeholder="Enter last name"
+                           value="{{ old('father_last_name', $step3['father_last_name'] ?? '') }}">
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Place of Origin</label>
+                    <input type="text" name="father_origin" class="form-control" placeholder="Enter place of origin"
+                           value="{{ old('father_origin', $step3['father_origin'] ?? '') }}">
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">IP Group</label>
+                    <input type="text" name="father_ipgroup" class="form-control" placeholder="Enter IP group"
+                           value="{{ old('father_ipgroup', $step3['father_ipgroup'] ?? '') }}">
+                </div>
+            </div>
         </div>
-    </div>
-</div>
+        {{-- Grandfather (Father’s Side) --}}
+        <div class="mb-4">
+            <h5 class="fw-bold">Grandfather (Father’s Side)</h5>
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label class="form-label">First Name</label>
+                    <input type="text" name="paternal_grandfather_first_name" class="form-control"
+                           value="{{ old('paternal_grandfather_first_name', $step3['paternal_grandfather_first_name'] ?? '') }}">
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Last Name</label>
+                    <input type="text" name="paternal_grandfather_last_name" class="form-control"
+                           value="{{ old('paternal_grandfather_last_name', $step3['paternal_grandfather_last_name'] ?? '') }}">
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Place of Origin</label>
+                    <input type="text" name="paternal_grandfather_origin" class="form-control"
+                           value="{{ old('paternal_grandfather_origin', $step3['paternal_grandfather_origin'] ?? '') }}">
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">IP Group</label>
+                    <input type="text" name="paternal_grandfather_ipgroup" class="form-control"
+                           value="{{ old('paternal_grandfather_ipgroup', $step3['paternal_grandfather_ipgroup'] ?? '') }}">
+                </div>
+            </div>
+        </div>
+        {{-- Grandmother (Father’s Side) --}}
+        <div class="mb-4">
+            <h5 class="fw-bold">Grandmother (Father’s Side)</h5>
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label class="form-label">First Name</label>
+                    <input type="text" name="paternal_grandmother_first_name" class="form-control"
+                           value="{{ old('paternal_grandmother_first_name', $step3['paternal_grandmother_first_name'] ?? '') }}">
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Last Name</label>
+                    <input type="text" name="paternal_grandmother_last_name" class="form-control"
+                           value="{{ old('paternal_grandmother_last_name', $step3['paternal_grandmother_last_name'] ?? '') }}">
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Place of Origin</label>
+                    <input type="text" name="paternal_grandmother_origin" class="form-control"
+                           value="{{ old('paternal_grandmother_origin', $step3['paternal_grandmother_origin'] ?? '') }}">
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">IP Group</label>
+                    <input type="text" name="paternal_grandmother_ipgroup" class="form-control"
+                           value="{{ old('paternal_grandmother_ipgroup', $step3['paternal_grandmother_ipgroup'] ?? '') }}">
+                </div>
+            </div>
+        </div>
+        
+        
+        {{-- Great Grandfather (Grandfather’s Father) --}}
+        <div class="mb-4">
+            <h5 class="fw-bold">Great Grandfather (Grandfather’s Father)</h5>
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label class="form-label">First Name</label>
+                    <input type="text" name="great_grandfather_grandfather_first_name" class="form-control" placeholder="Enter first name"
+                           value="{{ old('great_grandfather_grandfather_first_name', $step3['great_grandfather_grandfather_first_name'] ?? '') }}">
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Last Name</label>
+                    <input type="text" name="great_grandfather_grandfather_last_name" class="form-control" placeholder="Enter last name"
+                           value="{{ old('great_grandfather_grandfather_last_name', $step3['great_grandfather_grandfather_last_name'] ?? '') }}">
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Place of Origin</label>
+                    <input type="text" name="great_grandfather_grandfather_origin" class="form-control" placeholder="Enter place of origin"
+                           value="{{ old('great_grandfather_grandfather_origin', $step3['great_grandfather_grandfather_origin'] ?? '') }}">
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">IP Group</label>
+                    <input type="text" name="great_grandfather_grandfather_ipgroup" class="form-control" placeholder="Enter IP group"
+                           value="{{ old('great_grandfather_grandfather_ipgroup', $step3['great_grandfather_grandfather_ipgroup'] ?? '') }}">
+                </div>
+            </div>
+        </div>
+        
+        {{-- Great Grandmother (Grandfather’s Mother) --}}
+        <div class="mb-4">
+            <h5 class="fw-bold">Great Grandmother (Grandfather’s Mother)</h5>
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label class="form-label">First Name</label>
+                    <input type="text" name="great_grandmother_grandfather_first_name" class="form-control" placeholder="Enter first name"
+                           value="{{ old('great_grandmother_grandfather_first_name', $step3['great_grandmother_grandfather_first_name'] ?? '') }}">
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Last Name</label>
+                    <input type="text" name="great_grandmother_grandfather_last_name" class="form-control" placeholder="Enter last name"
+                           value="{{ old('great_grandmother_grandfather_last_name', $step3['great_grandmother_grandfather_last_name'] ?? '') }}">
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Place of Origin</label>
+                    <input type="text" name="great_grandmother_grandfather_origin" class="form-control" placeholder="Enter place of origin"
+                           value="{{ old('great_grandmother_grandfather_origin', $step3['great_grandmother_grandfather_origin'] ?? '') }}">
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">IP Group</label>
+                    <input type="text" name="great_grandmother_grandfather_ipgroup" class="form-control" placeholder="Enter IP group"
+                           value="{{ old('great_grandmother_grandfather_ipgroup', $step3['great_grandmother_grandfather_ipgroup'] ?? '') }}">
+                </div>
+            </div>
+        </div>
+        {{-- Great Grandfather (Grandmother’s Father) --}}
+        <div class="mb-4">
+            <h5 class="fw-bold">Great Grandfather (Grandmother’s Father)</h5>
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label class="form-label">First Name</label>
+                    <input type="text" name="great_grandfather_grandmother_first_name" class="form-control" placeholder="Enter first name"
+                           value="{{ old('great_grandfather_grandmother_first_name', $step3['great_grandfather_grandmother_first_name'] ?? '') }}">
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Last Name</label>
+                    <input type="text" name="great_grandfather_grandmother_last_name" class="form-control" placeholder="Enter last name"
+                           value="{{ old('great_grandfather_grandmother_last_name', $step3['great_grandfather_grandmother_last_name'] ?? '') }}">
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Place of Origin</label>
+                    <input type="text" name="great_grandfather_grandmother_origin" class="form-control" placeholder="Enter place of origin"
+                           value="{{ old('great_grandfather_grandmother_origin', $step3['great_grandfather_grandmother_origin'] ?? '') }}">
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">IP Group</label>
+                    <input type="text" name="great_grandfather_grandmother_ipgroup" class="form-control" placeholder="Enter IP group"
+                           value="{{ old('great_grandfather_grandmother_ipgroup', $step3['great_grandfather_grandmother_ipgroup'] ?? '') }}">
+                </div>
+            </div>
+        </div>
+        
+        {{-- Great Grandmother (Grandmother’s Mother) --}}
+        <div class="mb-4">
+            <h5 class="fw-bold">Great Grandmother (Grandmother’s Mother)</h5>
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label class="form-label">First Name</label>
+                    <input type="text" name="great_grandmother_grandmother_first_name" class="form-control" placeholder="Enter first name"
+                           value="{{ old('great_grandmother_grandmother_first_name', $step3['great_grandmother_grandmother_first_name'] ?? '') }}">
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Last Name</label>
+                    <input type="text" name="great_grandmother_grandmother_last_name" class="form-control" placeholder="Enter last name"
+                           value="{{ old('great_grandmother_grandmother_last_name', $step3['great_grandmother_grandmother_last_name'] ?? '') }}">
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Place of Origin</label>
+                    <input type="text" name="great_grandmother_grandmother_origin" class="form-control" placeholder="Enter place of origin"
+                           value="{{ old('great_grandmother_grandmother_origin', $step3['great_grandmother_grandmother_origin'] ?? '') }}">
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">IP Group</label>
+                    <input type="text" name="great_grandmother_grandmother_ipgroup" class="form-control" placeholder="Enter IP group"
+                           value="{{ old('great_grandmother_grandmother_ipgroup', $step3['great_grandmother_grandmother_ipgroup'] ?? '') }}">
+                </div>
+            </div>
+        </div>
+        {{-- Step Navigation Buttons --}}
+        <div class="d-flex justify-content-between mt-4">
+            {{-- Back Button --}}
+            <a href="{{ route('applicant.coc.step2') }}" class="btn btn-secondary">
+                 Back
+            </a>
+        
+            {{-- Next Button (submit form) --}}
+            <button type="submit" class="btn btn-primary">
+                Next 
+            </button>
+        </div>
+        
+
 @endsection

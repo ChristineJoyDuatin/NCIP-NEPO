@@ -46,12 +46,10 @@
             </li>
 
             <li class="{{ request()->routeIs('admin.applicants.*') ? 'active' : '' }}">
-                <a href="{{ route('admin.applicants.pending') }}">
+                <a href="{{ route('admin.applicants.index') }}">
                     <i class="fas fa-users"></i> Applicant
                 </a>
             </li>
-
-
             <!-- Content link disabled for now -->
             <li class="disabled">
                 <a href="#" style="pointer-events: none; opacity: 0.5;">

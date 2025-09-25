@@ -36,6 +36,11 @@
                 <li class="nav-item {{ request()->routeIs('applicant.profile') ? 'active' : '' }}">
                     <a class="nav-link" href="{{ route('applicant.profile') }}"><i class="fas fa-user"></i> Profile</a>
                 </li>
+                <li class="nav-item {{ request()->routeIs('applicant.history') ? 'active' : '' }}">
+                    <a class="nav-link" href="{{ route('applicant.history') }}">
+                        <i class="fas fa-history"></i> COC History
+                    </a>
+                </li>
                         <a class="nav-link" href="{{ route('applicant.coc.application') }}">
                         <i class="fas fa-file-alt"></i> COC Application
                         </a>

@@ -4,36 +4,44 @@
 
 @section('content')
 <div class="container mt-4">
-
-    <!-- Progress Bar -->
     @include('applicant.components.progress_bar', ['application' => $application])
-
-    <!-- Track Application Status -->
     <div class="track-status-container mt-4">
         <div class="status-card">
             <h2 class="card-title">📋 Track Application Status</h2>
             <div class="info-grid">
                 <p><span>Name:</span> {{ Auth::user()->full_name }}</p>
                 <p><span>Date of Application:</span> {{ $application->created_at ? $application->created_at->format('F d, Y') : 'N/A' }}</p>
-                <p><span>Current Handler:</span> {{ $application->current_handler ?? 'N/A' }}</p>
                 <p>
-                    <span>Current Status:</span>
+                    <span>Current Handler:</span> 
+                    @if($application)
+                        @if(in_array($application->coc_status, ['Returned', 'Under Review']))
+                            Staff
+                        @elseif(in_array($application->coc_status, ['Approved', 'Admin Approval']))
+                            Admin
+                        @else
+                            N/A
+                        @endif
+                    @else
+                        N/A
+                    @endif
+                </p>
+
+                <p>
                     <span class="status-label 
                         @if($application)
-                            @if($application->status === 'Approved') status-approved
-                            @elseif($application->status === 'Returned') status-returned
+                            @if(in_array($application->coc_status, ['Admin Approval', 'Approved'])) status-approved
+                            @elseif($application->coc_status === 'Returned') status-returned
                             @else status-review
                             @endif
                         @else status-submitted
-                        @endif
-                    ">
-                        {{ $application->status ?? 'No application submitted' }}
+                        @endif">    
+                        {{ $application->coc_status ?? 'No application submitted' }}
                     </span>
+
+
                 </p>
             </div>
         </div>
-
-        <!-- Returned Notice Component -->
         @if($application && $application->status === 'Returned')
             @include('applicant.components.returned_notice', ['application' => $application])
         @endif
@@ -44,7 +52,6 @@
 
 @section('styles')
 <style>
-/* Status Card */
 .status-card {
     background-color: #ffffff;
     border-radius: 12px;
@@ -72,8 +79,6 @@
     background-color: #3b82f6;
     color: #fff;
 }
-
-/* Mobile responsiveness */
 @media (max-width: 600px) {
     .info-grid {
         grid-template-columns: 1fr;

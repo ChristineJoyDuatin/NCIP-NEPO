@@ -26,8 +26,37 @@ class ApplicantRegistration extends Model
         'leader',
         'password',
         'status',
-        'document_path',   // 👈 importante ito
-        'document_text',   // (optional kung gagamitin mo OCR/extracted text)
-        'birth_date',      // (optional, para consistent sa DB schema mo)
+        'document_path',   
+        'updated_at',
+        'created_at',  
     ];
+public function ipAccount()
+{
+    return $this->hasOne(IpAccount::class, 'email', 'email');
+}
+
+public function latestCocApplication()
+{
+    return $this->hasOneThrough(
+        CocApplication::class,
+        IpAccount::class,
+        'email',   
+        'user_id', 
+        'email',   
+        'id'       
+    )->latestOfMany();
+}
+
+public function cocApplications()
+{
+    return $this->hasManyThrough(
+        CocApplication::class,
+        IpAccount::class,
+        'email',
+        'user_id',
+        'email',
+        'id'
+    );
+}
+
 }

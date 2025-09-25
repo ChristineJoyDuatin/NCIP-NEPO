@@ -15,6 +15,7 @@ class IPRecord extends Model
     protected $fillable = [
         'first_name',
         'last_name',
+        'name',
         'sex',
         'ip_group',
         'birth_date',
@@ -41,6 +42,7 @@ class IPRecord extends Model
         'birth_date' => 'date:Y-m-d',
         'census_date' => 'date:Y-m-d',
         'is_archived' => 'boolean',
+        'income' => 'float',
     ];
 
     // -----------------------------

@@ -99,8 +99,6 @@ if(in_array($currentStatus, ['Approved','Returned'])) $currentStep = 3;
     color: #fff;
     transition: all 0.5s ease;
 }
-
-/* Pulse animation for current step */
 .pulse {
     animation: pulse 1.5s infinite;
 }
@@ -127,8 +125,6 @@ if(in_array($currentStatus, ['Approved','Returned'])) $currentStep = 3;
     transition: width 1s ease;
     border-radius: 2px;
 }
-
-/* Mobile responsiveness */
 @media (max-width: 500px) {
     .progress-steps {
         flex-direction: column;
@@ -158,7 +154,7 @@ document.addEventListener('DOMContentLoaded', function() {
     fillLines.forEach((line, index) => {
         setTimeout(() => {
             line.style.width = '100%';
-        }, index * 400); // stagger animation
+        }, index * 400); 
     });
 });
 </script>

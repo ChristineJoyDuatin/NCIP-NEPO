@@ -50,4 +50,18 @@ class ApplicantRegistrationController extends Controller
         return redirect()->route('login')
             ->with('success', 'Registration submitted. Please wait for approval.');
     }
+    public function decline($id)
+{
+    $application = ApplicantRegistration::find($id);
+
+    if (!$application) {
+        return redirect()->back()->with('error', 'Application not found.');
+    }
+
+    $application->status = 'Declined';
+    $application->save();
+
+    return redirect()->back()->with('success', 'Application declined successfully.');
+}
+
 }

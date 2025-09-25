@@ -7,6 +7,8 @@ use App\Models\IPRecord;
 use App\Models\User;
 use App\Models\IpAccount; // 🔹 For archived applicants
 use Illuminate\Support\Facades\Response;
+use Barryvdh\DomPDF\Facade\Pdf; // Install: composer require barryvdh/laravel-dompdf
+use setasign\Fpdi\Fpdi;
 
 class IPRecordController extends Controller
 {
@@ -67,8 +69,11 @@ public function archivedRecords()
                               ->paginate(10, ['*'], 'staffAdminPage');
     $ipAccounts = IpAccount::onlyTrashed()->paginate(10, ['*'], 'ipPage');
 
-    return view('admin.archive.index', compact('records', 'staffAdminAccounts', 'ipAccounts'));
+    // Gamitin existing tabbed archive view
+    return view('admin.accounts.archive', compact('records', 'staffAdminAccounts', 'ipAccounts'));
 }
+
+
 
     // -------------------- CRUD Methods --------------------
     public function create()
@@ -76,46 +81,40 @@ public function archivedRecords()
         return view('admin.ip_records.create');
     }
 
-    public function store(Request $request)
-    {
-        $validated = $this->validateRecord($request);
+   public function store(Request $request)
+{
+    $validated = $this->validateRecord($request);
 
-        if ($request->hasFile('image')) {
-            $filename = time() . '_' . $request->file('image')->getClientOriginalName();
-            $validated['image'] = $request->file('image')->storeAs('uploads/images', $filename, 'public');
-        }
-
-        IPRecord::create($validated);
-
-        return redirect()->route('ip_records.index')->with('success', 'IP Record added successfully.');
+    if ($request->hasFile('image')) {
+        $filename = time() . '_' . $request->file('image')->getClientOriginalName();
+        $validated['image'] = $request->file('image')->storeAs('uploads/images', $filename, 'public');
     }
 
-    public function show($id)
-    {
-        $record = IPRecord::findOrFail($id);
-        return view('admin.ip_records.show', compact('record'));
+    // ✅ Add this line
+    $validated['name'] = $validated['first_name'] . ' ' . $validated['last_name'];
+
+    IPRecord::create($validated);
+
+    return redirect()->route('ip_records.index')->with('success', 'IP Record added successfully.');
+}
+
+public function update(Request $request, $id)
+{
+    $record = IPRecord::findOrFail($id);
+    $validated = $this->validateRecord($request);
+
+    if ($request->hasFile('image')) {
+        $filename = time() . '_' . $request->file('image')->getClientOriginalName();
+        $validated['image'] = $request->file('image')->storeAs('uploads/images', $filename, 'public');
     }
 
-    public function edit($id)
-    {
-        $record = IPRecord::findOrFail($id);
-        return view('admin.ip_records.edit', compact('record'));
-    }
+    // ✅ Add this line
+    $validated['name'] = $validated['first_name'] . ' ' . $validated['last_name'];
 
-    public function update(Request $request, $id)
-    {
-        $record = IPRecord::findOrFail($id);
-        $validated = $this->validateRecord($request);
+    $record->update($validated);
 
-        if ($request->hasFile('image')) {
-            $filename = time() . '_' . $request->file('image')->getClientOriginalName();
-            $validated['image'] = $request->file('image')->storeAs('uploads/images', $filename, 'public');
-        }
-
-        $record->update($validated);
-
-        return redirect()->route('ip_records.index')->with('success', 'IP Record updated successfully.');
-    }
+    return redirect()->route('ip_records.index')->with('success', 'IP Record updated successfully.');
+}
 
     public function destroy($id)
     {
@@ -200,6 +199,31 @@ public function archivedRecords()
         return view('admin.ip_records.transaction', compact('record'));
     }
 
+    public function show($id)
+    {
+        $record = IPRecord::findOrFail($id);
+        return view('admin.ip_records.show', compact('record'));
+    }
+
+    // -------------------- CERTIFICATE METHODS --------------------
+    public function showCertificate($id)
+    {
+        $record = IPRecord::findOrFail($id);
+        return view('admin.ip_records.certificate', compact('record'));
+    }
+    
+    public function printCertificate($id)
+    {
+        $record = IPRecord::findOrFail($id);
+        
+        $pdf = Pdf::loadView('admin.ip_records.certificate_pdf', compact('record'));
+        $pdf->setPaper('A4', 'portrait');
+        
+        $filename = 'COC-' . $record->first_name . '-' . $record->last_name . '-' . date('Y-m-d') . '.pdf';
+        
+        return $pdf->download($filename);
+    }
+
     // -------------------- Validation Helper --------------------
     private function validateRecord(Request $request)
     {
@@ -227,4 +251,23 @@ public function archivedRecords()
             'image' => 'nullable|image|mimes:jpeg,png,jpg|max:2048',
         ]);
     }
+public function formCertificate($id, Request $request)
+{
+    $record = IPRecord::findOrFail($id);
+    
+    $pdf = Pdf::loadView('admin.ip_records.coc_template', compact('record'));
+    $pdf->setPaper('A4', 'portrait');
+    
+    // Generate filename with COC number format
+    $cocNumber = 'COC-R03-NUE-' . date('m-y', strtotime($record->created_at)) . '-' . str_pad($record->id, 4, '0', STR_PAD_LEFT);
+    $filename = $cocNumber . '.pdf';
+    
+    // Check if download is requested
+    if ($request->get('download') == '1') {
+        return $pdf->download($filename);
+    }
+    
+    // Default: stream for preview
+    return $pdf->stream($filename);
+}
 }

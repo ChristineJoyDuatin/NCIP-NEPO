@@ -9,19 +9,26 @@
     <div class="mb-3">
         <input type="text" class="form-control" placeholder="Search applications...">
     </div>
+<div class="card shadow-sm mb-4">
+    <div class="card-body p-3">
+        <ul class="nav nav-tabs mb-3">
+            <li class="nav-item">
+                <a class="nav-link active" data-bs-toggle="tab" href="#underReview">
+                    Under Review <span class="badge bg-warning">{{ $underReview->count() }}</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" data-bs-toggle="tab" href="#approved">
+                    Approved <span class="badge bg-success">{{ $approved->count() }}</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" data-bs-toggle="tab" href="#returned">
+                    Returned <span class="badge bg-danger">{{ $returned->count() }}</span>
+                </a>
+            </li>
+        </ul>
 
-    <!-- Tabs -->
-    <ul class="nav nav-tabs mb-3">
-        <li class="nav-item">
-            <a class="nav-link active" data-bs-toggle="tab" href="#underReview">Under Review</a>
-        </li>
-        <li class="nav-item">
-            <a class="nav-link" data-bs-toggle="tab" href="#approved">Approved</a>
-        </li>
-        <li class="nav-item">
-            <a class="nav-link" data-bs-toggle="tab" href="#returned">Returned</a>
-        </li>
-    </ul>
 
     <div class="tab-content">
         <!-- Under Review -->

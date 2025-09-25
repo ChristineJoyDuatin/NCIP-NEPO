@@ -12,7 +12,7 @@ class DashboardController extends Controller
     {
         return view('dashboard', [
             'totalUsers' => User::count(),
-            'totalIPRecords' => IPRecord::count(), // <-- Totoong bilang ng IP records
+            'totalIPRecords' => IPRecord::count(), 
             'totalCOC' => 0,
             'totalPending' => 0,
             'monthlyApplications' => collect([

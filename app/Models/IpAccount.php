@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 
 use App\Models\IpApplicant;
 use App\Models\IpRecord;
-use App\Models\CoCApplication; // Make sure this model exists
+use App\Models\CocApplication; // ✅ Correct class name
 
 class IpAccount extends Authenticatable
 {
@@ -54,13 +54,13 @@ class IpAccount extends Authenticatable
     // 🔹 Relationship to CoC applications
     public function cocApplications()
     {
-        return $this->hasMany(CoCApplication::class, 'user_id', 'id');
+        return $this->hasMany(CocApplication::class, 'user_id', 'id');
     }
 
     // 🔹 Convenience relationship for latest CoC application
     public function latestCoCApplication()
     {
-        return $this->hasOne(CoCApplication::class, 'user_id', 'id')->latestOfMany();
+        return $this->hasOne(CocApplication::class, 'user_id', 'id')->latestOfMany();
     }
 
     // 🔹 Full name accessor
