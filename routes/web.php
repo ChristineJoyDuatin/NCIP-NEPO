@@ -169,6 +169,9 @@ Route::get('/history', [ApplicantDashboardController::class, 'history'])->name('
 
         // ✅ Alias para sa route('applicant.coc.application')
         Route::get('/application', [ApplicantDashboardController::class, 'coc'])->name('application');
+        // Alias para gumana yung route('applicant.coc')
+        Route::get('/coc', [ApplicantDashboardController::class, 'coc'])->name('coc');
+
 
         Route::get('/form/step1', [ApplicantDashboardController::class, 'showCocFormStep1'])->name('step1');
         Route::post('/form/step1', [ApplicantDashboardController::class, 'saveCocStep1'])->name('step1.store');
