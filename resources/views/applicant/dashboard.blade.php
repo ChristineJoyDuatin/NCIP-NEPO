@@ -18,7 +18,7 @@
             <div class="alert alert-warning">
                 <i class="fas fa-exclamation-triangle"></i> 
                 Your application requires corrections. 
-                <a href="{{ route('applicant.coc') }}" class="alert-link">Click here to complete the corrections.</a>
+                <a href="{{ route('applicant.coc.coc') }}" class="alert-link">Click here to complete the corrections.</a>
             </div>
         @endif
 
@@ -26,7 +26,7 @@
             <div class="alert alert-success">
                 <i class="fas fa-check-circle"></i> 
                 Your previous application has been completed. You can now apply for a new Certificate of Confirmation.
-                <a href="{{ route('applicant.coc') }}" class="alert-link">Start new application</a>
+                <a href="{{ route('applicant.coc.coc') }}" class="alert-link">Start new application</a>
             </div>
         @endif
     @else
