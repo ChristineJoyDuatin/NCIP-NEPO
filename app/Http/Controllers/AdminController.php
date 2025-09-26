@@ -3,7 +3,7 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
-use App\Models\IpRecord;
+use App\Models\IPRecord;
 use App\Models\CocApplication;
 use App\Models\IpAccount;
 use Illuminate\Support\Facades\DB;
@@ -16,7 +16,7 @@ class AdminController extends Controller
    public function index()
 {
     $totalUsers = IpAccount::count();
-    $totalIPRecords = IpRecord::count();
+    $totalIPRecords = IPRecord::count();
     $totalCOC = CocApplication::where('coc_status', 'Approved')->count();
     $totalPending = CocApplication::where('coc_status', 'Pending')->count();
 
@@ -142,7 +142,7 @@ class AdminController extends Controller
     // ✅ View Applicant Document
     public function viewDocument($id)
     {
-        $applicant = IpRecord::findOrFail($id);
+        $applicant = IPRecord::findOrFail($id);
 
         if (!$applicant->document || !Storage::disk('public')->exists($applicant->document)) {
             abort(404, 'Document not found.');
