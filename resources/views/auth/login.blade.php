@@ -153,18 +153,27 @@
     button[type="submit"] {
       width: 100%;
       padding: 14px;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
       color: white;
       border: none;
       border-radius: 8px;
       font-size: 16px;
       font-weight: 600;
       cursor: pointer;
-      transition: transform 0.2s, box-shadow 0.2s;
+      transition: all 0.3s ease;
       font-family: 'Inter', sans-serif;
+      box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
     }
 
     button[type="submit"]:hover {
       transform: translateY(-2px);
+      box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4);
+      background: linear-gradient(135deg, #764ba2 0%, #667eea 100%);
+    }
+
+    button[type="submit"]:active {
+      transform: translateY(0);
+      box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
     }
 
     .signup-text {
@@ -186,7 +195,7 @@
     /* Mobile Responsive */
     @media (max-width: 768px) {
       body {
-        padding: 15px;
+        padding: 10px;
       }
 
       .login-card {
@@ -216,9 +225,27 @@
       .login-form {
         max-width: 100%;
       }
+
+      .input-group input {
+        padding: 12px 40px 12px 12px;
+        font-size: 14px;
+      }
+
+      button[type="submit"] {
+        padding: 12px;
+        font-size: 15px;
+      }
     }
 
     @media (max-width: 480px) {
+      body {
+        padding: 5px;
+      }
+
+      .login-card {
+        border-radius: 15px;
+      }
+
       .left-panel {
         min-height: 150px;
         padding: 20px;
@@ -231,20 +258,66 @@
       .right-panel h2 {
         font-size: 14px;
         margin-bottom: 20px;
+        line-height: 1.3;
       }
 
       .logo {
         width: 60px;
+        margin-bottom: 12px;
+      }
+
+      .input-group {
+        margin-bottom: 15px;
       }
 
       .input-group input {
-        padding: 12px 40px 12px 12px;
+        padding: 11px 35px 11px 12px;
+        font-size: 14px;
+        border-radius: 6px;
+      }
+
+      .input-group .icon {
+        right: 12px;
         font-size: 14px;
       }
 
       button[type="submit"] {
         padding: 12px;
-        font-size: 15px;
+        font-size: 14px;
+        border-radius: 6px;
+      }
+
+      .forgot, .signup-text, .remember-me label {
+        font-size: 13px;
+      }
+
+      .error {
+        font-size: 13px;
+        padding: 10px;
+      }
+    }
+
+    @media (max-width: 360px) {
+      .right-panel {
+        padding: 20px 15px;
+      }
+
+      .right-panel h2 {
+        font-size: 13px;
+      }
+
+      .logo {
+        width: 50px;
+      }
+
+      .input-group input {
+        padding: 10px 32px 10px 10px;
+        font-size: 13px;
+      }
+
+      button[type="submit"] {
+        padding: 11px;
+        font-size: 14px;
       }
     }
   </style>
@@ -288,13 +361,6 @@
               @endforeach
             </div>
           @endif
-
-          <!-- REMEMBER ME -->
-          <div class="remember-me">
-            <label>
-              <input type="checkbox" name="remember" /> Remember me
-            </label>
-          </div>
 
           <!-- FORGOT PASSWORD LINK -->
           <a href="{{ route('password.request') }}" class="forgot">Forgot password?</a>

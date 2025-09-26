@@ -16,8 +16,47 @@ use App\Http\Controllers\OCRController;
 use Illuminate\Support\Facades\Mail;
 use App\Http\Controllers\SignatureController;
 
-// 🌐 Public Welcome Page
-Route::get('/', fn() => view('auth.login'));
+
+// 🌐 Public Landing Page
+Route::get('/', function () {
+    return view('admin.content.website.landingpage');
+})->name('landingpage');
+
+Route::get('/about-us', function () {
+    return view('admin.content.website.aboutUsMain');
+})->name('about-us');
+
+Route::get('/iccs-ips-rights', function () {
+    return view('admin.content.website.ICCs_IP-Rights');
+})->name('iccs-ips-rights');
+// 🌐 Public Pages
+Route::get('/programs-pps', function () {
+    return view('admin.content.website.Program_pps');
+})->name('programs.pps');
+
+Route::get('/accomplishments', function () {
+    return view('admin.content.website.accomplishments');
+})->name('accomplishments');
+// 🌐 Public Landing Pages
+Route::get('/partnership', function () {
+    return view('admin.content.website.partnership');
+})->name('partnership');
+
+Route::get('/contacts', function () {
+    return view('admin.content.website.contacts');
+})->name('contacts');
+
+Route::get('/news', function () {
+    return view('admin.content.website.news');
+})->name('news');
+
+
+
+// 🔐 Login Page
+Route::get('/login', function () {
+    return view('auth.login');
+})->name('login');
+
 // 🔀 Redirect Based on Role (Home Path)
 Route::get('/redirect-based-on-role', function () {
     if (Auth::check()) {
