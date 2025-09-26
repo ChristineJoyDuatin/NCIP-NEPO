@@ -33,7 +33,7 @@
         <div class="alert alert-info">
             <i class="fas fa-info-circle"></i> 
             You don't have any active applications. 
-            <a href="{{ route('applicant.coc') }}" class="alert-link">Start your first application</a>
+            <a href="{{ route('applicant.coc.coc') }}">Start your first application</a>
         </div>
     @endif
     {{-- End of application status alerts --}}
