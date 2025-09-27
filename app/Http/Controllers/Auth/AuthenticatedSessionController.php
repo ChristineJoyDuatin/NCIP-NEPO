@@ -19,7 +19,7 @@ class AuthenticatedSessionController extends Controller
         return view('auth.login');
     }
 
-public function store(LoginRequest $request): RedirectResponse
+   public function store(LoginRequest $request): RedirectResponse
 {
     $credentials = $request->only('email', 'password');
 
@@ -34,50 +34,44 @@ public function store(LoginRequest $request): RedirectResponse
         return redirect()->route('dashboard');
     }
 
-    // 2️⃣ Applicant login
-    $applicant = ApplicantRegistration::where('email', $credentials['email'])->first();
+ $applicant = ApplicantRegistration::where('email', $credentials['email'])->first();
 
-    if ($applicant) {
-        // Case-insensitive status check
-        $status = strtolower($applicant->status);
+if ($applicant) {
+    // 🔍 Status checks
+    if ($applicant->status === 'pending') {
+        return back()->withErrors([
+            'email' => 'Your account is still pending. Waiting for approval.'
+        ]);
+    }
 
-        if ($status === 'pending') {
-            return back()->withErrors([
-                'email' => 'Your account is still pending. Waiting for approval.'
-            ]);
-        }
+    if ($applicant->status === 'declined') {
+        return back()->withErrors([
+            'email' => 'Your account has been declined. Please contact the office.'
+        ]);
+    }
 
-        if ($status === 'declined') {
-            return back()->withErrors([
-                'email' => 'Your account has been declined. Please contact the office.'
-            ]);
-        }
-
-        // Check password
+    // ✅ Approved only
+    if ($applicant->status === 'approved') {
         if (Hash::check($credentials['password'], $applicant->password)) {
             Auth::guard('applicant')->login($applicant, $request->boolean('remember'));
             $request->session()->regenerate();
             return redirect()->route('applicant.dashboard');
         }
 
-        // Wrong password
         return back()->withErrors([
             'password' => 'The provided password is incorrect.'
         ]);
     }
-
-    // Email not found
-    return back()->withErrors([
-        'email' => 'No account found with this email.'
-    ]);
 }
 
+// ❌ Walang record
+return back()->withErrors([
+    'email' => 'No account found with this email.'
+]);
 
-    // Email not found
-    return back()->withErrors([
-        'email' => 'No account found with this email.'
-    ]);
+
 }
+
 
     public function destroy(Request $request): RedirectResponse
     {
