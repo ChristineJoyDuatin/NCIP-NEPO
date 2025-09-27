@@ -16,6 +16,7 @@ use App\Http\Controllers\OCRController;
 use Illuminate\Support\Facades\Mail;
 use App\Http\Controllers\SignatureController;
 use App\Http\Controllers\NewsController;
+use App\Http\Controllers\Auth\AuthenticatedSessionController;
 
 
 // 🌐 Public Landing Page
