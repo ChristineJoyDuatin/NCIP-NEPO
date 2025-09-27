@@ -2,10 +2,10 @@
 
 namespace App\Models;
 
+use Illuminate\Foundation\Auth\User as Authenticatable; // <-- change here
 use Illuminate\Database\Eloquent\Factories\HasFactory;
-use Illuminate\Database\Eloquent\Model;
 
-class ApplicantRegistration extends Model
+class ApplicantRegistration extends Authenticatable // <-- extend Authenticatable
 {
     use HasFactory;
 
@@ -30,33 +30,33 @@ class ApplicantRegistration extends Model
         'updated_at',
         'created_at',  
     ];
-public function ipAccount()
-{
-    return $this->hasOne(IpAccount::class, 'email', 'email');
-}
 
-public function latestCocApplication()
-{
-    return $this->hasOneThrough(
-        CocApplication::class,
-        IpAccount::class,
-        'email',   
-        'user_id', 
-        'email',   
-        'id'       
-    )->latestOfMany();
-}
+    public function ipAccount()
+    {
+        return $this->hasOne(IpAccount::class, 'email', 'email');
+    }
 
-public function cocApplications()
-{
-    return $this->hasManyThrough(
-        CocApplication::class,
-        IpAccount::class,
-        'email',
-        'user_id',
-        'email',
-        'id'
-    );
-}
+    public function latestCocApplication()
+    {
+        return $this->hasOneThrough(
+            CocApplication::class,
+            IpAccount::class,
+            'email',   
+            'user_id', 
+            'email',   
+            'id'       
+        )->latestOfMany();
+    }
 
+    public function cocApplications()
+    {
+        return $this->hasManyThrough(
+            CocApplication::class,
+            IpAccount::class,
+            'email',
+            'user_id',
+            'email',
+            'id'
+        );
+    }
 }
