@@ -253,7 +253,7 @@
     <!-- LEFT PANEL -->
     <div class="left-panel">
       <img src="{{ asset('images/Banner_04-scaled.jpg') }}" alt="Background">
-      <div class="overlay-text">NCIP Nueve Ecija Provincial Office </div>
+      <div class="overlay-text">NCIP Nueva Ecija Provincial Office </div>
     </div>
 
     <!-- RIGHT PANEL -->
