@@ -10,6 +10,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\View\View;
 use App\Models\IpAccount;
+use App\Models\ApplicantRegistration;
 
 class AuthenticatedSessionController extends Controller
 {
@@ -18,7 +19,7 @@ class AuthenticatedSessionController extends Controller
         return view('auth.login');
     }
 
-   public function store(LoginRequest $request): RedirectResponse
+public function store(LoginRequest $request): RedirectResponse
 {
     $credentials = $request->only('email', 'password');
 
@@ -34,30 +35,40 @@ class AuthenticatedSessionController extends Controller
     }
 
     // 2️⃣ Applicant login
-    $applicant = IpAccount::where('email', $credentials['email'])->first();
+    $applicant = ApplicantRegistration::where('email', $credentials['email'])->first();
 
     if ($applicant) {
-        // 2a. Check if account is pending
+        // Check account status
         if ($applicant->status === 'Pending') {
             return back()->withErrors([
                 'email' => 'Your account is still pending. Waiting for approval.'
             ]);
         }
 
-        // 2b. Check password
+        if ($applicant->status === 'Declined') {
+            return back()->withErrors([
+                'email' => 'Your account has been declined. Please contact the office.'
+            ]);
+        }
+
+        // Check password
         if (Hash::check($credentials['password'], $applicant->password)) {
             Auth::guard('applicant')->login($applicant, $request->boolean('remember'));
             $request->session()->regenerate();
             return redirect()->route('applicant.dashboard');
         }
+
+        // Wrong password
+        return back()->withErrors([
+            'password' => 'The provided password is incorrect.'
+        ]);
     }
 
-    // 3️⃣ Invalid credentials
+    // Email not found
     return back()->withErrors([
-        'email' => 'The provided credentials do not match our records.'
+        'email' => 'No account found with this email.'
     ]);
 }
-
 
     public function destroy(Request $request): RedirectResponse
     {
