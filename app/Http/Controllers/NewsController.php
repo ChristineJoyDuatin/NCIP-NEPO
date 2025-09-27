@@ -103,8 +103,10 @@ public function publicShow($id)
     // 🌐 Latest news for landing page preview
 public function latestNewsPreview()
 {
-    $latestNews = \App\Models\News::latest()->take(5)->get(); // fetch 5 latest news
+    $latestNews = \App\Models\News::where('status', 'Published')
+                    ->latest()
+                    ->take(5)
+                    ->get(); // fetch only published news
     return view('admin.content.website.landingpage', compact('latestNews'));
 }
-
 }
