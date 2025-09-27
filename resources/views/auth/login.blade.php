@@ -7,55 +7,91 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;500;600&display=swap" rel="stylesheet"/>
   <style>
     * {
       margin: 0;
       padding: 0;
       box-sizing: border-box;
+      font-family: "Poppins", sans-serif;
     }
 
     body {
-      font-family: 'Inter', sans-serif;
       min-height: 100vh;
       display: flex;
       align-items: center;
       justify-content: center;
       padding: 20px;
-    }
-
-    .page-background {
-      width: 100%;
-      max-width: 1200px;
-      display: flex;
-      justify-content: center;
-      align-items: center;
+      background: #ffffff;
     }
 
     .login-card {
       display: flex;
-      background: white;
-      border-radius: 20px;
-      overflow: hidden;
-      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
       width: 100%;
       max-width: 900px;
+      background: white;
+      border-radius: 5px;
+      overflow: hidden;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.3);
     }
 
+    /* LEFT PANEL */
     .left-panel {
       flex: 1;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 40px;
+      position: relative;
+      overflow: hidden;
       min-height: 400px;
     }
 
-    .background-image {
-      max-width: 100%;
-      height: auto;
-      object-fit: contain;
+    .left-panel img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      filter: blur(4px);
+      transform: scale(1.05);
+      position: absolute;
+      top: 0;
+      left: 0;
+      z-index: 1;
     }
 
+     .overlay-text {
+      position: absolute;
+      top: 20px; 
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 2;
+      color: #fff;
+      font-size: clamp(14px, 2vw, 18px); 
+      font-weight: 600;
+      text-align: center;
+      line-height: 1.3;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      text-shadow: 0 2px 5px rgba(0,0,0,0.7), 
+                  0 0 10px rgba(0,0,0,0.5);
+      padding: 6px 14px;
+      border-radius: 6px;
+      background: rgba(27, 59, 24, 0.3); 
+    }
+
+    @media (max-width: 768px) {
+      .overlay-text {
+        font-size: clamp(18px, 4vw, 26px);
+        top: 10px;
+        padding: 6px 12px;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .overlay-text {
+        font-size: clamp(16px, 5vw, 22px);
+        top: 8px;
+        padding: 4px 10px;
+      }
+    }
+
+    /* RIGHT PANEL */
     .right-panel {
       flex: 1;
       padding: 40px;
@@ -96,12 +132,7 @@
       border: 2px solid #e0e0e0;
       border-radius: 8px;
       font-size: 15px;
-      transition: border-color 0.3s;
       font-family: 'Inter', sans-serif;
-    }
-
-    .input-group input:focus {
-      outline: none;
     }
 
     .input-group .icon {
@@ -153,237 +184,119 @@
     button[type="submit"] {
       width: 100%;
       padding: 14px;
-      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
       color: white;
       border: none;
       border-radius: 8px;
       font-size: 16px;
       font-weight: 600;
       cursor: pointer;
-      transition: all 0.3s ease;
       font-family: 'Inter', sans-serif;
-      box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+      background: linear-gradient(135deg, #3E7B27, #2c5530);
     }
 
     button[type="submit"]:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4);
-      background: linear-gradient(135deg, #764ba2 0%, #667eea 100%);
-    }
-
-    button[type="submit"]:active {
-      transform: translateY(0);
-      box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+      background: linear-gradient(135deg, #2c5530, #1a3d1f);
     }
 
     .signup-text {
       text-align: center;
       margin-top: 20px;
       font-size: 14px;
-      color: #666;
+      color: #333;
     }
 
     .signup-text a {
       text-decoration: none;
       font-weight: 600;
+      color: #222
     }
 
     .signup-text a:hover {
       text-decoration: underline;
     }
+    
+    /* remove icon eye while typing */
+    input[type="password"]::-ms-reveal,
+    input[type="password"]::-ms-clear,
+    input[type="password"]::-webkit-credentials-auto-fill-button,
+    input[type="password"]::-webkit-textfield-decoration-container,
+    input[type="password"]::-webkit-inner-spin-button,
+    input[type="password"]::-webkit-outer-spin-button {
+      display: none !important;
+    }
 
-    /* Mobile Responsive */
+    /*generic fix */
+    input[type="password"]::-ms-reveal,
+    input[type="password"]::-ms-clear {
+      display: none;
+      width: 0;
+      height: 0;
+    }
+
+    /* Responsive */
     @media (max-width: 768px) {
-      body {
-        padding: 10px;
-      }
-
-      .login-card {
-        flex-direction: column;
-        max-width: 100%;
-      }
-
-      .left-panel {
-        min-height: 200px;
-        padding: 30px;
-      }
-
-      .right-panel {
-        padding: 30px 25px;
-      }
-
-      .right-panel h2 {
-        font-size: 16px;
-        margin-bottom: 25px;
-      }
-
-      .logo {
-        width: 70px;
-        margin-bottom: 15px;
-      }
-
-      .login-form {
-        max-width: 100%;
-      }
-
-      .input-group input {
-        padding: 12px 40px 12px 12px;
-        font-size: 14px;
-      }
-
-      button[type="submit"] {
-        padding: 12px;
-        font-size: 15px;
-      }
+      .login-card { flex-direction: column; }
+      .left-panel { min-height: 250px; }
+      .overlay-text { font-size: clamp(18px, 4vw, 26px); }
     }
 
     @media (max-width: 480px) {
-      body {
-        padding: 5px;
-      }
-
-      .login-card {
-        border-radius: 15px;
-      }
-
-      .left-panel {
-        min-height: 150px;
-        padding: 20px;
-      }
-
-      .right-panel {
-        padding: 25px 20px;
-      }
-
-      .right-panel h2 {
-        font-size: 14px;
-        margin-bottom: 20px;
-        line-height: 1.3;
-      }
-
-      .logo {
-        width: 60px;
-        margin-bottom: 12px;
-      }
-
-      .input-group {
-        margin-bottom: 15px;
-      }
-
-      .input-group input {
-        padding: 11px 35px 11px 12px;
-        font-size: 14px;
-        border-radius: 6px;
-      }
-
-      .input-group .icon {
-        right: 12px;
-        font-size: 14px;
-      }
-
-      button[type="submit"] {
-        padding: 12px;
-        font-size: 14px;
-        border-radius: 6px;
-      }
-
-      .forgot, .signup-text, .remember-me label {
-        font-size: 13px;
-      }
-
-      .error {
-        font-size: 13px;
-        padding: 10px;
-      }
-    }
-
-    @media (max-width: 360px) {
-      .right-panel {
-        padding: 20px 15px;
-      }
-
-      .right-panel h2 {
-        font-size: 13px;
-      }
-
-      .logo {
-        width: 50px;
-      }
-
-      .input-group input {
-        padding: 10px 32px 10px 10px;
-        font-size: 13px;
-      }
-
-      button[type="submit"] {
-        padding: 11px;
-        font-size: 14px;
-      }
+      .left-panel { min-height: 200px; }
+      .overlay-text { font-size: clamp(16px, 5vw, 22px); padding:0 10px; }
+      .right-panel { padding: 20px; }
+      .logo { width: 60px; }
     }
   </style>
 </head>
 <body>
-  <div class="page-background">
-    <div class="login-card">
+  <div class="login-card">
+    <!-- LEFT PANEL -->
+    <div class="left-panel">
+      <img src="{{ asset('images/Banner_04-scaled.jpg') }}" alt="Background">
+      <div class="overlay-text">NCIP Nueve Ecija Provincial Office </div>
+    </div>
 
-      <!-- LEFT PANEL -->
-      <div class="left-panel">
-        <img src="{{ asset('images/ncipbg.png') }}" alt="Background" class="background-image" />
-      </div>
+    <!-- RIGHT PANEL -->
+    <div class="right-panel">
+      <img src="{{ asset('images/ncip logo.png') }}" alt="NCIP Logo" class="logo">
+      <h2>NATIONAL COMMISSION ON<br/>INDIGENOUS PEOPLE</h2>
 
-      <!-- RIGHT PANEL -->
-      <div class="right-panel">
-        <img src="{{ asset('images/ncip logo.png') }}" alt="NCIP Logo" class="logo">
-        <h2>NATIONAL COMMISSION ON<br/>INDIGENOUS PEOPLE</h2>
-
-        <form method="POST" action="{{ route('login') }}" class="login-form">
-          @csrf
-
-          <!-- EMAIL INPUT -->
-          <div class="input-group">
-            <input type="email" name="email" placeholder="Email" value="{{ old('email') }}" required autofocus />
-            <span class="icon"><i class="fas fa-envelope"></i></span>
-          </div>
-
-          <!-- PASSWORD INPUT -->
-          <div class="input-group">
-            <input type="password" name="password" id="password" placeholder="Password" required />
-            <span class="icon" onclick="togglePassword()">
-              <i id="eye-icon" class="fas fa-eye"></i>
-            </span>
-          </div>
-
-          <!-- ERROR MESSAGES -->
-          @if ($errors->any())
-            <div class="error">
-              @foreach ($errors->all() as $error)
-                <p>{{ $error }}</p>
-              @endforeach
-            </div>
-          @endif
-
-          <!-- FORGOT PASSWORD LINK -->
-          <a href="{{ route('password.request') }}" class="forgot">Forgot password?</a>
-
-          <!-- LOGIN BUTTON -->
-          <button type="submit">Login</button>
-
-          <!-- SIGN UP LINK -->
-          <p class="signup-text">
-            Don't have an account? 
-            <a href="{{ route('register') }}">Sign Up</a>
-          </p>
-        </form>
-      </div>
+      <form method="POST" action="{{ route('login') }}" class="login-form">
+        @csrf
+        <div class="input-group">
+          <input type="email" name="email" placeholder="Email" value="{{ old('email') }}" required autofocus />
+          <span class="icon"><i class="fas fa-envelope"></i></span>
+        </div>
+        <div class="input-group">
+          <input type="password" name="password" id="password" placeholder="Password" required />
+          <span class="icon" onclick="togglePassword()">
+            <i id="eye-icon" class="fas fa-eye"></i>
+          </span>
+        </div>
+        @if ($errors->any())
+        <div class="error">
+          @foreach ($errors->all() as $error)
+            <p>{{ $error }}</p>
+          @endforeach
+        </div>
+        @endif
+        <div class="remember-me">
+          <label>
+            <input type="checkbox" name="remember" /> Remember me
+          </label>
+        </div>
+        <a href="{{ route('password.request') }}" class="forgot">Forgot password?</a>
+        <button type="submit">Login</button>
+        <p class="signup-text">Don't have an account? <a href="{{ route('register') }}">Sign Up</a></p>
+      </form>
     </div>
   </div>
 
-  <!-- Password Toggle Script -->
   <script>
     function togglePassword() {
       const passwordInput = document.getElementById('password');
       const eyeIcon = document.getElementById('eye-icon');
-      if (passwordInput.type === "password") {
+      if(passwordInput.type === "password") {
         passwordInput.type = "text";
         eyeIcon.classList.remove("fa-eye");
         eyeIcon.classList.add("fa-eye-slash");
