@@ -38,14 +38,16 @@ public function store(LoginRequest $request): RedirectResponse
     $applicant = ApplicantRegistration::where('email', $credentials['email'])->first();
 
     if ($applicant) {
-        // Check account status
-        if ($applicant->status === 'Pending') {
+        // Case-insensitive status check
+        $status = strtolower($applicant->status);
+
+        if ($status === 'pending') {
             return back()->withErrors([
                 'email' => 'Your account is still pending. Waiting for approval.'
             ]);
         }
 
-        if ($applicant->status === 'Declined') {
+        if ($status === 'declined') {
             return back()->withErrors([
                 'email' => 'Your account has been declined. Please contact the office.'
             ]);
@@ -63,6 +65,13 @@ public function store(LoginRequest $request): RedirectResponse
             'password' => 'The provided password is incorrect.'
         ]);
     }
+
+    // Email not found
+    return back()->withErrors([
+        'email' => 'No account found with this email.'
+    ]);
+}
+
 
     // Email not found
     return back()->withErrors([
