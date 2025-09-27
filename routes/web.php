@@ -15,12 +15,13 @@ use App\Http\Controllers\ApplicantDashboardController;
 use App\Http\Controllers\OCRController;
 use Illuminate\Support\Facades\Mail;
 use App\Http\Controllers\SignatureController;
+use App\Http\Controllers\NewsController;
 
 
 // 🌐 Public Landing Page
-Route::get('/', function () {
-    return view('admin.content.website.landingpage');
-})->name('landingpage');
+Route::get('/', [NewsController::class, 'latestNewsPreview'])->name('landingpage');
+
+
 
 Route::get('/about-us', function () {
     return view('admin.content.website.aboutUsMain');
@@ -46,11 +47,23 @@ Route::get('/contacts', function () {
     return view('admin.content.website.contacts');
 })->name('contacts');
 
-Route::get('/news', function () {
-    return view('admin.content.website.news');
-})->name('news');
+// 🌐 Public news routes
+Route::get('/news', [NewsController::class, 'publicIndex'])->name('news.public');
+Route::get('/news/{id}', [NewsController::class, 'publicShow'])->name('news.show');
 
-
+// 🛠 Admin news routes
+Route::prefix('admin')
+    ->name('admin.')
+    ->middleware('auth') // kung may login/auth
+    ->group(function () {
+        Route::get('news', [NewsController::class, 'index'])->name('news.index');
+        Route::get('news/create', [NewsController::class, 'create'])->name('news.create');
+        Route::post('news', [NewsController::class, 'store'])->name('news.store');
+        Route::get('news/{id}/edit', [NewsController::class, 'edit'])->name('news.edit'); // ✅ ito kulang
+        Route::put('news/{id}', [NewsController::class, 'update'])->name('news.update'); // ✅ ito din
+        Route::delete('news/{id}', [NewsController::class, 'destroy'])->name('news.destroy'); // ✅ ito din
+        
+    });
 
 // 🔐 Login Page
 Route::get('/login', function () {
@@ -95,6 +108,9 @@ Route::get('/test-mail', function () {
 
 // 🔐 Authenticated & Verified Routes
 Route::middleware(['auth:web', 'verified'])->group(function () {
+
+       
+
     // 📝 Approve COC Application (Admin)
     Route::put('/admin/applications/{id}/approve', [AdminController::class, 'approveApplication'])->name('admin.applications.approve');
 
