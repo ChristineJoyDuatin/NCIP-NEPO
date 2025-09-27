@@ -2,10 +2,10 @@
 
 namespace App\Models;
 
-use Illuminate\Foundation\Auth\User as Authenticatable; // <-- change here
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Foundation\Auth\User as Authenticatable;
 
-class ApplicantRegistration extends Authenticatable // <-- extend Authenticatable
+class ApplicantRegistration extends Authenticatable
 {
     use HasFactory;
 
