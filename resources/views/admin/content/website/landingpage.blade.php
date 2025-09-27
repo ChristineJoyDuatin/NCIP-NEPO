@@ -16,7 +16,7 @@
         .logo {
             width: 80px;
             height: 80px;
-            background: url("{{ asset('images/ncip_logo.jpg') }}") no-repeat center;background-size: contain;
+            background: url("{{ asset('content/IP_logo.jpg') }}") no-repeat center;background-size: contain;
             background-size: contain;
             flex-shrink: 0;
             border-radius: 3px;
@@ -381,79 +381,28 @@
             </div>
         </div>
         </div>
+<section class="news-preview-section" id="news-preview">
+    <div class="section-wrapper">
+        <div class="section-header">
+            <h2 class="section-title">Stay Updated <span style="color:#666;">with NCIP Nueva Ecija News</span></h2>
+        </div>
 
+        <div class="news-grid">
+            @foreach($latestNews as $news)
+            <article class="news-card">
+                <div class="news-card-image" style="background-image: url('{{ asset('storage/' . $news->image) }}');"></div>
+                <div class="news-card-content">
+                    <div class="news-date">{{ \Carbon\Carbon::parse($news->created_at)->format('F d, Y') }}</div>
+                    <h3 class="news-title">{{ $news->title }}</h3>
+                    <p class="news-excerpt">{{ \Illuminate\Support\Str::limit($news->description, 120, '...') }}</p>
+                    <a href="{{ route('news.show', $news->id) }}" class="read-more-btn">Read More</a>
+                </div>
+            </article>
+            @endforeach
+        </div>
+    </div>
+</section>
 
-           <!-- NEws Section -->
-        <!-- News Section 
-        <section class="news-section" id="news">
-            <div class="section-header">
-                <h2 class="section-title">Stay Informed <span style="color: #666;">About NCIP Nueva Ecija Related Topics With Our News</span></h2>
-            </div>
-            <div class="news-list" id="newsList">
-                <article class="news-item">
-                    <div class="news-image" style="background-image: url('../assets/images/news.jpg');"></div>
-                    <div class="news-content">
-                        <div class="news-date">April 25, 2025 / NCIP Nueva Ecija</div>
-                        <h3 class="news-title">NCIP, nakiisa sa forum para sa kababaihan mula sa iba't ibang sektor</h3>
-                        <p class="news-excerpt">Nakiisa ang National Commission on Indigenous Peoples (NCIP) sa 2025 Philippine Open Government Partnership (PH-OGP) National Women's Month Forum na may temang "Breaking Barriers, Building Bridges: Women as Beacons of Open Governance," na ginanap sa Department of Budget and Management (DBM) Boncodin Hall, Maynila.</p>
-                        <a href="../website/newsIndividual.html" class="read-more-btn">Read More</a>
-                    </div>
-                </article>
-                <article class="news-item">
-                    <div class="news-image" style="background-image: url('../assets/images/news2.jpg');"></div>
-                    <div class="news-content">
-                        <div class="news-date">September 5, 2025</div>
-                        <h3 class="news-title">Nueva Ecija Ancestral Domain Protection Program Launched</h3>
-                        <p class="news-excerpt">The NCIP Nueva Ecija office launches a comprehensive protection program for ancestral domains, ensuring the rights and territories of indigenous communities are preserved for future generations.</p>
-                        <a href="#news-2" class="read-more-btn">Read More</a>
-                    </div>
-                </article>
-                <article class="news-item">
-                    <div class="news-image" style="background-image: url('../assets/images/dumagat.jpg');"></div>
-                    <div class="news-content">
-                        <div class="news-date">August 28, 2025</div>
-                        <h3 class="news-title">Annual Indigenous Peoples Cultural Festival Celebrates Heritage</h3>
-                        <p class="news-excerpt">Communities across Nueva Ecija gathered to celebrate their rich cultural heritage through traditional dances, crafts, and storytelling during the annual IP Cultural Festival.</p>
-                        <a href="#news-3" class="read-more-btn">Read More</a>
-                    </div>
-                </article>
-                <article class="news-item" style="display: none;">
-                    <div class="news-image" style="background-image: url('../assets/images/aeta.jpg');"></div>
-                    <div class="news-content">
-                        <div class="news-date">August 15, 2025</div>
-                        <h3 class="news-title">NCIP Nueva Ecija Strengthens Community Partnerships</h3>
-                        <p class="news-excerpt">Local government units and indigenous communities forge stronger partnerships to improve access to basic services and preserve traditional practices in rural areas.</p>
-                        <a href="#news-4" class="read-more-btn">Read More</a>
-                    </div>
-                </article>
-                <article class="news-item" style="display: none;">
-                    <div class="news-image" style="background-image: url('../assets/images/kankanaey.jpg');"></div>
-                    <div class="news-content">
-                        <div class="news-date">July 30, 2025</div>
-                        <h3 class="news-title">Traditional Crafts Program Boosts Indigenous Economy</h3>
-                        <p class="news-excerpt">A new livelihood program focusing on traditional crafts and weaving has provided sustainable income opportunities for indigenous families across Nueva Ecija.</p>
-                        <a href="#news-5" class="read-more-btn">Read More</a>
-                    </div>
-                </article>
-                <article class="news-item" style="display: none;">
-                    <div class="news-image" style="background-image: url('../assets/images/ifugao.jpg');"></div>
-                    <div class="news-content">
-                        <div class="news-date">July 12, 2025</div>
-                        <h3 class="news-title">Educational Support for Indigenous Youth Expanded</h3>
-                        <p class="news-excerpt">NCIP Nueva Ecija announces expanded educational assistance programs, providing scholarships and support for indigenous students pursuing higher education.</p>
-                        <a href="#news-6" class="read-more-btn">Read More</a>
-                    </div>
-                </article>
-            </div>-->
-
-
-            <!-- News Pagination 
-            <div class="pagination" id="newsPagination">
-                <button id="newsPrevBtn" disabled>Previous</button>
-                <span id="newsPageNumbers"></span>
-                <button id="newsNextBtn">Next</button>
-            </div>
-        </section> -->
 
         <!-- Footer -->
         <footer class="footer" id="contact">
