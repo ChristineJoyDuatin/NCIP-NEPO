@@ -50,12 +50,13 @@
                     <i class="fas fa-users"></i> Applicant
                 </a>
             </li>
-            <!-- Content link disabled for now -->
-            <li class="disabled">
-                <a href="#" style="pointer-events: none; opacity: 0.5;">
+            
+            <li class="{{ request()->routeIs('admin.news.*') ? 'active' : '' }}">
+                <a href="{{ route('admin.news.index') }}">
                     <i class="fas fa-file-alt"></i> Content
                 </a>
             </li>
+            
 
             <li class="{{ request()->routeIs('admin.accounts.*') ? 'active' : '' }}">
                 <a href="{{ route('admin.accounts.index') }}">
