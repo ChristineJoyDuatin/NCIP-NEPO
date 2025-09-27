@@ -40,23 +40,27 @@ public function publicShow($id)
         return view('admin.news.create');
     }
 
-    public function store(Request $request)
-    {
-        $data = $request->validate([
-            'title'       => 'required|string|max:255',
-            'description' => 'nullable|string',
-            'image'       => 'nullable|image',
-            'date'        => 'required|date',
-            'status'      => 'required|string'
-        ]);
+ public function store(Request $request)
+{
+    $data = $request->validate([
+        'title'       => 'required|string|max:255',
+        'description' => 'nullable|string',
+        'image'       => 'nullable|image',
+        'date'        => 'required|date',
+        'status'      => 'required|string'
+    ]);
 
-        if ($request->hasFile('image')) {
-            $data['image'] = $request->file('image')->store('news', 'public');
-        }
-
-        News::create($data);
-        return redirect()->route('admin.news.index')->with('success', 'News added successfully.');
+    if ($request->hasFile('image')) {
+        $file = $request->file('image');
+        $filename = $file->hashName();
+        $file->store('news', 'public');
+        $data['image'] = 'news/' . $filename;
     }
+
+    News::create($data);
+    return redirect()->route('admin.news.index')->with('success', 'News added successfully.');
+}
+
 
     public function edit($id)
     {
