@@ -807,9 +807,62 @@
             <div class="section-header">
                 <h2 class="section-title">Latest News</h2>
             </div>
-            <div class="news-list" id="newsList">
+ <div class="news-list" id="newsList">
+    @forelse($news as $item)
+        @if($item->status === 'Published')
+            <div class="news-item" 
+                 style="display:flex; flex-wrap:wrap; gap:25px; margin-bottom:35px; padding:25px; 
+                        background:#fff; border-radius:10px; box-shadow:0 4px 12px rgba(0,0,0,0.15);">
 
+                <!-- 🖼 Left: Image -->
+                @if($item->image)
+                    <div style="flex:0 0 280px; max-width:100%;">
+                        <img src="{{ asset('storage/' . $item->image) }}" 
+                             alt="{{ $item->title }}" 
+                             style="width:100%; height:200px; object-fit:cover; border-radius:8px;">
+                    </div>
+                @endif
+
+                <!-- 📰 Right: Content -->
+                <div style="flex:1 1 0; min-width:0; display:flex; flex-direction:column; justify-content:space-between;">
+                    <div>
+                        <h3 style="font-size:22px; font-weight:700; margin-bottom:12px; color:#222;">
+                            {{ $item->title }}
+                        </h3>
+
+                        <p style="color:#555; font-size:16px; line-height:1.6; margin-bottom:15px; 
+                                  word-wrap:break-word; overflow-wrap:break-word;">
+                            {{ Str::limit($item->description, 200) }}
+                        </p>
+
+                        <small style="color:#888; display:block; margin-bottom:15px;">
+                            📅 {{ \Carbon\Carbon::parse($item->date)->format('F d, Y') }}
+                        </small>
+                    </div>
+
+                    <!-- 🔘 Read More button -->
+                    <div style="text-align:right; margin-top:10px;">
+                        <a href="{{ route('news.show', $item->id) }}" 
+                           style="display:inline-block; padding:10px 18px; background:#2c5530; color:#fff; 
+                                  border-radius:6px; text-decoration:none; font-weight:600; transition:0.3s;">
+                           Read More →
+                        </a>
+                    </div>
+                </div>
             </div>
+        @endif
+    @empty
+        <p>No news available at the moment.</p>
+    @endforelse
+</div>
+
+
+    <!-- Pagination -->
+    <div style="margin-top: 25px;">
+        {{ $news->links() }}
+    </div>
+</div>
+
             
         </section>
         </div>
@@ -848,7 +901,7 @@
             <!-- Logo Column -->
             <div class="footer-logo">
             <h3>NCIP NEPO</h3>
-            <img src="../assets/images/IP_logo.jpg" alt="NCIP NEPO Logo">
+            <img src="{{ asset('content/IP_logo.jpg') }}" alt="NCIP NEPO Logo" />
             </div>
         </div>
 
