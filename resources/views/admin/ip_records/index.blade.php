@@ -16,7 +16,10 @@
     <div class="filters mb-4 d-flex flex-wrap justify-content-between align-items-center gap-2 w-100">
         <!-- Left: Search, Filters, Download -->
         <form method="GET" action="{{ route('ip_records.index') }}" class="d-flex flex-wrap align-items-center gap-2 flex-grow-1">
-            <input type="text" name="search" placeholder="Search by name" value="{{ request('search') }}" class="form-control" style="min-width: 180px; flex: 1;">
+            <div class="search-container" style="position: relative; min-width: 180px; flex: 1;">
+                <input type="text" name="search" id="searchInput" placeholder="Search by name" value="{{ request('search') }}" class="form-control" autocomplete="off">
+                <div id="searchSuggestions" class="search-suggestions"></div>
+            </div>
 
             <select name="municipality" class="form-select" style="min-width: 160px; flex: 1;">
                 <option value="">All Municipalities</option>
@@ -127,4 +130,139 @@
         
 
 </div>
+
+<style>
+.search-suggestions {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    background: white;
+    border: 1px solid #ddd;
+    border-top: none;
+    border-radius: 0 0 4px 4px;
+    max-height: 200px;
+    overflow-y: auto;
+    z-index: 1000;
+    display: none;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+}
+
+.search-suggestion-item {
+    padding: 8px 12px;
+    cursor: pointer;
+    border-bottom: 1px solid #f0f0f0;
+    font-size: 14px;
+}
+
+.search-suggestion-item:hover {
+    background-color: #f8f9fa;
+}
+
+.search-suggestion-item:last-child {
+    border-bottom: none;
+}
+
+.suggestion-name {
+    font-weight: 500;
+    color: #333;
+}
+
+.suggestion-details {
+    font-size: 12px;
+    color: #666;
+    margin-top: 2px;
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const searchInput = document.getElementById('searchInput');
+    const suggestionsContainer = document.getElementById('searchSuggestions');
+    let searchTimeout;
+
+    searchInput.addEventListener('input', function() {
+        const query = this.value.trim();
+        
+        clearTimeout(searchTimeout);
+        
+        if (query.length < 2) {
+            hideSuggestions();
+            return;
+        }
+
+        searchTimeout = setTimeout(() => {
+            fetchSuggestions(query);
+        }, 300);
+    });
+
+    searchInput.addEventListener('focus', function() {
+        const query = this.value.trim();
+        if (query.length >= 2) {
+            fetchSuggestions(query);
+        }
+    });
+
+    // Hide suggestions when clicking outside
+    document.addEventListener('click', function(e) {
+        if (!e.target.closest('.search-container')) {
+            hideSuggestions();
+        }
+    });
+
+    function fetchSuggestions(query) {
+        fetch(`{{ route('ip_records.search_suggestions') }}?query=${encodeURIComponent(query)}`, {
+            method: 'GET',
+            headers: {
+                'X-Requested-With': 'XMLHttpRequest',
+                'Accept': 'application/json',
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            displaySuggestions(data);
+        })
+        .catch(error => {
+            console.error('Error fetching suggestions:', error);
+            hideSuggestions();
+        });
+    }
+
+    function displaySuggestions(suggestions) {
+        if (suggestions.length === 0) {
+            hideSuggestions();
+            return;
+        }
+
+        let html = '';
+        suggestions.forEach(item => {
+            html += `
+                <div class="search-suggestion-item" data-name="${item.full_name}">
+                    <div class="suggestion-name">${item.full_name}</div>
+                    <div class="suggestion-details">${item.address} • ${item.ip_group}</div>
+                </div>
+            `;
+        });
+
+        suggestionsContainer.innerHTML = html;
+        suggestionsContainer.style.display = 'block';
+
+        // Add click handlers to suggestion items
+        suggestionsContainer.querySelectorAll('.search-suggestion-item').forEach(item => {
+            item.addEventListener('click', function() {
+                const name = this.getAttribute('data-name');
+                searchInput.value = name;
+                hideSuggestions();
+                // Trigger form submission
+                searchInput.closest('form').submit();
+            });
+        });
+    }
+
+    function hideSuggestions() {
+        suggestionsContainer.style.display = 'none';
+        suggestionsContainer.innerHTML = '';
+    }
+});
+</script>
 @endsection
