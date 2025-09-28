@@ -165,7 +165,7 @@
       }
     }
 
-    document.addEventListener('DOMContentLoaded', async () => {
+   document.addEventListener('DOMContentLoaded', async () => {
       const provinceSelect = document.getElementById('province_code');
       const municipalitySelect = document.getElementById('municipality_code');
       const barangaySelect = document.getElementById('barangay_code');
@@ -201,6 +201,9 @@
         const municipalitiesData = (await municipalitiesResponse.json()).RECORDS;
         const barangaysData = (await barangaysResponse.json()).RECORDS;
 
+        // Sort provinces alphabetically
+        provinces.sort((a, b) => a.provDesc.localeCompare(b.provDesc));
+
         // Populate provinces
         hideLoading(provinceSelect, 'Select Province');
         provinces.forEach(p => {
@@ -225,6 +228,9 @@
             hideLoading(municipalitySelect, 'Select Municipality');
             const municipalities = municipalitiesData.filter(m => m.provCode === selectedProvCode);
             
+            // Sort municipalities alphabetically
+            municipalities.sort((a, b) => a.citymunDesc.localeCompare(b.citymunDesc));
+            
             municipalities.forEach(m => {
               const option = document.createElement('option');
               option.value = m.citymunCode;
@@ -246,6 +252,9 @@
           setTimeout(() => {
             hideLoading(barangaySelect, 'Select Barangay');
             const barangays = barangaysData.filter(b => b.citymunCode === selectedMunCode);
+            
+            // Sort barangays alphabetically
+            barangays.sort((a, b) => a.brgyDesc.localeCompare(b.brgyDesc));
             
             barangays.forEach(b => {
               const option = document.createElement('option');
