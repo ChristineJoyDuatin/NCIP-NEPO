@@ -114,11 +114,12 @@
                                     </div>
                                     <div class="modal-footer">
                                         <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
-                                       <form action="{{ route('admin.accounts.destroy', ['type' => $account->role, 'id' => $account->id]) }}" method="POST">
-                                            @csrf
-                                            @method('DELETE')
-                                            <button type="submit" class="btn btn-warning btn-sm">Yes, Archive</button>
-                                        </form>
+                                      <form action="{{ route('admin.accounts.destroy', ['type' => $account->role, 'id' => $account->id]) }}" method="POST">
+    @csrf
+    @method('DELETE')
+    <button type="submit" class="btn btn-warning btn-sm">Yes, Archive</button>
+</form>
+
 
                                     </div>
                                 </div>
