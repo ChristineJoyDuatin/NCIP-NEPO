@@ -3,19 +3,19 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
-use App\Models\IPRecord;
+use App\Models\IpRecord;
 use App\Models\User;
 use App\Models\IpAccount; // 🔹 For archived applicants
 use Illuminate\Support\Facades\Response;
 use Barryvdh\DomPDF\Facade\Pdf; // Install: composer require barryvdh/laravel-dompdf
 use setasign\Fpdi\Fpdi;
 
-class IPRecordController extends Controller
+class IpRecordController extends Controller
 {
     // -------------------- Listing IP Records --------------------
     public function index(Request $request)
     {
-        $query = IPRecord::query();
+        $query = IpRecord::query();
 
         if ($request->filled('search')) {
             $query->where(function ($q) use ($request) {
@@ -33,8 +33,8 @@ class IPRecordController extends Controller
         }
 
         $records = $query->paginate(10);
-        $municipalities = IPRecord::select('municipality')->distinct()->whereNotNull('municipality')->orderBy('municipality')->pluck('municipality');
-        $ipGroups = IPRecord::select('ip_group')->distinct()->whereNotNull('ip_group')->orderBy('ip_group')->pluck('ip_group');
+        $municipalities = IpRecord::select('municipality')->distinct()->whereNotNull('municipality')->orderBy('municipality')->pluck('municipality');
+        $ipGroups = IpRecord::select('ip_group')->distinct()->whereNotNull('ip_group')->orderBy('ip_group')->pluck('ip_group');
 
         return view('admin.ip_records.index', compact('records', 'municipalities', 'ipGroups'));
     }
@@ -42,7 +42,7 @@ class IPRecordController extends Controller
     // -------------------- Archive / Soft Delete --------------------
     public function archive($id)
     {
-        $record = IPRecord::findOrFail($id);
+        $record = IpRecord::findOrFail($id);
         $record->delete(); // Soft delete
 
         return redirect()->route('admin.archive.ip_records')
@@ -52,7 +52,7 @@ class IPRecordController extends Controller
     // -------------------- Restore Archived Record --------------------
     public function restore($id)
     {
-        $record = IPRecord::onlyTrashed()->findOrFail($id);
+        $record = IpRecord::onlyTrashed()->findOrFail($id);
         $record->restore();
 
         return redirect()->route('admin.archive.ip_records')
@@ -63,7 +63,7 @@ class IPRecordController extends Controller
  // Show all archived IP records
 public function archivedRecords()
 {
-    $records = IPRecord::onlyTrashed()->paginate(10);
+    $records = IpRecord::onlyTrashed()->paginate(10);
     $staffAdminAccounts = User::onlyTrashed()
                               ->whereIn('role', ['admin','staff'])
                               ->paginate(10, ['*'], 'staffAdminPage');
@@ -93,14 +93,14 @@ public function archivedRecords()
     // ✅ Add this line
     $validated['name'] = $validated['first_name'] . ' ' . $validated['last_name'];
 
-    IPRecord::create($validated);
+    IpRecord::create($validated);
 
     return redirect()->route('ip_records.index')->with('success', 'IP Record added successfully.');
 }
 
 public function update(Request $request, $id)
 {
-    $record = IPRecord::findOrFail($id);
+    $record = IpRecord::findOrFail($id);
     $validated = $this->validateRecord($request);
 
     if ($request->hasFile('image')) {
@@ -118,7 +118,7 @@ public function update(Request $request, $id)
 
     public function destroy($id)
     {
-        $record = IPRecord::findOrFail($id);
+        $record = IpRecord::findOrFail($id);
         $record->delete(); // Soft delete
 
         return redirect()->route('ip_records.index')->with('success', 'IP Record moved to archive.');
@@ -127,7 +127,7 @@ public function update(Request $request, $id)
     // -------------------- Download CSV --------------------
     public function download(Request $request)
     {
-        $query = IPRecord::query();
+        $query = IpRecord::query();
 
         if ($request->filled('search')) {
             $query->where(function ($q) use ($request) {
@@ -195,26 +195,26 @@ public function update(Request $request, $id)
 
     public function transaction($id)
     {
-        $record = IPRecord::findOrFail($id);
+        $record = IpRecord::findOrFail($id);
         return view('admin.ip_records.transaction', compact('record'));
     }
 
     public function show($id)
     {
-        $record = IPRecord::findOrFail($id);
+        $record = IpRecord::findOrFail($id);
         return view('admin.ip_records.show', compact('record'));
     }
 
     // -------------------- CERTIFICATE METHODS --------------------
     public function showCertificate($id)
     {
-        $record = IPRecord::findOrFail($id);
+        $record = IpRecord::findOrFail($id);
         return view('admin.ip_records.certificate', compact('record'));
     }
     
     public function printCertificate($id)
     {
-        $record = IPRecord::findOrFail($id);
+        $record = IpRecord::findOrFail($id);
         
         $pdf = Pdf::loadView('admin.ip_records.certificate_pdf', compact('record'));
         $pdf->setPaper('A4', 'portrait');
@@ -253,7 +253,7 @@ public function update(Request $request, $id)
     }
 public function formCertificate($id, Request $request)
 {
-    $record = IPRecord::findOrFail($id);
+    $record = IpRecord::findOrFail($id);
     
     $pdf = Pdf::loadView('admin.ip_records.coc_template', compact('record'));
     $pdf->setPaper('A4', 'portrait');
