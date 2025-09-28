@@ -77,7 +77,7 @@
                 <div class="profile">
                     <img src="{{ asset('images/adminprofile.png') }}" alt="Admin">
                     <div>
-                        <strong>Donato Burnacas</strong><br>
+                        <strong>Admin User</strong><br>
                         <span>Admin</span>
                     </div>
                 </div>
