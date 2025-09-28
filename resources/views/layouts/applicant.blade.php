@@ -33,7 +33,7 @@
         transition: transform 0.3s ease;
         z-index: 1050;
         overflow-y: auto;
-        
+        padding-bottom: 50px; 
     }
 
     .sidebar .logo {
@@ -111,6 +111,7 @@
         padding: 1rem;
         display: flex;
         justify-content: center;
+        margin-bottom: 20px;
     }
 
     .sidebar .btn-logout {
