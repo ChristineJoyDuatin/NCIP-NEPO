@@ -77,7 +77,6 @@
                             </button>
                            <ul class="dropdown-menu dropdown-menu-end">
                                 <li><a href="{{ route('ip_records.show', $record->id) }}" class="dropdown-item">View</a></li>
-                                <li><a class="dropdown-item" href="{{ route('ip_records.transaction', $record->id) }}">View Transaction</a></li>
                                 <li>
                                 <button class="dropdown-item text-danger" data-bs-toggle="modal" data-bs-target="#archiveModal{{ $record->id }}">
                                     Archive
