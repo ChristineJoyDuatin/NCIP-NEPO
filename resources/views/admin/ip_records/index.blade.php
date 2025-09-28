@@ -181,13 +181,15 @@ document.addEventListener('DOMContentLoaded', function() {
     const suggestionsContainer = document.getElementById('searchSuggestions');
     
     // Get all records data from PHP
-    const allRecords = @json($records->map(function($record) {
-        return [
-            'full_name' => $record->first_name . ' ' . $record->last_name,
-            'address' => $record->barangay . ', ' . $record->municipality . ', ' . $record->province,
-            'ip_group' => $record->ip_group
-        ];
-    }));
+    const allRecords = [
+        @foreach($records as $record)
+        {
+            'full_name': '{{ $record->first_name }} {{ $record->last_name }}',
+            'address': '{{ $record->barangay }}, {{ $record->municipality }}, {{ $record->province }}',
+            'ip_group': '{{ $record->ip_group }}'
+        },
+        @endforeach
+    ];
 
     searchInput.addEventListener('input', function() {
         const query = this.value.trim().toLowerCase();
