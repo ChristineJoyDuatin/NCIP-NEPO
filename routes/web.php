@@ -172,7 +172,7 @@
         Route::get('/{account}', [AccountController::class, 'show'])->name('show');
         Route::get('/{account}/edit', [AccountController::class, 'edit'])->name('edit');
         Route::put('/{account}', [AccountController::class, 'update'])->name('update');
-        Route::delete('/{account}', [AccountController::class, 'destroy'])->name('destroy');
+        Route::delete('/{type}/{id}', [AccountController::class, 'destroy'])->name('destroy');
     });
 
     // 🔹 Archived Accounts & IP Records
