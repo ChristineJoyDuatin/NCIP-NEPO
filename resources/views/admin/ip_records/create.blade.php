@@ -142,6 +142,9 @@ async function loadAddressData() {
     municipalities = (await (await fetch('/data/mun.json')).json()).RECORDS;
     barangays = (await (await fetch('/data/brgy.json')).json()).RECORDS;
 
+    // Sort provinces alphabetically
+    provinces.sort((a, b) => a.provDesc.localeCompare(b.provDesc));
+
     provinceSelect.innerHTML = '<option disabled selected>Select Province</option>';
     provinces.forEach(p => {
         provinceSelect.innerHTML += `<option value="${p.provDesc}">${p.provDesc}</option>`;
@@ -154,6 +157,9 @@ async function loadAddressData() {
         originBarangaySelect.innerHTML = '<option disabled selected>Select Barangay</option>';
 
         const munFiltered = municipalities.filter(m => m.provCode === prov.provCode);
+        // Sort municipalities alphabetically
+        munFiltered.sort((a, b) => a.citymunDesc.localeCompare(b.citymunDesc));
+        
         munFiltered.forEach(m => {
             originMunicipalitySelect.innerHTML += `<option value="${m.citymunDesc}">${m.citymunDesc}</option>`;
         });
@@ -165,6 +171,9 @@ async function loadAddressData() {
         originBarangaySelect.innerHTML = '<option disabled selected>Select Barangay</option>';
 
         const brgyFiltered = barangays.filter(b => b.citymunCode === mun.citymunCode);
+        // Sort barangays alphabetically
+        brgyFiltered.sort((a, b) => a.brgyDesc.localeCompare(b.brgyDesc));
+        
         brgyFiltered.forEach(b => {
             originBarangaySelect.innerHTML += `<option value="${b.brgyDesc}">${b.brgyDesc}</option>`;
         });
@@ -173,6 +182,9 @@ async function loadAddressData() {
     // Present Address (Nueva Ecija)
     const nuevaEcija = provinces.find(p => p.provDesc.toLowerCase() === 'nueva ecija');
     const neMunicipalities = municipalities.filter(m => m.provCode === nuevaEcija.provCode);
+    
+    // Sort Nueva Ecija municipalities alphabetically
+    neMunicipalities.sort((a, b) => a.citymunDesc.localeCompare(b.citymunDesc));
 
     presentMunicipalitySelect.innerHTML = '<option disabled selected>Select Municipality</option>';
     neMunicipalities.forEach(m => {
@@ -185,12 +197,14 @@ async function loadAddressData() {
         presentBarangaySelect.innerHTML = '<option disabled selected>Select Barangay</option>';
 
         const brgyFiltered = barangays.filter(b => b.citymunCode === mun.citymunCode);
+        // Sort barangays alphabetically
+        brgyFiltered.sort((a, b) => a.brgyDesc.localeCompare(b.brgyDesc));
+        
         brgyFiltered.forEach(b => {
             presentBarangaySelect.innerHTML += `<option value="${b.brgyDesc}">${b.brgyDesc}</option>`;
         });
     });
 }
 
-loadAddressData();
-</script>
+loadAddressData();</script>
 @endsection
