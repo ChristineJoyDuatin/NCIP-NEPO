@@ -169,10 +169,11 @@
         Route::get('/', [AccountController::class, 'index'])->name('index');
         Route::get('/create', [AccountController::class, 'create'])->name('create');
         Route::post('/', [AccountController::class, 'store'])->name('store');
+         Route::delete('/{type}/{id}', [AccountController::class, 'destroy'])->name('destroy');
         Route::get('/{account}', [AccountController::class, 'show'])->name('show');
         Route::get('/{account}/edit', [AccountController::class, 'edit'])->name('edit');
         Route::put('/{account}', [AccountController::class, 'update'])->name('update');
-        Route::delete('/{type}/{id}', [AccountController::class, 'destroy'])->name('destroy');
+       
     });
 
     // 🔹 Archived Accounts & IP Records
