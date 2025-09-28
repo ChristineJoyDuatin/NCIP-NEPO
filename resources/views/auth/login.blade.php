@@ -280,11 +280,6 @@
           @endforeach
         </div>
         @endif
-        <div class="remember-me">
-          <label>
-            <input type="checkbox" name="remember" /> Remember me
-          </label>
-        </div>
         <a href="{{ route('password.request') }}" class="forgot">Forgot password?</a>
         <button type="submit">Login</button>
         <p class="signup-text">Don't have an account? <a href="{{ route('register') }}">Sign Up</a></p>
