@@ -224,6 +224,19 @@ document.addEventListener('DOMContentLoaded', function() {
         displaySuggestions(filteredRecords);
     });
 
+    // Add keyboard support
+    searchInput.addEventListener('keydown', function(e) {
+        if (e.key === 'Enter') {
+            e.preventDefault();
+            hideSuggestions();
+            // Submit the form when Enter is pressed
+            this.closest('form').submit();
+        }
+        if (e.key === 'Escape') {
+            hideSuggestions();
+        }
+    });
+
     searchInput.addEventListener('focus', function() {
         const query = this.value.trim().toLowerCase();
         if (query.length >= 1) {
@@ -283,8 +296,10 @@ document.addEventListener('DOMContentLoaded', function() {
                 const name = this.getAttribute('data-name');
                 searchInput.value = name;
                 hideSuggestions();
-                // Trigger form submission
-                searchInput.closest('form').submit();
+                
+                // Don't submit form automatically - let user manually search or filter
+                // Just populate the search field
+                searchInput.focus();
             });
         });
     }
