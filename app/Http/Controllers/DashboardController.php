@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\User;
 use App\Models\IpRecord;
 use Illuminate\Http\Request;
+use App\Models\CocApplication;
 
 class DashboardController extends Controller
 {
@@ -13,28 +14,29 @@ class DashboardController extends Controller
      *
      * @return \Illuminate\View\View
      */
-    public function index()
-    {
-        // Sample monthly applications data (replace with database queries if needed)
-        $monthlyApplications = collect([
-            ['tribe' => 'Aeta', 'count' => 5],
-            ['tribe' => 'Ilongot', 'count' => 3],
-            ['tribe' => 'Dumagat', 'count' => 7],
-        ]);
+   
+public function index()
+{
+    $applications = CocApplication::all();
 
-        // Extract labels and data for the chart
-       $chartLabels = $monthlyApplications->pluck('tribe');
-$chartData = $monthlyApplications->pluck('count');
+    $tribeCounts = [];
 
-return view('dashboard', [
-    'totalUsers' => User::count(),
-    'totalIpRecords' => IpRecord::count(),
-    'totalCOC' => 0,
-    'totalPending' => 0,
-    'monthlyApplications' => $monthlyApplications,
-    'chartLabels' => $chartLabels,
-    'chartData' => $chartData,
-]);
-
+    foreach ($applications as $app) {
+        $tribe = strtolower($app->tribe ?? 'Unknown'); // normalize
+        $tribeCounts[$tribe] = ($tribeCounts[$tribe] ?? 0) + 1;
     }
+
+    $chartLabels = array_map('ucfirst', array_keys($tribeCounts));
+    $chartData = array_values($tribeCounts);
+
+    return view('dashboard', [
+        'totalUsers' => User::count(),
+        'totalIpRecords' => IpRecord::count(),
+        'totalCOC' => CocApplication::count(),
+        'totalPending' => CocApplication::where('coc_status', 'pending')->count(),
+        'chartLabels' => $chartLabels,
+        'chartData' => $chartData,
+    ]);
+}
+
 }
