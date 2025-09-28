@@ -22,7 +22,7 @@ public function index()
     $tribeCounts = [];
 
     foreach ($applications as $app) {
-        $tribe = strtolower($app->tribe ?? 'Unknown'); // normalize
+        $tribe = strtolower(trim($app->tribe ?? 'Unknown')); // normalize and remove extra spaces
         $tribeCounts[$tribe] = ($tribeCounts[$tribe] ?? 0) + 1;
     }
 
