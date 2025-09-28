@@ -26,7 +26,7 @@
     <!-- Sidebar -->
     <div class="sidebar" id="sidebar">
         <div class="logo text-center my-3">
-            <img src="{{ asset('assets/images/IP_logo.jpg') }}" alt="NCIP Logo" class="rounded-circle mb-2" width="70">
+            <img src="{{ asset('images/ncip logo.png') }}" alt="NCIP Logo">
             <h5>Central Luzon,<br>Nueva Ecija</h5>
         </div>
             <ul class="nav flex-column">
