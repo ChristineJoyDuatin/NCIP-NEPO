@@ -92,7 +92,7 @@
             </div>
             <div class="card">
                 <h3>Total IP Records</h3>
-                <p>{{ $totalIPRecords }}</p>
+                <p>{{ $totalIpRecords }}</p>
                 <i class="fas fa-folder"></i>
             </div>
             <div class="card">
