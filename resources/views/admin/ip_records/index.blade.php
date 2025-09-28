@@ -211,7 +211,7 @@ document.addEventListener('DOMContentLoaded', function() {
     });
 
     function fetchSuggestions(query) {
-        fetch(`{{ route('ip_records.search_suggestions') }}?query=${encodeURIComponent(query)}`, {
+        fetch(`/admin/ip-records/search-suggestions?query=${encodeURIComponent(query)}`, {
             method: 'GET',
             headers: {
                 'X-Requested-With': 'XMLHttpRequest',
