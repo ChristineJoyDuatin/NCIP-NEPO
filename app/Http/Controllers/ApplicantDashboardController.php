@@ -4,7 +4,7 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use App\Models\IPRecord;
+use App\Models\IpRecord;
 use App\Models\IpApplicant;
 use App\Models\CocApplication;
 use App\Models\IpAncestor;
@@ -20,7 +20,7 @@ class ApplicantDashboardController extends Controller
         $user = Auth::guard('applicant')->user();
         $fullName = trim($user->first_name . ' ' . $user->last_name);
 
-        $record = IPRecord::where('name', $fullName)->first();
+        $record = IpRecord::where('name', $fullName)->first();
         $application = CocApplication::where('user_id', $user->id)->latest()->first();
 
         return view('applicant.dashboard', compact('user', 'record', 'application'));
