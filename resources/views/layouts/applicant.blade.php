@@ -19,23 +19,22 @@
     }
 
     /* --- Sidebar --- */
-    .sidebar {
+        .sidebar {
         position: fixed;
         top: 0;
         left: 0;
-        height: 100vh;
+        min-height: 100vh; /* para sakto sa screen pero hindi sobra */
         width: 280px;
         background: #fff;
         border-right: 1px solid #ddd;
         display: flex;
         flex-direction: column;
-        justify-content: space-between;
         transition: transform 0.3s ease;
         z-index: 1050;
         overflow-y: auto;
-        padding-bottom: 60px;
-        
+        padding-bottom: 20px; /* maliit na lang */
     }
+
 
     .sidebar .logo {
         text-align: center;
