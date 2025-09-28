@@ -33,6 +33,7 @@
         transition: transform 0.3s ease;
         z-index: 1050;
         overflow-y: auto;
+        padding-bottom: 60px;
         
     }
 
