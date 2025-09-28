@@ -3,7 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\User;
-use App\Models\IPRecord;
+use App\Models\IpRecord;
 use Illuminate\Http\Request;
 
 class DashboardController extends Controller
@@ -28,7 +28,7 @@ $chartData = $monthlyApplications->pluck('count');
 
 return view('dashboard', [
     'totalUsers' => User::count(),
-    'totalIPRecords' => IPRecord::count(),
+    'totalIpRecords' => IpRecord::count(),
     'totalCOC' => 0,
     'totalPending' => 0,
     'monthlyApplications' => $monthlyApplications,
