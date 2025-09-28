@@ -179,26 +179,43 @@
 document.addEventListener('DOMContentLoaded', function() {
     const searchInput = document.getElementById('searchInput');
     const suggestionsContainer = document.getElementById('searchSuggestions');
-    let searchTimeout;
+    
+    // Get all records data from PHP
+    const allRecords = @json($records->map(function($record) {
+        return [
+            'full_name' => $record->first_name . ' ' . $record->last_name,
+            'address' => $record->barangay . ', ' . $record->municipality . ', ' . $record->province,
+            'ip_group' => $record->ip_group
+        ];
+    }));
 
     searchInput.addEventListener('input', function() {
-        const query = this.value.trim();
-        
-        clearTimeout(searchTimeout);
+        const query = this.value.trim().toLowerCase();
         
         if (query.length < 1) {
             hideSuggestions();
             return;
         }
 
-        // Instant search - no delay
-        fetchSuggestions(query);
+        // Filter records instantly - no server call needed
+        const filteredRecords = allRecords.filter(record => {
+            return record.full_name.toLowerCase().includes(query) ||
+                   record.address.toLowerCase().includes(query) ||
+                   record.ip_group.toLowerCase().includes(query);
+        }).slice(0, 10); // Limit to 10 results
+
+        displaySuggestions(filteredRecords);
     });
 
     searchInput.addEventListener('focus', function() {
-        const query = this.value.trim();
+        const query = this.value.trim().toLowerCase();
         if (query.length >= 1) {
-            fetchSuggestions(query);
+            const filteredRecords = allRecords.filter(record => {
+                return record.full_name.toLowerCase().includes(query) ||
+                       record.address.toLowerCase().includes(query) ||
+                       record.ip_group.toLowerCase().includes(query);
+            }).slice(0, 10);
+            displaySuggestions(filteredRecords);
         }
     });
 
@@ -208,24 +225,6 @@ document.addEventListener('DOMContentLoaded', function() {
             hideSuggestions();
         }
     });
-
-    function fetchSuggestions(query) {
-        fetch(`/admin/ip-records/search-suggestions?query=${encodeURIComponent(query)}`, {
-            method: 'GET',
-            headers: {
-                'X-Requested-With': 'XMLHttpRequest',
-                'Accept': 'application/json',
-            }
-        })
-        .then(response => response.json())
-        .then(data => {
-            displaySuggestions(data);
-        })
-        .catch(error => {
-            console.error('Error fetching suggestions:', error);
-            hideSuggestions();
-        });
-    }
 
     function displaySuggestions(suggestions) {
         if (suggestions.length === 0) {
