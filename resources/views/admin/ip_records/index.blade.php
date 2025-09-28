@@ -199,11 +199,26 @@ document.addEventListener('DOMContentLoaded', function() {
             return;
         }
 
-        // Filter records instantly - no server call needed
+        // Filter records instantly - improved matching
         const filteredRecords = allRecords.filter(record => {
-            return record.full_name.toLowerCase().includes(query) ||
-                   record.address.toLowerCase().includes(query) ||
-                   record.ip_group.toLowerCase().includes(query);
+            const fullName = record.full_name.toLowerCase();
+            const queryLower = query.toLowerCase();
+            
+            // Split query into words for better matching
+            const queryWords = queryLower.split(' ').filter(word => word.length > 0);
+            
+            // Check if all query words are found in the full name
+            const nameMatches = queryWords.every(word => fullName.includes(word));
+            
+            // Also check if query matches start of first name or last name
+            const nameWords = fullName.split(' ');
+            const startsWithMatch = nameWords.some(nameWord => nameWord.startsWith(queryLower));
+            
+            // Check address and IP group matches
+            const addressMatches = record.address.toLowerCase().includes(queryLower);
+            const ipGroupMatches = record.ip_group.toLowerCase().includes(queryLower);
+            
+            return nameMatches || startsWithMatch || addressMatches || ipGroupMatches;
         }).slice(0, 10); // Limit to 10 results
 
         displaySuggestions(filteredRecords);
@@ -212,10 +227,25 @@ document.addEventListener('DOMContentLoaded', function() {
     searchInput.addEventListener('focus', function() {
         const query = this.value.trim().toLowerCase();
         if (query.length >= 1) {
+            const queryLower = query.toLowerCase();
             const filteredRecords = allRecords.filter(record => {
-                return record.full_name.toLowerCase().includes(query) ||
-                       record.address.toLowerCase().includes(query) ||
-                       record.ip_group.toLowerCase().includes(query);
+                const fullName = record.full_name.toLowerCase();
+                
+                // Split query into words for better matching
+                const queryWords = queryLower.split(' ').filter(word => word.length > 0);
+                
+                // Check if all query words are found in the full name
+                const nameMatches = queryWords.every(word => fullName.includes(word));
+                
+                // Also check if query matches start of first name or last name
+                const nameWords = fullName.split(' ');
+                const startsWithMatch = nameWords.some(nameWord => nameWord.startsWith(queryLower));
+                
+                // Check address and IP group matches
+                const addressMatches = record.address.toLowerCase().includes(queryLower);
+                const ipGroupMatches = record.ip_group.toLowerCase().includes(queryLower);
+                
+                return nameMatches || startsWithMatch || addressMatches || ipGroupMatches;
             }).slice(0, 10);
             displaySuggestions(filteredRecords);
         }
