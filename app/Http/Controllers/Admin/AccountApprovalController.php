@@ -6,7 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\ApplicantRegistration;
 use App\Models\IpAccount;
 use App\Models\User;
-use App\Models\IPRecord;
+use App\Models\IpRecord;
 use App\Models\CocApplication;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Mail;
@@ -238,7 +238,7 @@ public function index(Request $request)
 
     // Archive related applications and records
     CocApplication::where('user_id', $account->id)->delete();
-    IPRecord::where('first_name', $account->first_name)
+    IpRecord::where('first_name', $account->first_name)
             ->where('last_name', $account->last_name)
             ->delete();
 
@@ -255,7 +255,7 @@ public function restore($id)
 
     // Restore related applications and records
     CocApplication::onlyTrashed()->where('user_id', $account->id)->restore();
-    IPRecord::onlyTrashed()
+    IpRecord::onlyTrashed()
         ->where('first_name', $account->first_name)
         ->where('last_name', $account->last_name)
         ->restore();
@@ -277,7 +277,7 @@ public function restore($id)
         $ipAccounts = IpAccount::onlyTrashed()
             ->paginate(10, ['*'], 'ipPage');
 
-        $records = IPRecord::onlyTrashed()->paginate(10, ['*'], 'recordsPage');
+        $records = IpRecord::onlyTrashed()->paginate(10, ['*'], 'recordsPage');
 
         return view('admin.archive.index', compact('staffAdminAccounts', 'ipAccounts', 'records'));
     }
@@ -327,7 +327,7 @@ public function adminApprove($id)
                          ->with('info', 'This application is already approved. No action taken.');
     }
 
-    // Just update status, do not move to IPRecord
+    // Just update status, do not move to IpRecord
     $application->status     = 'Approved';
     $application->coc_status = 'Approved';
     $application->save();
@@ -340,7 +340,7 @@ public function adminApprove($id)
 // Restore IP Record
 public function restoreIpRecord($id)
 {
-    $record = IPRecord::onlyTrashed()->findOrFail($id);
+    $record = IpRecord::onlyTrashed()->findOrFail($id);
     $record->restore();
 
     return redirect()->route('admin.archive.ip_records')
