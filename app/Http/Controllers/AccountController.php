@@ -116,37 +116,16 @@ class AccountController extends Controller
 
         return redirect()->route('admin.accounts.index')->with('success', 'Account updated successfully!');
     }
-
-    public function destroy($type, $id)
+public function destroy(User $account)
 {
     try {
-        if ($type === 'admin' || $type === 'staff') {
-            // Archive admin/staff sa users table
-            $account = User::findOrFail($id);
-            $account->delete();
-
-        } elseif ($type === 'applicant') {
-            // Archive applicant sa ip_accounts table
-            $account = IpAccount::findOrFail($id);
-
-            // Archive related applications
-            $account->applications()->delete();
-
-            // Archive related IP records
-            $account->ipRecords()->delete();
-
-            // Archive the account
-            $account->delete();
-        } else {
-            return redirect()->back()->with('error', 'Invalid account type.');
-        }
-
-        return redirect()->back()->with('success', ucfirst($type) . ' account archived successfully.');
-
+        $account->delete(); // just delete/archive the user
+        return redirect()->back()->with('success', 'Account archived successfully.');
     } catch (\Exception $e) {
         return redirect()->back()->with('error', 'Failed to archive account: ' . $e->getMessage());
     }
 }
+
 
 public function restore($type, $id)
 {
