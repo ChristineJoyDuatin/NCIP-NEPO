@@ -7,7 +7,7 @@
     use App\Http\Controllers\AdminController;
     use App\Http\Controllers\StaffController;
     use App\Http\Controllers\IPController;
-    use App\Http\Controllers\IPRecordController;
+    use App\Http\Controllers\IpRecordController;
     use App\Http\Controllers\AccountController;
     use App\Http\Controllers\Admin\AccountApprovalController;
     use App\Http\Controllers\StaffAccountController;
@@ -130,21 +130,21 @@
 
         // 🗂 IP Records (Admin)
         Route::prefix('admin/ip-records')->name('ip_records.')->group(function () {
-        Route::get('/', [IPRecordController::class, 'index'])->name('index');
-        Route::get('/create', [IPRecordController::class, 'create'])->name('create');
-        Route::post('/', [IPRecordController::class, 'store'])->name('store');
-        Route::get('/{id}', [IPRecordController::class, 'show'])->name('show');
-        Route::get('/{id}/edit', [IPRecordController::class, 'edit'])->name('edit');
-        Route::put('/{id}', [IPRecordController::class, 'update'])->name('update');
-        Route::delete('/{id}', [IPRecordController::class, 'destroy'])->name('destroy');
-        Route::get('/{id}/transaction', [IPRecordController::class, 'transaction'])->name('transaction');
-        Route::get('/download/export', [IPRecordController::class, 'download'])->name('download');
+        Route::get('/', [IpRecordController::class, 'index'])->name('index');
+        Route::get('/create', [IpRecordController::class, 'create'])->name('create');
+        Route::post('/', [IpRecordController::class, 'store'])->name('store');
+        Route::get('/{id}', [IpRecordController::class, 'show'])->name('show');
+        Route::get('/{id}/edit', [IpRecordController::class, 'edit'])->name('edit');
+        Route::put('/{id}', [IpRecordController::class, 'update'])->name('update');
+        Route::delete('/{id}', [IpRecordController::class, 'destroy'])->name('destroy');
+        Route::get('/{id}/transaction', [IpRecordController::class, 'transaction'])->name('transaction');
+        Route::get('/download/export', [IpRecordController::class, 'download'])->name('download');
 
         // Certificate routes
-        Route::get('ip_records/{id}/certificate', [IPRecordController::class, 'showCertificate'])->name('ip_records.certificate');
-        Route::get('ip_records/{id}/certificate/pdf', [IPRecordController::class, 'printCertificate'])->name('ip_records.print_certificate_pdf');
-        Route::get('/{id}/certificate/form', [IPRecordController::class, 'formCertificate'])->name('form_certificate'); // ✅ new route
-        Route::get('/ip_records/{id}/form-certificate', [IPRecordController::class, 'formCertificate'])->name('ip_records.form_certificate');
+        Route::get('ip_records/{id}/certificate', [IpRecordController::class, 'showCertificate'])->name('ip_records.certificate');
+        Route::get('ip_records/{id}/certificate/pdf', [IpRecordController::class, 'printCertificate'])->name('ip_records.print_certificate_pdf');
+        Route::get('/{id}/certificate/form', [IpRecordController::class, 'formCertificate'])->name('form_certificate'); // ✅ new route
+        Route::get('/ip_records/{id}/form-certificate', [IpRecordController::class, 'formCertificate'])->name('ip_records.form_certificate');
     });
 
     // 🗂 Admin Applicants
@@ -183,9 +183,9 @@
             ->name('accounts.restore');
 
         // IP Records archive
-        Route::get('/ip-records', [IPRecordController::class, 'archivedRecords'])->name('ip_records');
-        Route::post('/ip-records/{id}/restore', [IPRecordController::class, 'restore'])->name('ip_records.restore');
-        Route::get('/ip-records/{id}/archive', [IPRecordController::class, 'archive'])->name('ip_records.archive');
+        Route::get('/ip-records', [IpRecordController::class, 'archivedRecords'])->name('ip_records');
+        Route::post('/ip-records/{id}/restore', [IpRecordController::class, 'restore'])->name('ip_records.restore');
+        Route::get('/ip-records/{id}/archive', [IpRecordController::class, 'archive'])->name('ip_records.archive');
     });
 
 
