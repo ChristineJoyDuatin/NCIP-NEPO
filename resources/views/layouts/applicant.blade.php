@@ -107,11 +107,11 @@
     }
 
     .sidebar .logout {
-        border-top: 2px solid #ddd;
+        border-top: 1px solid #ddd;
         padding: 1rem;
         display: flex;
         justify-content: center;
-        margin-bottom: 20px;
+        margin-bottom: 30px;
     }
 
     .sidebar .btn-logout {
