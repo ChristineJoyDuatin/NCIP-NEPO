@@ -157,9 +157,9 @@ public function restore($type, $id)
             ->restore();
 
         // IpRecords
-        \App\Models\IpRecord::withTrashed()
-            ->where('user_id', $account->id) // change from ip_account_id to user_id
-            ->restore();
+      IpRecord::withTrashed()
+    ->where('user_id', $account->id) // change from ip_account_id to user_id
+    ->restore();
     }
 
     return redirect()->back()->with('success', ucfirst($type) . ' account restored successfully.');
