@@ -7,30 +7,29 @@ return [
         'passwords' => env('AUTH_PASSWORD_BROKER', 'users'),
     ],
 
-   'guards' => [
-    'web' => [ // staff at admin dito lahat
-        'driver' => 'session',
-        'provider' => 'users',
+    'guards' => [
+        'web' => [ // staff at admin dito lahat
+            'driver' => 'session',
+            'provider' => 'users',
+        ],
+
+        'applicant' => [
+            'driver' => 'session',
+            'provider' => 'ip_accounts',
+        ],
     ],
 
-    'applicant' => [
-        'driver' => 'session',
-        'provider' => 'applicants', // DAPAT ito
-    ],
-],
+    'providers' => [
+        'users' => [
+            'driver' => 'eloquent',
+            'model' => App\Models\User::class,
+        ],
 
-'providers' => [
-    'users' => [
-        'driver' => 'eloquent',
-        'model' => App\Models\User::class,
+        'ip_accounts' => [
+            'driver' => 'eloquent',
+            'model' => App\Models\IpAccount::class,
+        ],
     ],
-
-    'applicants' => [ // baguhin mo mula 'ip_accounts'
-        'driver' => 'eloquent',
-        'model' => App\Models\ApplicantRegistration::class,
-    ],
-],
-
 
     'passwords' => [
         'users' => [
