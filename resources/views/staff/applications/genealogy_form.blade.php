@@ -218,20 +218,9 @@
         <div class="footer-section">
             <div class="footer-left">
                 <div class="validation-left">
-                    <p>Validated by:</p>
-                    <div class="signature-line"></div>
-                    <div class="signature-title">(Signature over Printed Name of Tribal Chieftain/Leader/Elder)</div>
-                    
-                    <p>CTC No. <input type="text" class="field-input" style="width: 100px;"> 
-                    Date Issued: <input type="text" class="field-input" style="width: 100px;"> 
-                    Place Issued: <input type="text" class="field-input" style="width: 100px;"></p>
                 </div>
-            </div>
-            
+            </div>         
             <div class="validation-center">
-                <p>Applicant's Signature</p>
-                <div class="signature-line"></div>
-                <div class="signature-title2">(Signature over Printed Name)</div>
             </div>
         </div>
     </div>
