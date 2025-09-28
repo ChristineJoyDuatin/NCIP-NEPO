@@ -301,8 +301,6 @@ public function restore($id)
 
         $pendingAccounts = $query->get();
 
-        $pendingAccounts = $query->get();
-
         // Quick OCR name match
         $pendingAccounts->transform(function ($account) {
             $expectedName  = strtolower($account->first_name . ' ' . $account->last_name);
