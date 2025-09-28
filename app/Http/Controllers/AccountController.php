@@ -117,53 +117,67 @@ class AccountController extends Controller
         return redirect()->route('admin.accounts.index')->with('success', 'Account updated successfully!');
     }
 
-    public function destroy(User $account)
-    {
-        try {
-            Log::info("Attempting to archive account: " . $account->id);
-            
-            // With soft deletes enabled, this will only set deleted_at timestamp
-            // NOT delete the profile picture since account can be restored
-            $result = $account->delete();
-            
-            Log::info("Archive result: " . ($result ? 'success' : 'failed'));
-            
-            return redirect()->route('admin.accounts.index')
-                ->with('success', 'Account archived successfully!');
-        } catch (\Exception $e) {
-            Log::error("Archive error: " . $e->getMessage());
-            
-            return redirect()->route('admin.accounts.index')
-                ->with('error', 'Failed to archive account.');
-        }
-    }
+    public function destroy($type, $id)
+{
+    try {
+        if ($type === 'admin' || $type === 'staff') {
+            // Archive admin/staff sa users table
+            $account = User::findOrFail($id);
+            $account->delete();
 
-    public function show(User $account)
-    {
-        return view('admin.accounts.show', compact('account'));
+        } elseif ($type === 'applicant') {
+            // Archive applicant sa ip_accounts table
+            $account = IpAccount::findOrFail($id);
+
+            // Archive related applications
+            $account->applications()->delete();
+
+            // Archive related IP records
+            $account->ipRecords()->delete();
+
+            // Archive the account
+            $account->delete();
+        } else {
+            return redirect()->back()->with('error', 'Invalid account type.');
+        }
+
+        return redirect()->back()->with('success', ucfirst($type) . ' account archived successfully.');
+
+    } catch (\Exception $e) {
+        return redirect()->back()->with('error', 'Failed to archive account: ' . $e->getMessage());
     }
+}
+
 public function restore($type, $id)
 {
-    $account = IpAccount::withTrashed()->findOrFail($id);
+    if ($type === 'admin' || $type === 'staff') {
+        // staff & admin accounts → nasa users table
+        $account = User::withTrashed()->findOrFail($id);
+        $account->restore();
 
-    // Restore the account
-    $account->restore();
+    } elseif ($type === 'applicant') {
+        // applicants → nasa ip_accounts table
+        $account = IpAccount::withTrashed()->findOrFail($id);
 
-    // 🔹 Restore related records kung applicant
-    if ($type === 'applicant') {
-        // CocApplications
+        // Restore the account
+        $account->restore();
+
+        // Restore related applications
         \App\Models\CocApplication::withTrashed()
-            ->where('user_id', $account->id) // correct column
+            ->where('user_id', $account->id)
             ->restore();
 
-        // IpRecords
-      IpRecord::withTrashed()
-    ->where('user_id', $account->id) // change from ip_account_id to user_id
-    ->restore();
+        // Restore related IP records
+        IpRecord::withTrashed()
+            ->where('user_id', $account->id)
+            ->restore();
+    } else {
+        return redirect()->back()->with('error', 'Invalid account type.');
     }
 
     return redirect()->back()->with('success', ucfirst($type) . ' account restored successfully.');
 }
+
 
 
 
