@@ -186,19 +186,18 @@ document.addEventListener('DOMContentLoaded', function() {
         
         clearTimeout(searchTimeout);
         
-        if (query.length < 2) {
+        if (query.length < 1) {
             hideSuggestions();
             return;
         }
 
-        searchTimeout = setTimeout(() => {
-            fetchSuggestions(query);
-        }, 300);
+        // Instant search - no delay
+        fetchSuggestions(query);
     });
 
     searchInput.addEventListener('focus', function() {
         const query = this.value.trim();
-        if (query.length >= 2) {
+        if (query.length >= 1) {
             fetchSuggestions(query);
         }
     });
