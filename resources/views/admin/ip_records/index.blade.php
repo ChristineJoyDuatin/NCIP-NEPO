@@ -18,6 +18,9 @@
         <form method="GET" action="{{ route('ip_records.index') }}" class="d-flex flex-wrap align-items-center gap-2 flex-grow-1">
             <div class="search-container" style="position: relative; min-width: 180px; flex: 1;">
                 <input type="text" name="search" id="searchInput" placeholder="Search by name" value="{{ request('search') }}" class="form-control" autocomplete="off">
+                <button type="button" id="clearSearch" class="search-clear-btn" style="display: none;">
+                    <i class="fas fa-times"></i>
+                </button>
                 <div id="searchSuggestions" class="search-suggestions"></div>
             </div>
 
@@ -163,6 +166,30 @@
     border-bottom: none;
 }
 
+.search-clear-btn {
+    position: absolute;
+    right: 8px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: none;
+    border: none;
+    color: #999;
+    cursor: pointer;
+    font-size: 14px;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s ease;
+}
+
+.search-clear-btn:hover {
+    background: #f0f0f0;
+    color: #666;
+}
+
 .suggestion-name {
     font-weight: 500;
     color: #333;
@@ -179,6 +206,19 @@
 document.addEventListener('DOMContentLoaded', function() {
     const searchInput = document.getElementById('searchInput');
     const suggestionsContainer = document.getElementById('searchSuggestions');
+    const clearButton = document.getElementById('clearSearch');
+    
+    // Show/hide clear button based on input content
+    function toggleClearButton() {
+        if (searchInput.value.trim().length > 0) {
+            clearButton.style.display = 'flex';
+        } else {
+            clearButton.style.display = 'none';
+        }
+    }
+
+    // Initialize clear button visibility
+    toggleClearButton();
     
     // Get all records data from PHP
     const allRecords = [
@@ -193,6 +233,9 @@ document.addEventListener('DOMContentLoaded', function() {
 
     searchInput.addEventListener('input', function() {
         const query = this.value.trim().toLowerCase();
+        
+        // Update clear button visibility
+        toggleClearButton();
         
         if (query.length < 1) {
             hideSuggestions();
@@ -222,6 +265,16 @@ document.addEventListener('DOMContentLoaded', function() {
         }).slice(0, 10); // Limit to 10 results
 
         displaySuggestions(filteredRecords);
+    });
+
+    // Clear button click handler
+    clearButton.addEventListener('click', function() {
+        searchInput.value = '';
+        hideSuggestions();
+        toggleClearButton();
+        
+        // Submit form to show all records
+        searchInput.closest('form').submit();
     });
 
     // Add keyboard support
