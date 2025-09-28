@@ -20,20 +20,12 @@
 
     /* --- Sidebar --- */
     .sidebar {
-        position: fixed;
-        top: 0;
-        left: 0;
-        height: 100vh;
-        width: 280px;
-        background: #fff;
-        border-right: 1px solid #ddd;
         display: flex;
         flex-direction: column;
-        justify-content: space-between;
-        transition: transform 0.3s ease;
-        z-index: 1050;
-        overflow-y: auto;
-        padding-bottom: 20px; 
+        min-height: 100vh; 
+        height: auto;       
+        padding-bottom: 20px;
+        height: -webkit-fill-available;
     }
 
     .sidebar .logo {
@@ -59,9 +51,6 @@
     }
 
     .sidebar ul.nav {
-        list-style: none;
-        padding: 0;
-        margin: 0;
         flex-grow: 1;
     }
 
@@ -107,12 +96,11 @@
     }
 
     .sidebar .logout {
-        margin-top: auto; 
+        margin-top: 10px; 
         border-top: 1px solid #ddd;
         padding: 1rem;
         display: flex;
         justify-content: center;
-       
     }
 
     .sidebar .btn-logout {
