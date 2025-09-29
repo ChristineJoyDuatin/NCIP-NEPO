@@ -95,6 +95,54 @@
         </div>
     </div>
 </div>
+<!-- COC Transactions -->
+<div class="profile-card">
+    <div class="card-header">
+        <div class="card-title">
+            <i class="fas fa-file-certificate"></i> COC Transactions
+        </div>
+    </div>
+    <div class="card-body">
+        @if($applicant->cocApplications && $applicant->cocApplications->count() > 0)
+            <div class="table-responsive">
+                <table class="table table-sm">
+                    <thead>
+                        <tr>
+                            <th>Reference #</th>
+                            <th>Status</th>
+                            <th>Date Submitted</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach($applicant->cocApplications as $coc)
+                            <tr>
+                                <td>{{ $coc->reference_no }}</td>
+                                <td>
+                                    <span class="badge 
+                                        @if($coc->status=='Approved') bg-success
+                                        @elseif($coc->status=='Pending') bg-warning text-dark
+                                        @elseif($coc->status=='Draft') bg-secondary
+                                        @else bg-danger @endif">
+                                        {{ ucfirst($coc->status) }}
+                                    </span>
+                                </td>
+                                <td>{{ $coc->created_at->format('M d, Y') }}</td>
+                                <td>
+                                    <a href="{{ route('admin.coc.view', $coc->id) }}" class="btn btn-sm btn-primary">
+                                        View
+                                    </a>
+                                </td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            </div>
+        @else
+            <p class="text-muted">No COC transactions found.</p>
+        @endif
+    </div>
+</div>
 
 
     </div>
