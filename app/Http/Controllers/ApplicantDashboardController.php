@@ -880,48 +880,20 @@ public function showResubmit(CocApplication $application, $step = null)
     'user'          => $user,   // <- idagdag ito
 ]);
 }
-// Add this method to check if user can access forms
-private function canAccessForms($application)
-{
-    // No application yet → allow (new application)
-    if (!$application) {
-        return true;
-    }
 
-    // ✅ Allow access only for Draft and Returned
-    if (in_array($application->status, ['Draft', 'Returned'])) {
-        return true;
-    }
-
-    // ❌ Block everything else (Under Review, Pending, Admin Approval, Approved, Rejected)
-    return false;
-}
-
-// Updated canAccessStep method
 private function canAccessStep($application, $step)
 {
     if (!$application) {
-        // No application yet → allow all steps (normal first-time apply)
+        // walang application pa → allow lahat (normal first-time apply)
         return true;
     }
 
-    // ❌ Block if status is NOT Draft or Returned
-    if (!in_array($application->status, ['Draft', 'Returned'])) {
-        return false;
-    }
-
-    // ❌ Block if coc_status is anything except these
-    $allowedCocStatuses = ['Under Review', null]; // null for new Draft
-    if ($application->coc_status && !in_array($application->coc_status, $allowedCocStatuses)) {
-        return false;
-    }
-
-    // Draft flow → allow all steps
-    if ($application->status === 'Draft') {
+    // Normal flow (Draft or Pending) → allow lahat ng steps
+    if (in_array($application->status, ['Draft', 'Pending'])) {
         return true;
     }
 
-    // Returned flow → only allow returned sections
+    // Resubmit flow (status = Returned)
     if ($application->status === 'Returned') {
         // Index Form (Step 1 & 2)
         if ($application->index_status === 'returned' && in_array($step, [1, 2])) {
@@ -938,14 +910,13 @@ private function canAccessStep($application, $step)
             return true;
         }
 
-        // ❌ Step is not in returned sections
+        // ❌ kung hindi sakop ng returned step
         return false;
     }
 
-    // Default block
+    // Kapag Under Review, Approved, o Rejected → bawal na lahat
     return false;
 }
-
 
 public function resubmitFinal(Request $request, $id)
 {
