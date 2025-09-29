@@ -50,6 +50,13 @@ public function cocApplication()
 {
     $user = Auth::guard('applicant')->user();
     $application = CocApplication::where('user_id', $user->id)->latest()->first();
+    if ($application && (
+        ($application->status === 'Approved' && $application->coc_status === 'Approved') ||
+        $application->coc_status === 'Admin Approval'
+    )) {
+    return view('applicant.coc_application', compact('user', 'application'));
+}
+
 
     // ❌ Block if there's an existing application that is NOT Approved or Rejected
     if ($application && !in_array($application->status, ['Approved', 'Rejected'])) {
