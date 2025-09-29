@@ -91,7 +91,7 @@ public function cocApplication()
         $newApplication = new CocApplication();
         $newApplication->user_id = $user->id;
         $newApplication->status = 'Draft';
-        $newApplication->coc_status = 'Under Review'; // or null
+        $newApplication->coc_status = 'Draft'; // or null
         $newApplication->save();
 
         // Clear session
