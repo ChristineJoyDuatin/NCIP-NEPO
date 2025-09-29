@@ -858,69 +858,79 @@ public function showResubmit(CocApplication $application, $step = null)
     'user'          => $user,   // <- idagdag ito
 ]);
 }
+    
 private function canAccessForms($application)
 {
-    if (!$application) return true; // brand new → editable
+    // 👉 Kapag wala pang application → allow
+    if (!$application) return true;
 
-    // ❌ Block if either status or coc_status is under review/approval
+    // 👉 Kung FULLY approved na ang last (parehong approved)
+    //     ibig sabihin, tapos na at pwede gumawa ng panibago
+    if ($application->status === 'Approved' && $application->coc_status === 'Approved') {
+        return true;
+    }
+
+    // ❌ Block kung nasa review/approval
     if (in_array($application->status, ['Under Review', 'Admin Approval']) ||
         in_array($application->coc_status, ['Under Review', 'Admin Approval'])) {
         return false;
     }
 
-    // ✅ Allow if Draft, Returned, or Pending
+    // ✅ Allow kung draft, returned, o pending
     if (in_array($application->status, ['Draft', 'Returned', 'Pending'])) {
         return true;
     }
 
-    // ❌ Block if Approved or Rejected (locked)
+    // ❌ Block kung rejected (hindi pa pinapayagang gumawa ng bago)
+    if ($application->status === 'Rejected') {
+        return false;
+    }
+
+    // fallback
     return false;
 }
 
+
 private function canAccessStep($application, $step)
 {
-    if (!$application) {
-        return true; // walang application → allow (new)
+    // 👉 Walang record → new application
+    if (!$application) return true;
+
+    // 👉 Fully approved last application → treat as new (pwede ulit magsimula)
+    if ($application->status === 'Approved' && $application->coc_status === 'Approved') {
+        return true;
     }
 
-    // ❌ Block if under review or admin approval
+    // ❌ Block kung nasa review/approval
     if (in_array($application->status, ['Under Review', 'Admin Approval']) ||
         in_array($application->coc_status, ['Under Review', 'Admin Approval'])) {
         return false;
     }
 
-    // ✅ Allow if Draft or Pending
+    // ✅ Allow kung draft o pending
     if (in_array($application->status, ['Draft', 'Pending'])) {
         return true;
     }
 
-    // ✅ Allow specific returned steps only
+    // ✅ Allow specific returned steps
     if ($application->status === 'Returned') {
-        // Index Form (Step 1 & 2)
-        if ($application->index_status === 'returned' && in_array($step, [1, 2])) {
+        if ($application->index_status === 'returned' && in_array($step, [1,2])) {
             return true;
         }
-
-        // Genealogy Form (Step 3 & 4)
-        if ($application->genealogy_status === 'returned' && in_array($step, [3, 4])) {
+        if ($application->genealogy_status === 'returned' && in_array($step, [3,4])) {
             return true;
         }
-
-        // Documents (Step 5)
         if ($application->documents_status === 'returned' && $step === 5) {
             return true;
         }
 
-        return false; // hindi sakop ng returned
-    }
-
-    // ❌ Block if Approved or Rejected
-    if (in_array($application->status, ['Approved', 'Rejected'])) {
         return false;
     }
 
+    // ❌ Default: block
     return false;
 }
+
 
 public function resubmitFinal(Request $request, $id)
 {
