@@ -129,7 +129,7 @@
                                 </td>
                                 <td>{{ $coc->created_at->format('M d, Y') }}</td>
                                 <td>
-                                    <a href="{{ route('admin.coc.view', $coc->id) }}" class="btn btn-sm btn-primary">
+                                 <a href="{{ route('admin.applicants.coc.view', $coc->id) }}" class="btn btn-sm btn-primary">
                                         View
                                     </a>
                                 </td>
