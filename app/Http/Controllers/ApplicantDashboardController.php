@@ -875,17 +875,18 @@ private function canAccessForms($application)
 {
     if (!$application) return true; // brand new → editable
 
-    // editable if still Draft / Returned / Pending
+    // ❌ Block if either status or coc_status is under review/approval
+    if (in_array($application->status, ['Under Review', 'Admin Approval']) ||
+        in_array($application->coc_status, ['Under Review', 'Admin Approval'])) {
+        return false;
+    }
+
+    // ✅ Allow if Draft, Returned, or Pending
     if (in_array($application->status, ['Draft', 'Returned', 'Pending'])) {
         return true;
     }
 
-    // blocked if already under staff or admin review
-    if (in_array($application->status, ['Under Review', 'Admin Approval'])) {
-        return false;
-    }
-
-    // approved or rejected → locked
+    // ❌ Block if Approved or Rejected (locked)
     return false;
 }
 
