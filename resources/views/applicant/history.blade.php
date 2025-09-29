@@ -60,13 +60,12 @@
 /* Card container */
 .coc-history-card {
     background: #fff;
-    margin-top: clamp(0.5rem, 2vw, 1rem) !important;
+    margin-top: clamp(2rem, 4vw, 5rem) !important;
     margin-left: auto;
     margin-right: auto;
     padding: 0;
     max-width: 1000px;
     width: 95%;
-    
 }
 
 /* Header */
