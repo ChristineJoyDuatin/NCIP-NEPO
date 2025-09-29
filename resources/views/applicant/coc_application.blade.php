@@ -1,5 +1,5 @@
 @php
-    $blockedStatuses = ['Under Review', 'Admin Approval', 'Returned'];
+    $blockedStatuses = ['Admin Approval'];
 @endphp
 
 @if(isset($application) && in_array($application->coc_status, $blockedStatuses))
