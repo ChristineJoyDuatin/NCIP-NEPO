@@ -74,17 +74,6 @@
     </div>
     <div class="card-body">
         <div class="info-row">
-            <span class="info-label">Verified?</span>
-            <span class="info-value">
-                @if($applicant->birth_certificate_verified)
-                    <span class="text-success">✅ Verified / Match</span>
-                @else
-                    <span class="text-danger">❌ Not Verified / Pending</span>
-                @endif
-            </span>
-        </div>
-
-        <div class="info-row">
             <span class="info-label">Document</span>
             <span class="info-value">
                 <a href="{{ route('admin.applicants.document', $applicant->id) }}" class="btn btn-primary">
@@ -95,8 +84,10 @@
         </div>
     </div>
 </div>
-<!-- COC Transactions -->
-<div class="profile-card">
+    </div>
+    
+<!-- COC Transactions (full width) -->
+<div class="profile-card mt-4">
     <div class="card-header">
         <div class="card-title">
             <i class="fas fa-file-certificate"></i> COC Transactions
@@ -105,13 +96,13 @@
     <div class="card-body">
         @if($applicant->cocApplications && $applicant->cocApplications->count() > 0)
             <div class="table-responsive">
-                <table class="table table-sm">
-                    <thead>
+                <table class="table table-bordered table-hover">
+                    <thead class="table-light">
                         <tr>
                             <th>Reference #</th>
                             <th>Status</th>
                             <th>Date Submitted</th>
-                            <th></th>
+                            <th>Action</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -129,7 +120,7 @@
                                 </td>
                                 <td>{{ $coc->created_at->format('M d, Y') }}</td>
                                 <td>
-                                 <a href="{{ route('admin.applicants.coc.view', $coc->id) }}" class="btn btn-sm btn-primary">
+                                    <a href="{{ route('admin.applicants.coc.view', $coc->id) }}" class="btn btn-sm btn-primary">
                                         View
                                     </a>
                                 </td>
@@ -143,9 +134,6 @@
         @endif
     </div>
 </div>
-
-
-    </div>
 
     <!-- Back Button -->
     <div class="mt-4">
