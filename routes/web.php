@@ -250,7 +250,9 @@
         
 
         // Track Status
-        Route::get('/track-status', [ApplicantDashboardController::class, 'trackStatus'])->name('track-status');
+       Route::get('/applicant/coc/track/{id}', [ApplicantDashboardController::class, 'trackStatus'])
+    ->name('applicant.track_status'); // ✅ exact match sa Blade
+
     // ✅ Resubmit
     Route::prefix('coc/resubmit')->name('coc.resubmit.')->group(function () {
         Route::get('/{application}', [ApplicantDashboardController::class, 'showResubmit'])->name('show');
