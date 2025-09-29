@@ -99,7 +99,6 @@
                 <table class="table table-bordered table-hover">
                     <thead class="table-light">
                         <tr>
-                            <th>Reference #</th>
                             <th>Status</th>
                             <th>Date Submitted</th>
                             <th>Action</th>
@@ -108,7 +107,6 @@
                     <tbody>
                         @foreach($applicant->cocApplications as $coc)
                             <tr>
-                                <td>{{ $coc->reference_no }}</td>
                                 <td>
                                     <span class="badge 
                                         @if($coc->status=='Approved') bg-success
