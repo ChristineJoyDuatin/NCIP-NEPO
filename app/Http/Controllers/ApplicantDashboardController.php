@@ -41,14 +41,6 @@ public function cocApplication()
     return view('applicant.coc_application', compact('user', 'application'));
 }
 
-
-    // ===========================
-    // Multi-Step COC Form Methods
-    // ===========================
- // ✅ Updated method
- // ===========================
-// Multi-Step COC Form Methods
-// ===========================
 public function coc()
 {
     $user = Auth::guard('applicant')->user();
@@ -108,8 +100,8 @@ public function coc()
 
             session()->forget(['coc_step1', 'coc_step2', 'coc_step3', 'coc_step4']);
 
-            return redirect()->route('applicant.coc.step1')
-                ->with('success', 'New application created. Please start with Step 1.');
+            return redirect()->route('applicant.coc.application')
+        ->with('success','You may start a new application.');
         }
     }
 
