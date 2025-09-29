@@ -847,6 +847,11 @@ private function canAccessStep($application, $step)
         return true;
     }
 
+    // ❌ kapag Admin Approval → block agad lahat
+    if ($application->coc_status === 'Admin Approval') {
+        return false;
+    }
+
     // Normal flow (Draft or Pending) → allow lahat ng steps
     if (in_array($application->status, ['Draft', 'Pending'])) {
         return true;
@@ -876,6 +881,7 @@ private function canAccessStep($application, $step)
     // Kapag Under Review, Approved, o Rejected → bawal na lahat
     return false;
 }
+
 public function resubmitFinal(Request $request, $id)
 {
     $user = Auth::guard('applicant')->user();
