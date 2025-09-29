@@ -893,16 +893,21 @@ private function canAccessForms($application)
 private function canAccessStep($application, $step)
 {
     if (!$application) {
-        // walang application pa → allow lahat (normal first-time apply)
-        return true;
+        return true; // walang application → allow (new)
     }
 
-    // Normal flow (Draft or Pending) → allow lahat ng steps
+    // ❌ Block if under review or admin approval
+    if (in_array($application->status, ['Under Review', 'Admin Approval']) ||
+        in_array($application->coc_status, ['Under Review', 'Admin Approval'])) {
+        return false;
+    }
+
+    // ✅ Allow if Draft or Pending
     if (in_array($application->status, ['Draft', 'Pending'])) {
         return true;
     }
 
-    // Resubmit flow (status = Returned)
+    // ✅ Allow specific returned steps only
     if ($application->status === 'Returned') {
         // Index Form (Step 1 & 2)
         if ($application->index_status === 'returned' && in_array($step, [1, 2])) {
@@ -919,12 +924,16 @@ private function canAccessStep($application, $step)
             return true;
         }
 
-        // ❌ kung hindi sakop ng returned step
+        return false; // hindi sakop ng returned
+    }
+
+    // ❌ Block if Approved or Rejected
+    if (in_array($application->status, ['Approved', 'Rejected'])) {
         return false;
     }
 
-    // Kapag Under Review, Approved, o Rejected → bawal na lahat
     return false;
+}
 }
 
 public function resubmitFinal(Request $request, $id)
