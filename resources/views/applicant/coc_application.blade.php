@@ -142,36 +142,63 @@
         }
     }
 </style>
-<div class="coc-wrapper">
-    <div class="coc-card">
-        <h2 class="coc-title">Apply for Certificate of Confirmation (COC)</h2>
-        <p class="coc-desc">
-            The Certificate of Confirmation (COC) is an official document issued by the 
-            National Commission on Indigenous Peoples (NCIP). It serves as proof of an 
-            individual's recognition as a member of an Indigenous Cultural Community (ICC) 
-            or Indigenous Peoples (IP) group.
-        </p>
-        <ul class="coc-list">
-            <li>✔ Fill up Information Index Form</li>
-            <li>✔ Fill up Genealogy Form</li>
-            <li>✔ Certification of IP Membership</li>
-            <li>✔ Two (2) identical 2x2 ID photos (Bring to office)</li>
-            <li>✔ Two (2) documentary stamps (Pay in office only)</li>
-            <li>✔ Birth Certificate</li>
-            <li>✔ Certification from the Office of the Tribal Chieftain</li>
-        </ul>
-        <div class="coc-alert">
-            <i class="fas fa-exclamation-triangle"></i>
-            <p>
-                Important Notice: Before applying for the Certificate of Confirmation (COC), 
-                ensure you have all the required documents. Incomplete applications may be rejected.
+
+{{-- Show only if approved --}}
+@if(isset($coc) && $coc->status === 'Approved')
+    {{-- Pwede mag-apply pag Approved --}}
+    <div class="coc-wrapper">
+        <div class="coc-card">
+            <h2 class="coc-title">Apply for Certificate of Confirmation (COC)</h2>
+            <p class="coc-desc">
+                The Certificate of Confirmation (COC) is an official document issued by the 
+                National Commission on Indigenous Peoples (NCIP). It serves as proof of an 
+                individual's recognition as a member of an Indigenous Cultural Community (ICC) 
+                or Indigenous Peoples (IP) group.
             </p>
-        </div>
-        <div class="coc-action">
-            <a href="{{ route('applicant.coc.step1') }}" class="coc-btn">
-                <i class="fas fa-paper-plane"></i> Request COC
-            </a>
+            <ul class="coc-list">
+                <li>✔ Fill up Information Index Form</li>
+                <li>✔ Fill up Genealogy Form</li>
+                <li>✔ Certification of IP Membership</li>
+                <li>✔ Two (2) identical 2x2 ID photos (Bring to office)</li>
+                <li>✔ Two (2) documentary stamps (Pay in office only)</li>
+                <li>✔ Birth Certificate</li>
+                <li>✔ Certification from the Office of the Tribal Chieftain</li>
+            </ul>
+            <div class="coc-alert">
+                <i class="fas fa-exclamation-triangle"></i>
+                <p>
+                    Important Notice: Before applying for the Certificate of Confirmation (COC), 
+                    ensure you have all the required documents. Incomplete applications may be rejected.
+                </p>
+            </div>
+            <div class="coc-action">
+                <a href="{{ route('applicant.coc.step1') }}" class="coc-btn">
+                    <i class="fas fa-paper-plane"></i> Request COC
+                </a>
+            </div>
         </div>
     </div>
-</div>
+
+@elseif(isset($coc) && in_array($coc->status, ['Under Review', 'Admin Approval']))
+    {{-- Bawal pa mag-open --}}
+    <div class="alert alert-warning text-center p-4">
+        <h4>Notice</h4>
+        <p>
+            Your COC application is currently 
+            <strong>{{ $coc->status }}</strong>.  
+            You can only proceed once it is <strong>Approved</strong>.
+        </p>
+    </div>
+
+@else
+    {{-- Default (Pending or wala pa) --}}
+    <div class="alert alert-secondary text-center p-4">
+        <h4>Status: {{ $coc->status ?? 'Pending' }}</h4>
+        <p>
+            Please wait while your application is being processed.
+        </p>
+    </div>
+@endif
+
+
 @endsection
