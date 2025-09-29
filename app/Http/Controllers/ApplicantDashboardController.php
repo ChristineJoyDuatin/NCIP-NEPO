@@ -64,8 +64,7 @@ public function coc()
 
             // Kung Draft → tuloy lang sa draft
             if ($application->status === 'Draft') {
-                return redirect()->route('applicant.coc.step1')
-                    ->with('info', 'Continue your draft application.');
+                return view('applicant.coc_application');
             }
 
             // Kung Returned → bumalik sa unang returned step
@@ -95,8 +94,7 @@ public function coc()
 
             session()->forget(['coc_step1', 'coc_step2', 'coc_step3', 'coc_step4']);
 
-            return redirect()->route('applicant.coc.step1')
-                ->with('success','You may start a new application.');
+           return view('applicant.coc_application');
         }
     }
 
