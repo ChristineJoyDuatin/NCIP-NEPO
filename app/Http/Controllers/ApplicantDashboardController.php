@@ -51,18 +51,13 @@ public function coc()
 
         // 🟩 If fully approved → allow a brand-new application
         if ($application->status === 'Approved' && $application->coc_status === 'Approved') {
-            // Make a fresh new draft application
-            $newApplication = new CocApplication();
-            $newApplication->user_id = $user->id;
-            $newApplication->status = 'Draft';
-            $newApplication->coc_status = 'Draft';
-            $newApplication->save();
+    // ✅ Optional: i-clear ang lumang session data
+    session()->forget(['coc_step1', 'coc_step2', 'coc_step3', 'coc_step4']);
 
-            // Clear any leftover session data
-            session()->forget(['coc_step1', 'coc_step2', 'coc_step3', 'coc_step4']);
-
-            return redirect()->route('applicant.coc.application')
-            ->with('success', 'You may start a new application.');
+    // ✅ I-display muna ang landing page
+    return view('applicant.coc_application');
+}
+w application.');
         }
 
         // 🟨 If still active and not yet approved/rejected
