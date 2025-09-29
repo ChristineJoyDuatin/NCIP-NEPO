@@ -8,350 +8,367 @@
 <div class="container-fluid px-2 px-md-4 py-3 py-md-4">
     <div class="row justify-content-center">
         <div class="col-12 col-sm-11 col-md-10 col-lg-8 col-xl-7">
-            <div class="paper-container">
-                <div class="paper shadow bg-white">
-         
+            <div class="form-card">
+                <div class="card-header">
+                    <h2 class="card-title">NCIP COC Form 1</h2>
+                </div>
 
-                    <div class="paper-header">
-                        <h2 class="form-title">NCIP COC Form 1</h2>
-                    </div>
+                <div class="card-body">
+                    <form id="step1Form" action="{{ route('applicant.coc.step1.store') }}" method="POST">
+                        @csrf
 
-                    <div class="paper-content">
-                        <form id="step1Form" action="{{ route('applicant.coc.step1.store') }}" method="POST">
-                            @csrf
+                        {{-- Region Info --}}
+                        <div class="form-section">
+                            <h4 class="section-title">Region Information</h4>
 
-                            {{-- Region Info Section --}}
-                            <div class="form-section">
-                                <h4 class="section-title">
-                                    <i class="fas fa-map-marker-alt me-2"></i>
-                                    Region Information
-                                </h4>
-
-                                {{-- Province --}}
-                                <div class="form-group">
-                                    <label class="form-label required">Province</label>
-                                    <div class="searchable-select">
-                                        <input type="text" 
-                                               id="provinceSearch" 
-                                               class="form-control search-input" 
-                                               placeholder="Search and select province" 
-                                               autocomplete="off"
-                                               required
-                                               value="{{ old('province_name', session('coc_step1.province_name') ?? '') }}">
-                                        <i class="fas fa-chevron-down search-icon"></i>
-                                        <input type="hidden" name="province" id="province" required value="{{ old('province', session('coc_step1.province') ?? '') }}">
-                                        <input type="hidden" name="province_name" id="province_name" required value="{{ old('province_name', session('coc_step1.province_name') ?? '') }}">
-                                        <ul id="provinceList" class="dropdown-list"></ul>
-                                    </div>
-                                </div>
-
-                                {{-- Municipality --}}
-                                <div class="form-group">
-                                    <label class="form-label required">Municipality</label>
-                                    <div class="searchable-select">
-                                        <input type="text" 
-                                               id="municipalitySearch" 
-                                               class="form-control search-input" 
-                                               placeholder="Search and select municipality" 
-                                               autocomplete="off"
-                                               required
-                                               value="{{ old('municipality_name', session('coc_step1.municipality_name') ?? '') }}">
-                                        <i class="fas fa-chevron-down search-icon"></i>
-                                        <input type="hidden" name="municipality" id="municipality" required value="{{ old('municipality', session('coc_step1.municipality') ?? '') }}">
-                                        <input type="hidden" name="municipality_name" id="municipality_name" required value="{{ old('municipality_name', session('coc_step1.municipality_name') ?? '') }}">
-                                        <ul id="municipalityList" class="dropdown-list"></ul>
-                                    </div>
-                                </div>
-
-                                {{-- Barangay --}}
-                                <div class="form-group">
-                                    <label class="form-label required">Barangay</label>
-                                    <div class="searchable-select">
-                                        <input type="text" 
-                                               id="barangaySearch" 
-                                               class="form-control search-input" 
-                                               placeholder="Search and select barangay" 
-                                               autocomplete="off"
-                                               required
-                                               value="{{ old('barangay_name', session('coc_step1.barangay_name') ?? '') }}">
-                                        <i class="fas fa-chevron-down search-icon"></i>
-                                        <input type="hidden" name="barangay" id="barangay" required value="{{ old('barangay', session('coc_step1.barangay') ?? '') }}">
-                                        <input type="hidden" name="barangay_name" id="barangay_name" required value="{{ old('barangay_name', session('coc_step1.barangay_name') ?? '') }}">
-                                        <ul id="barangayList" class="dropdown-list"></ul>
-                                    </div>
+                            <div class="form-group">
+                                <label class="form-label required" for="provinceSearch">Province</label>
+                                <div class="searchable-select">
+                                    <input type="text" 
+                                           id="provinceSearch" 
+                                           class="form-control search-input" 
+                                           placeholder="Search province" 
+                                           autocomplete="address-level1"
+                                           required
+                                           value="{{ old('province_name', session('coc_step1.province_name') ?? '') }}">
+                                    <i class="fas fa-chevron-down dropdown-icon"></i>
+                                    <input type="hidden" name="province" id="province" required value="{{ old('province', session('coc_step1.province') ?? '') }}" aria-hidden="true">
+                                    <input type="hidden" name="province_name" id="province_name" required value="{{ old('province_name', session('coc_step1.province_name') ?? '') }}" aria-hidden="true">
+                                    <ul id="provinceList" class="dropdown-list" role="listbox" aria-label="Province options"></ul>
                                 </div>
                             </div>
 
-                            {{-- Purpose Section --}}
-                            <div class="form-section">
-                                <h4 class="section-title">
-                                    <i class="fas fa-clipboard-list me-2"></i>
-                                    Purpose (Select as needed)
-                                </h4>
-                                
-                                @php
-                                    $purposes = [
-                                        'Scholarship (SCH)','Local Employment (LE)','Land Matter (LM)','Civil Service Commission (CSC)',
-                                        'IPMR (IPMR)','Cert. of Tribal Marriage (CTM)','Travel Abroad (TA)','NAPOLCOM Requirement (PNP)',
-                                        'BJMP: Age Waiver (AW)','BuCor: Age Waiver (AW)','BFP: Age Waiver (AW)','AFP: Age Waiver (AW)'
-                                    ];
-                                    $oldPurpose = session('coc_step1.purpose', []);
-                                @endphp
+                            <div class="form-group">
+                                <label class="form-label required" for="municipalitySearch">Municipality</label>
+                                <div class="searchable-select">
+                                    <input type="text" 
+                                           id="municipalitySearch" 
+                                           class="form-control search-input" 
+                                           placeholder="Search municipality" 
+                                           autocomplete="address-level2"
+                                           required
+                                           value="{{ old('municipality_name', session('coc_step1.municipality_name') ?? '') }}">
+                                    <i class="fas fa-chevron-down dropdown-icon"></i>
+                                    <input type="hidden" name="municipality" id="municipality" required value="{{ old('municipality', session('coc_step1.municipality') ?? '') }}" aria-hidden="true">
+                                    <input type="hidden" name="municipality_name" id="municipality_name" required value="{{ old('municipality_name', session('coc_step1.municipality_name') ?? '') }}" aria-hidden="true">
+                                    <ul id="municipalityList" class="dropdown-list" role="listbox" aria-label="Municipality options"></ul>
+                                </div>
+                            </div>
 
+                            <div class="form-group">
+                                <label class="form-label required" for="barangaySearch">Barangay</label>
+                                <div class="searchable-select">
+                                    <input type="text" 
+                                           id="barangaySearch" 
+                                           class="form-control search-input" 
+                                           placeholder="Search barangay" 
+                                           autocomplete="address-level3"
+                                           required
+                                           value="{{ old('barangay_name', session('coc_step1.barangay_name') ?? '') }}">
+                                    <i class="fas fa-chevron-down dropdown-icon"></i>
+                                    <input type="hidden" name="barangay" id="barangay" required value="{{ old('barangay', session('coc_step1.barangay') ?? '') }}" aria-hidden="true">
+                                    <input type="hidden" name="barangay_name" id="barangay_name" required value="{{ old('barangay_name', session('coc_step1.barangay_name') ?? '') }}" aria-hidden="true">
+                                    <ul id="barangayList" class="dropdown-list" role="listbox" aria-label="Barangay options"></ul>
+                                </div>
+                            </div>
+                        </div>
+
+                        {{-- Purpose --}}
+                        <div class="form-section">
+                            {{-- <h4 class="section-title">Purpose</h4> --}}
+                              <legend class="form-label">Purpose: (Check only one box)</legend>
+                            @php
+                                $purposes = [
+                                    'Scholarship (SCH)','Local Employment (LE)','Land Matter (LM)','Civil Service Commission (CSC)',
+                                    'IPMR (IPMR)','Cert. of Tribal Marriage (CTM)','Travel Abroad (TA)','NAPOLCOM Requirement (PNP)',
+                                    'BJMP: Age Waiver (AW)','BuCor: Age Waiver (AW)','BFP: Age Waiver (AW)','AFP: Age Waiver (AW)'
+                                ];
+                                $oldPurpose = session('coc_step1.purpose', []);
+                            @endphp
+
+                            <fieldset>
+                                <legend class="visually-hidden">Select purposes</legend>
                                 <div class="checkbox-grid">
                                     @foreach ($purposes as $key => $purpose)
-                                        <div class="checkbox-item">
+                                        <label class="checkbox-item">
                                             <input type="checkbox" 
                                                    name="purpose[]" 
                                                    value="{{ $purpose }}" 
                                                    id="purpose{{ $key }}"
+                                                   autocomplete="off"
                                                    {{ is_array($oldPurpose) && in_array($purpose, $oldPurpose) ? 'checked' : '' }}>
-                                            <label for="purpose{{ $key }}" class="checkbox-label">{{ $purpose }}</label>
-                                        </div>
+                                            <span>{{ $purpose }}</span>
+                                        </label>
                                     @endforeach
                                 </div>
+                            </fieldset>
 
-                                <div class="form-group mt-3">
-                                    <label class="form-label">Others</label>
-                                    <input type="text" 
-                                           name="purpose_others" 
-                                           class="form-control" 
-                                           placeholder="If purpose is not listed above"
-                                           value="{{ session('coc_step1.purpose_others') ?? '' }}">
-                                </div>
+                            <div class="form-group mt-3">
+                                <label class="form-label" for="purpose_others">Others (specify)</label>
+                                <input type="text" 
+                                       id="purpose_others"
+                                       name="purpose_others" 
+                                       class="form-control" 
+                                       placeholder="Type if not listed above"
+                                       autocomplete="off"
+                                       value="{{ session('coc_step1.purpose_others') ?? '' }}">
                             </div>
+                        </div>
 
-                            {{-- Personal Information Section --}}
-                            <div class="form-section">
-                                <h4 class="section-title">
-                                    <i class="fas fa-user me-2"></i>
-                                    Personal Information
-                                </h4>
+                        {{-- Personal Information --}}
+                        <div class="form-section">
+                            <h4 class="section-title">Personal Information</h4>
 
-                                <div class="row">
-                                    <div class="col-md-6">
-                                        <div class="form-group">
-                                            <label class="form-label required">First Name</label>
-                                            <input type="text" 
-                                                   name="first_name" 
-                                                   class="form-control" 
-                                                   required
-                                                   value="{{ old('first_name', $user->first_name ?? session('coc_step1.first_name', '')) }}">
-                                        </div>
-                                    </div>
-                                    <div class="col-md-6">
-                                        <div class="form-group">
-                                            <label class="form-label required">Last Name</label>
-                                            <input type="text" 
-                                                   name="last_name" 
-                                                   class="form-control" 
-                                                   required
-                                                   value="{{ old('last_name', $user->last_name ?? session('coc_step1.last_name', '')) }}">
-                                        </div>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label class="form-label required" for="first_name">First Name</label>
+                                        <input type="text" 
+                                               id="first_name"
+                                               name="first_name" 
+                                               class="form-control" 
+                                               autocomplete="given-name"
+                                               required
+                                               value="{{ old('first_name', $user->first_name ?? session('coc_step1.first_name', '')) }}">
                                     </div>
                                 </div>
-
-                                <div class="row">
-                                    <div class="col-md-6">
-                                        <div class="form-group">
-                                            <label class="form-label required">Sex</label>
-                                            <select name="sex" class="form-control" required>
-                                                <option value="">Select Sex</option>
-                                                <option value="Male" {{ old('sex', session('coc_step1.sex', '')) == 'Male' ? 'selected' : '' }}>Male</option>
-                                                <option value="Female" {{ old('sex', session('coc_step1.sex', '')) == 'Female' ? 'selected' : '' }}>Female</option>
-                                            </select>
-                                        </div>
-                                    </div>
-                                    <div class="col-md-6">
-                                        <div class="form-group">
-                                            <label class="form-label required">Civil Status</label>
-                                            <select name="civil_status" class="form-control" required>
-                                                <option value="">Select Civil Status</option>
-                                                <option value="Single" {{ old('civil_status', session('coc_step1.civil_status', '')) == 'Single' ? 'selected' : '' }}>Single</option>
-                                                <option value="Married" {{ old('civil_status', session('coc_step1.civil_status', '')) == 'Married' ? 'selected' : '' }}>Married</option>
-                                                <option value="Widowed" {{ old('civil_status', session('coc_step1.civil_status', '')) == 'Widowed' ? 'selected' : '' }}>Widowed</option>
-                                                <option value="Separated" {{ old('civil_status', session('coc_step1.civil_status', '')) == 'Separated' ? 'selected' : '' }}>Separated</option>
-                                            </select>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <div class="form-group">
-                                    <label class="form-label required">Place of Origin</label>
-                                    <input type="text" 
-                                           name="place_origin" 
-                                           class="form-control" 
-                                           required
-                                           value="{{ old('place_origin', session('coc_step1.place_origin', '')) }}">
-                                </div>
-
-                                <div class="row">
-                                    <div class="col-md-6">
-                                        <div class="form-group">
-                                            <label class="form-label">Date of Birth</label>
-                                            <input type="date" 
-                                                   name="date_of_birth" 
-                                                   class="form-control"
-                                                   value="{{ old('date_of_birth', session('coc_step1.date_of_birth', '')) }}">
-                                        </div>
-                                    </div>
-                                    <div class="col-md-6">
-                                        <div class="form-group">
-                                            <label class="form-label">IP Group</label>
-                                            <input type="text" 
-                                                   name="ip_group" 
-                                                   class="form-control"
-                                                   value="{{ old('ip_group', session('coc_step1.ip_group', '')) }}">
-                                        </div>
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label class="form-label required" for="last_name">Last Name</label>
+                                        <input type="text" 
+                                               id="last_name"
+                                               name="last_name" 
+                                               class="form-control" 
+                                               autocomplete="family-name"
+                                               required
+                                               value="{{ old('last_name', $user->last_name ?? session('coc_step1.last_name', '')) }}">
                                     </div>
                                 </div>
                             </div>
 
-                            {{-- Spouse Information Section --}}
-                            <div class="form-section">
-                                <h4 class="section-title">
-                                    <i class="fas fa-heart me-2"></i>
-                                    Spouse Information
-                                </h4>
-                                <p class="text-muted small mb-3">Fill out only if married</p>
-
-                                <div class="row">
-                                    <div class="col-md-6">
-                                        <div class="form-group">
-                                            <label class="form-label">Spouse First Name</label>
-                                            <input type="text" 
-                                                   name="spouse_first_name" 
-                                                   class="form-control"
-                                                   value="{{ old('spouse_first_name', session('coc_step1.spouse_first_name', '')) }}">
-                                        </div>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label class="form-label required" for="sex">Sex</label>
+                                        <select name="sex" id="sex" class="form-control" autocomplete="sex" required>
+                                            <option value="">Select</option>
+                                            <option value="Male" {{ old('sex', session('coc_step1.sex', '')) == 'Male' ? 'selected' : '' }}>Male</option>
+                                            <option value="Female" {{ old('sex', session('coc_step1.sex', '')) == 'Female' ? 'selected' : '' }}>Female</option>
+                                        </select>
                                     </div>
-                                    <div class="col-md-6">
-                                        <div class="form-group">
-                                            <label class="form-label">Spouse Last Name</label>
-                                            <input type="text" 
-                                                   name="spouse_last_name" 
-                                                   class="form-control"
-                                                   value="{{ old('spouse_last_name', session('coc_step1.spouse_last_name', '')) }}">
-                                        </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label class="form-label required" for="civil_status">Civil Status</label>
+                                        <select name="civil_status" id="civil_status" class="form-control" autocomplete="off" required>
+                                            <option value="">Select</option>
+                                            <option value="Single" {{ old('civil_status', session('coc_step1.civil_status', '')) == 'Single' ? 'selected' : '' }}>Single</option>
+                                            <option value="Married" {{ old('civil_status', session('coc_step1.civil_status', '')) == 'Married' ? 'selected' : '' }}>Married</option>
+                                            <option value="Widowed" {{ old('civil_status', session('coc_step1.civil_status', '')) == 'Widowed' ? 'selected' : '' }}>Widowed</option>
+                                            <option value="Separated" {{ old('civil_status', session('coc_step1.civil_status', '')) == 'Separated' ? 'selected' : '' }}>Separated</option>
+                                        </select>
                                     </div>
                                 </div>
                             </div>
 
-                            {{-- Submit Button --}}
-                            <div class="form-actions">
-                                <button type="submit" class="btn btn-success btn-next">
-                                    <span class="btn-text">
-                                        <i class="fas fa-arrow-right me-2"></i>
-                                        Next: Step 2
-                                    </span>
-                                    <div class="btn-loading d-none">
-                                        <i class="fas fa-spinner fa-spin me-2"></i>
-                                        Processing...
-                                    </div>
-                                </button>
+                            <div class="form-group">
+                                <label class="form-label required" for="place_origin">Place of Origin</label>
+                                <input type="text" 
+                                       id="place_origin"
+                                       name="place_origin" 
+                                       class="form-control" 
+                                       autocomplete="off"
+                                       required
+                                       value="{{ old('place_origin', session('coc_step1.place_origin', '')) }}">
                             </div>
-                        </form>
-                    </div>
+
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label class="form-label" for="date_of_birth">Date of Birth</label>
+                                        <input type="date" 
+                                               id="date_of_birth"
+                                               name="date_of_birth" 
+                                               class="form-control"
+                                               autocomplete="bday"
+                                               value="{{ old('date_of_birth', session('coc_step1.date_of_birth', '')) }}">
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label class="form-label" for="ip_group">IP Group</label>
+                                        <input type="text" 
+                                               id="ip_group"
+                                               name="ip_group" 
+                                               class="form-control"
+                                               autocomplete="off"
+                                               value="{{ old('ip_group', session('coc_step1.ip_group', '')) }}">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        {{-- Spouse Information --}}
+                
+                        <div class="form-section">
+                            <p class="spouse-note">If married, provide the name of your spouse. If not married, indicate N/A.</p>
+                            
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label class="form-label" for="spouse_first_name">First Name</label>
+                                        <input type="text" 
+                                               name="spouse_first_name" 
+                                               id="spouse_first_name"
+                                               class="form-control"
+                                               placeholder="First name"
+                                               autocomplete="off"
+                                               value="{{ old('spouse_first_name', $user->spouse_first_name ?? '') }}">
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label class="form-label" for="spouse_last_name">Last Name</label>
+                                        <input type="text" 
+                                               name="spouse_last_name" 
+                                               id="spouse_last_name"
+                                               class="form-control"
+                                               placeholder="Last name"
+                                               autocomplete="off"
+                                               value="{{ old('spouse_last_name', $user->spouse_last_name ?? '') }}">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+
+                        {{-- Submit --}}
+                        <div class="form-actions">
+                            <button type="submit" class="btn-submit">
+                                <span class="btn-text">Next Step</span>
+                                <span class="btn-loading d-none">
+                                    <i class="fas fa-spinner fa-spin"></i> Processing...
+                                </span>
+                            </button>
+                        </div>
+                    </form>
                 </div>
             </div>
         </div>
     </div>
 </div>
 
-{{-- Enhanced Mobile-Friendly CSS --}}
 <style>
-/* Paper Container Styles */
-.paper-container {
-    width: 100%;
-    margin: 0 auto;
-}
-
-.paper {
-    background: #ffffff;
-    border-radius: 12px;
-    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+/* Simple Clean Design */
+.form-card {
+    background: #fff;
+    border-radius: 8px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
     overflow: hidden;
-    min-height: auto;
-    position: relative;
+    margin-top:30px;
 }
 
-/* Paper Header */
-.paper-header {
-    background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+.card-header {
+    background: #f8f9fa;
     color: white;
-    padding: 1.5rem;
+    padding: 1.25rem;
     text-align: center;
-    margin: -1px -1px 0 -1px;
 }
 
-.form-title {
+.card-title {
     margin: 0;
-    font-size: 1.5rem;
-    font-weight: 700;
-    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    font-size: clamp(1.1rem, 3.5vw, 1.4rem);
+    font-weight: 600;
 }
 
-/* Paper Content */
-.paper-content {
-    padding: 2rem;
+.card-body {
+    padding: clamp(1.25rem, 3vw, 2rem);
 }
 
 /* Form Sections */
 .form-section {
-    margin-bottom: 2.5rem;
+    margin-bottom: 2rem;
+    padding-bottom: 1.5rem;
     border-bottom: 1px solid #e9ecef;
-    padding-bottom: 2rem;
 }
 
 .form-section:last-of-type {
     border-bottom: none;
-    margin-bottom: 1rem;
 }
 
 .section-title {
-    color: #28a745;
-    font-size: 1.2rem;
+    color: #333;
+    font-size: clamp(1rem, 2.8vw, 1.15rem);
     font-weight: 600;
-    margin-bottom: 1.5rem;
+    margin-bottom: 1rem;
     padding-bottom: 0.5rem;
-    border-bottom: 2px solid #e9ecef;
+    border-bottom: 2px solid #28a745;
+}
+
+.helper-text {
+    color: #6c757d;
+    font-size: clamp(0.8rem, 2vw, 0.875rem);
+    margin-bottom: 1rem;
+    font-style: italic;
 }
 
 /* Form Groups */
 .form-group {
-    margin-bottom: 1.5rem;
+    margin-bottom: 1.25rem;
 }
 
 .form-label {
-    font-weight: 600;
+    font-weight: 500;
     color: #495057;
-    margin-bottom: 0.5rem;
+    margin-bottom: 0.4rem;
     display: block;
-    font-size: 0.95rem;
+    font-size: clamp(0.85rem, 2.2vw, 0.9rem);
 }
 
 .form-label.required::after {
     content: " *";
     color: #dc3545;
-    font-weight: bold;
+}
+
+.visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0,0,0,0);
+    white-space: nowrap;
+    border: 0;
 }
 
 .form-control {
-    border: 2px solid #e9ecef;
-    border-radius: 8px;
-    padding: 0.75rem 1rem;
-    font-size: 1rem;
-    transition: all 0.3s ease;
-    background-color: #ffffff;
+    width: 100%;
+    padding: 0.65rem 0.85rem;
+    font-size: clamp(0.875rem, 2.3vw, 0.95rem);
+    border: 1px solid #ced4da;
+    border-radius: 6px;
+    transition: border-color 0.2s;
+    min-height: 44px;
 }
 
 .form-control:focus {
-    border-color: #28a745;
-    box-shadow: 0 0 0 0.2rem rgba(40, 167, 69, 0.25);
-    background-color: #ffffff;
+    border-color: #222;
+    outline: none;
+
 }
 
-/* Searchable Select Styles */
+.form-control:disabled {
+    background-color: #f5f5f5;
+    color: #999;
+    cursor: not-allowed;
+}
+
+.form-control::placeholder {
+    color: #adb5bd;
+}
+
+/* Searchable Select */
 .searchable-select {
     position: relative;
 }
@@ -360,49 +377,50 @@
     padding-right: 2.5rem;
 }
 
-.search-icon {
+.dropdown-icon {
     position: absolute;
-    right: 1rem;
+    right: 0.85rem;
     top: 50%;
     transform: translateY(-50%);
     color: #6c757d;
     pointer-events: none;
-    transition: transform 0.3s ease;
+    font-size: 0.8rem;
+    transition: transform 0.2s;
 }
 
-.searchable-select:focus-within .search-icon {
+.searchable-select:focus-within .dropdown-icon {
     transform: translateY(-50%) rotate(180deg);
 }
 
-/* Dropdown List */
 .dropdown-list {
     position: absolute;
     top: 100%;
     left: 0;
     right: 0;
-    max-height: 200px;
+    max-height: clamp(180px, 40vh, 250px);
     overflow-y: auto;
-    border: 2px solid #28a745;
-    border-radius: 8px;
+    border: 1px solid #28a745;
+    border-radius: 6px;
     background: white;
     z-index: 1000;
     list-style: none;
     padding: 0;
     margin: 0.25rem 0 0 0;
     display: none;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
 }
 
 .dropdown-list li {
-    padding: 0.75rem 1rem;
+    padding: 0.65rem 0.85rem;
     cursor: pointer;
-    border-bottom: 1px solid #f8f9fa;
-    font-size: 0.95rem;
-    transition: background-color 0.2s ease;
+    border-bottom: 1px solid #f1f1f1;
+    font-size: clamp(0.8rem, 2.1vw, 0.9rem);
+    transition: background-color 0.15s;
 }
 
-.dropdown-list li:hover {
-    background: #28a745;
+.dropdown-list li:hover,
+.dropdown-list li.highlighted {
+       background: #3e7b27;
     color: white;
 }
 
@@ -413,17 +431,19 @@
 /* Checkbox Grid */
 .checkbox-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-    gap: 0.75rem;
+    grid-template-columns: 1fr;
+    gap: 0.6rem;
 }
 
 .checkbox-item {
     display: flex;
-    align-items: flex-start;
-    padding: 0.75rem;
+    align-items: center;
+    padding: 0.6rem 0.75rem;
     background: #f8f9fa;
-    border-radius: 8px;
-    transition: background-color 0.2s ease;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: background-color 0.15s;
+    margin: 0;
 }
 
 .checkbox-item:hover {
@@ -431,161 +451,123 @@
 }
 
 .checkbox-item input[type="checkbox"] {
-    margin-right: 0.75rem;
-    margin-top: 0.1rem;
-    width: 1.2rem;
-    height: 1.2rem;
+    margin-right: 0.65rem;
+    width: 1.1rem;
+    height: 1.1rem;
     accent-color: #28a745;
     cursor: pointer;
 }
 
-.checkbox-label {
-    cursor: pointer;
-    margin: 0;
-    font-size: 0.9rem;
-    line-height: 1.4;
+.checkbox-item span {
+    font-size: clamp(0.8rem, 2.1vw, 0.875rem);
     color: #495057;
 }
 
-/* Form Actions */
+/* Submit Button */
 .form-actions {
     padding-top: 1.5rem;
-    border-top: 2px solid #e9ecef;
     margin-top: 1rem;
+    border-top: 1px solid #e9ecef;
 }
 
-.btn-next {
+.btn-submit {
     width: 100%;
-    padding: 0.9rem 2rem;
-    font-size: 1.1rem;
+    padding: 0.85rem 1.5rem;
+    font-size: clamp(0.95rem, 2.5vw, 1.05rem);
     font-weight: 600;
     border: none;
-    border-radius: 8px;
-    background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+    border-radius: 6px;
+    background: #3e7b27 ;
     color: white;
-    transition: all 0.3s ease;
-    position: relative;
-    overflow: hidden;
+    cursor: pointer;
+    transition: background-color 0.2s;
+    
 }
 
-.btn-next:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 6px 20px rgba(40, 167, 69, 0.3);
-    background: linear-gradient(135deg, #218838 0%, #1ea887 100%);
+.btn-submit:hover:not(:disabled) {
+    background: #245524;
 }
 
-.btn-next:active {
-    transform: translateY(0);
-}
-
-.btn-next:disabled {
+.btn-submit:disabled {
     opacity: 0.7;
-    transform: none;
     cursor: not-allowed;
 }
 
-/* Mobile Responsive Design */
-@media (max-width: 768px) {
-    .paper-content {
-        padding: 1.25rem;
-    }
-    
-    .paper-header {
-        padding: 1.25rem;
-    }
-    
-    .form-title {
-        font-size: 1.3rem;
-    }
-    
-    .section-title {
-        font-size: 1.1rem;
-    }
-    
+.btn-submit.loading .btn-text {
+    display: none;
+}
+
+.btn-submit.loading .btn-loading {
+    display: inline-block;
+}
+
+/* Responsive */
+@media (min-width: 576px) {
     .checkbox-grid {
-        grid-template-columns: 1fr;
-    }
-    
-    .dropdown-list {
-        max-height: 160px;
-    }
-    
-    .form-group {
-        margin-bottom: 1.25rem;
+        grid-template-columns: repeat(2, 1fr);
     }
 }
 
-@media (max-width: 480px) {
-    .container-fluid {
-        padding-left: 0.75rem;
-        padding-right: 0.75rem;
-    }
-    
-    .paper-content {
-        padding: 1rem;
-    }
-    
-    .paper-header {
-        padding: 1rem;
-    }
-    
-    .form-title {
-        font-size: 1.2rem;
-    }
-    
+@media (max-width: 575px) {
     .form-control {
-        padding: 0.65rem 0.85rem;
-        font-size: 0.95rem;
+        font-size: 16px; /* Prevents iOS zoom */
     }
     
-    .btn-next {
-        padding: 0.8rem 1.5rem;
-        font-size: 1rem;
+    select.form-control {
+        font-size: 16px;
     }
 }
 
-/* Loading State */
-.btn-loading {
-    display: none;
+@media (max-width: 400px) {
+    .card-body {
+        padding: 1rem;
+    }
 }
 
-.btn-next.loading .btn-text {
-    display: none;
-}
-
-.btn-next.loading .btn-loading {
-    display: block;
-}
-
-/* Accessibility Improvements */
+/* Accessibility */
 @media (prefers-reduced-motion: reduce) {
     * {
-        animation-duration: 0.01ms !important;
-        animation-iteration-count: 1 !important;
-        transition-duration: 0.01ms !important;
-        scroll-behavior: auto !important;
+        transition: none !important;
     }
 }
 
-/* High Contrast Mode Support */
-@media (prefers-contrast: high) {
-    .form-control {
-        border-width: 3px;
-    }
-    
-    .dropdown-list {
-        border-width: 3px;
-    }
+.form-control:focus-visible,
+.btn-submit:focus-visible {
+    outline-offset: 2px;
 }
 </style>
 
-{{-- Enhanced JavaScript --}}
 <script>
+
 document.addEventListener("DOMContentLoaded", async () => {
-    // Add loading state to form
     const form = document.getElementById("step1Form");
-    const submitBtn = form.querySelector(".btn-next");
-    
+    const submitBtn = form.querySelector(".btn-submit");
+    const civilStatusSelect = document.getElementById("civil_status");
+    const spouseFirstName = document.getElementById("spouse_first_name");
+    const spouseLastName = document.getElementById("spouse_last_name");
+
+    // Handle spouse fields based on civil status
+    function toggleSpouseFields() {
+        const status = civilStatusSelect.value;
+        const isNotMarried = ['Single', 'Widowed', 'Separated'].includes(status);
+        
+        if (isNotMarried) {
+            spouseFirstName.value = 'N/A';
+            spouseLastName.value = 'N/A';
+            spouseFirstName.disabled = true;
+            spouseLastName.disabled = true;
+        } else {
+            if (spouseFirstName.value === 'N/A') spouseFirstName.value = '';
+            if (spouseLastName.value === 'N/A') spouseLastName.value = '';
+            spouseFirstName.disabled = false;
+            spouseLastName.disabled = false;
+        }
+    }
+
+    // Initialize on load
+    toggleSpouseFields();
+    civilStatusSelect.addEventListener('change', toggleSpouseFields);
+
     // Load location data
     try {
         const [provincesRes, municipalitiesRes, barangaysRes] = await Promise.all([
@@ -593,6 +575,10 @@ document.addEventListener("DOMContentLoaded", async () => {
             fetch('/data/mun.json'),
             fetch('/data/brgy.json')
         ]);
+        
+        if (!provincesRes.ok || !municipalitiesRes.ok || !barangaysRes.ok) {
+            throw new Error('Failed to fetch location data');
+        }
         
         const provinces = (await provincesRes.json()).RECORDS;
         const municipalities = (await municipalitiesRes.json()).RECORDS;
@@ -611,7 +597,6 @@ document.addEventListener("DOMContentLoaded", async () => {
                     const query = input.value.toLowerCase().trim();
                     let filtered = dataset;
 
-                    // Filter by parent first
                     if (parentFilterKey && parentInputId) {
                         const parentVal = document.getElementById(parentInputId).value;
                         if (parentVal) {
@@ -619,16 +604,14 @@ document.addEventListener("DOMContentLoaded", async () => {
                         }
                     }
 
-                    // Then filter by search query
                     if (query) {
                         filtered = filtered.filter(item => 
                             item[labelKey].toLowerCase().includes(query)
-                        ).slice(0, 50); // Limit results for performance
+                        ).slice(0, 50);
                     } else {
                         filtered = filtered.slice(0, 50);
                     }
 
-                    // Clear previous selections if input changed
                     if (input.value !== hiddenName.value) {
                         hidden.value = "";
                         hiddenName.value = "";
@@ -650,6 +633,35 @@ document.addEventListener("DOMContentLoaded", async () => {
                 }, 200);
             });
 
+            input.addEventListener('keydown', function(e) {
+                if (list.style.display === 'none') return;
+                
+                const items = Array.from(list.querySelectorAll('li'));
+                let currentIndex = items.findIndex(item => item.classList.contains('highlighted'));
+
+                switch(e.key) {
+                    case 'ArrowDown':
+                        e.preventDefault();
+                        currentIndex = currentIndex < items.length - 1 ? currentIndex + 1 : 0;
+                        highlightItem(items, currentIndex);
+                        break;
+                    case 'ArrowUp':
+                        e.preventDefault();
+                        currentIndex = currentIndex > 0 ? currentIndex - 1 : items.length - 1;
+                        highlightItem(items, currentIndex);
+                        break;
+                    case 'Enter':
+                        e.preventDefault();
+                        if (currentIndex >= 0 && items[currentIndex]) {
+                            items[currentIndex].click();
+                        }
+                        break;
+                    case 'Escape':
+                        list.style.display = 'none';
+                        break;
+                }
+            });
+
             function renderDropdown(items) {
                 list.innerHTML = "";
                 
@@ -658,12 +670,14 @@ document.addEventListener("DOMContentLoaded", async () => {
                     li.textContent = "No results found";
                     li.style.color = "#6c757d";
                     li.style.fontStyle = "italic";
+                    li.setAttribute('role', 'option');
                     list.appendChild(li);
                 } else {
                     items.forEach(item => {
                         const li = document.createElement("li");
                         li.textContent = item[labelKey];
                         li.setAttribute('data-value', item[filterKey]);
+                        li.setAttribute('role', 'option');
                         
                         li.addEventListener('click', () => {
                             input.value = item[labelKey];
@@ -671,10 +685,7 @@ document.addEventListener("DOMContentLoaded", async () => {
                             hiddenName.value = item[labelKey];
                             list.style.display = "none";
                             
-                            // Trigger change event for dependent dropdowns
                             input.dispatchEvent(new Event('change'));
-                            
-                            // Clear dependent dropdowns
                             clearDependentDropdowns(inputId);
                         });
                         
@@ -684,30 +695,49 @@ document.addEventListener("DOMContentLoaded", async () => {
 
                 list.style.display = items.length ? "block" : "none";
             }
-        }
 
-        function clearDependentDropdowns(parentInputId) {
-            if (parentInputId === 'provinceSearch') {
-                // Clear municipality and barangay
-                ['municipalitySearch', 'barangaySearch'].forEach(id => {
-                    document.getElementById(id).value = '';
-                    document.getElementById(id.replace('Search', '')).value = '';
-                    document.getElementById(id.replace('Search', '_name')).value = '';
-                });
-            } else if (parentInputId === 'municipalitySearch') {
-                // Clear barangay
-                document.getElementById('barangaySearch').value = '';
-                document.getElementById('barangay').value = '';
-                document.getElementById('barangay_name').value = '';
+            function highlightItem(items, index) {
+                items.forEach(item => item.classList.remove('highlighted'));
+                if (items[index]) {
+                    items[index].classList.add('highlighted');
+                    items[index].scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+                }
             }
         }
 
-        // Setup searchable dropdowns
+        function clearDependentDropdowns(parentInputId) {
+            const dependencyMap = {
+                'provinceSearch': ['municipalitySearch', 'barangaySearch'],
+                'municipalitySearch': ['barangaySearch']
+            };
+
+            if (dependencyMap[parentInputId]) {
+                dependencyMap[parentInputId].forEach(id => {
+                    const input = document.getElementById(id);
+                    const hidden = document.getElementById(id.replace('Search', ''));
+                    const hiddenName = document.getElementById(id.replace('Search', '_name'));
+                    
+                    if (input) {
+                        input.value = '';
+                        if (hidden) hidden.value = '';
+                        if (hiddenName) hiddenName.value = '';
+                    }
+                });
+            }
+        }
+
         setupSearch("provinceSearch", "provinceList", "province", "province_name", provinces, "provCode", "provDesc");
         setupSearch("municipalitySearch", "municipalityList", "municipality", "municipality_name", municipalities, "citymunCode", "citymunDesc", "provCode", "province");
         setupSearch("barangaySearch", "barangayList", "barangay", "barangay_name", barangays, "brgyCode", "brgyDesc", "citymunCode", "municipality");
 
-        // Form validation and submission
+        document.addEventListener('click', function(e) {
+            if (!e.target.closest('.searchable-select')) {
+                document.querySelectorAll('.dropdown-list').forEach(list => {
+                    list.style.display = 'none';
+                });
+            }
+        });
+
         form.addEventListener("submit", function(e) {
             const province = document.getElementById("province").value;
             const municipality = document.getElementById("municipality").value;
@@ -715,37 +745,70 @@ document.addEventListener("DOMContentLoaded", async () => {
 
             if (!province || !municipality || !barangay) {
                 e.preventDefault();
-                showAlert("Please select a Province, Municipality, and Barangay from the dropdown lists.", "warning");
+                alert("Please select Province, Municipality, and Barangay from the dropdown lists.");
                 return;
             }
 
-            // Add loading state
             submitBtn.classList.add('loading');
             submitBtn.disabled = true;
         });
 
-        // Show alert function
-        function showAlert(message, type = 'info') {
-            const alertDiv = document.createElement('div');
-            alertDiv.className = `alert alert-${type} alert-dismissible fade show position-fixed`;
-            alertDiv.style.cssText = 'top: 20px; right: 20px; z-index: 9999; min-width: 300px;';
-            alertDiv.innerHTML = `
-                ${message}
-                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-            `;
-            document.body.appendChild(alertDiv);
-
-            // Auto dismiss after 5 seconds
-            setTimeout(() => {
-                if (alertDiv.parentNode) {
-                    alertDiv.parentNode.removeChild(alertDiv);
-                }
-            }, 5000);
-        }
-
     } catch (error) {
         console.error('Error loading location data:', error);
-        showAlert('Error loading location data. Please refresh the page.', 'danger');
+        alert('Error loading location data. Please refresh the page.');
+    }
+
+    if ('ontouchstart' in window) {
+        document.querySelectorAll('.form-control').forEach(input => {
+            input.addEventListener('touchstart', function() {
+                this.focus();
+            }, { passive: true });
+        });
+    }
+
+    let isSubmitting = false;
+    form.addEventListener('submit', function(e) {
+        if (isSubmitting) {
+            e.preventDefault();
+            return false;
+        }
+        isSubmitting = true;
+        setTimeout(() => { isSubmitting = false; }, 3000);
+    });
+
+    window.addEventListener('pageshow', function(e) {
+        if (e.persisted || (window.performance && window.performance.navigation.type === 2)) {
+            submitBtn.classList.remove('loading');
+            submitBtn.disabled = false;
+            isSubmitting = false;
+        }
+    });
+});
+
+    document.addEventListener("DOMContentLoaded", function () {
+    const purposeCheckboxes = document.querySelectorAll("input[name='purpose[]']");
+    const purposeOthers = document.getElementById("purpose_others");
+
+    // limit checkboxes to 1 only
+    purposeCheckboxes.forEach(cb => {
+        cb.addEventListener("change", function () {
+            if (this.checked) {
+                purposeCheckboxes.forEach(other => {
+                    if (other !== this) {
+                        other.checked = false;
+                    }
+                });
+                purposeOthers.value = ""; 
+            }
+        });
+    });
+
+    if (purposeOthers) {
+        purposeOthers.addEventListener("input", function () {
+            if (this.value.trim() !== "") {
+                purposeCheckboxes.forEach(cb => cb.checked = false);
+            }
+        });
     }
 });
 </script>
