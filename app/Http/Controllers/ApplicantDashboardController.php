@@ -181,6 +181,7 @@ public function saveCocStep1(Request $request)
     // Huwag baguhin ang status kung Returned (resubmission)
     if ($application->status !== 'Returned') {
         $application->status = 'Draft';
+        $application->coc_status = 'Draft';
     }
 
     $application->save();
