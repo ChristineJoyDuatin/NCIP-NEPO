@@ -46,6 +46,8 @@
     padding: 1rem;
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
     border: 1px solid #e9ecef;
+    margintop: 10px;
+
 }
 
 /* Steps Container */
