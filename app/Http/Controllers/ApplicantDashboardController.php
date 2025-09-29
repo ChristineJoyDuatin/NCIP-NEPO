@@ -57,8 +57,7 @@ public function coc()
     // ✅ I-display muna ang landing page
     return view('applicant.coc_application');
 }
-w application.');
-        }
+
 
         // 🟨 If still active and not yet approved/rejected
         if (!in_array($application->status, ['Approved', 'Rejected'])) {
