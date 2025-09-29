@@ -105,52 +105,18 @@
         text-transform: capitalize;
     }
 
-    .certificate-footer {
-        margin-top: 60px;
-        display: flex;
-        justify-content: space-around;
-        position: relative;
-        z-index: 1;
-    }
-
-    .signature-block {
-        text-align: center;
-        min-width: 200px;
-    }
-
-    .signature-line {
-        border-top: 2px solid #2c3e50;
-        margin-bottom: 8px;
-        padding-top: 40px;
-    }
-
-    .signature-label {
-        font-family: 'Georgia', serif;
-        font-size: 14px;
-        color: #7f8c8d;
-        text-transform: uppercase;
-        letter-spacing: 1px;
-    }
-
-    .certificate-date {
-        text-align: center;
-        margin-top: 30px;
-        font-family: 'Georgia', serif;
-        color: #7f8c8d;
-        font-size: 14px;
-    }
-
     .certificate-watermark {
         position: absolute;
         top: 50%;
         left: 50%;
         transform: translate(-50%, -50%) rotate(-45deg);
-        font-size: 100px;
+        font-size: 80px;
         color: rgba(212, 175, 55, 0.05);
         font-weight: bold;
         pointer-events: none;
         z-index: 0;
         text-transform: uppercase;
+        white-space: nowrap;
     }
 
     .action-buttons {
@@ -231,12 +197,13 @@
     @if($coc->status == 'Approved')
         <div class="certificate-container">
             <div class="certificate-paper">
-                <div class="certificate-watermark">NATIONAL COMMISSION ON INDIGENOUS PEOPLES</div>
+                <div class="certificate-watermark">NCIP</div>
                 
                 <div class="certificate-header">
                     <div class="certificate-seal">
                         <i class="fas fa-award"></i>
                     </div>
+                    <p class="certificate-subtitle" style="margin-bottom: 10px; font-size: 14px;">NATIONAL COMMISSION ON INDIGENOUS PEOPLES</p>
                     <h1 class="certificate-title">CERTIFICATE OF CONFIRMATION</h1>
                 </div>
 
@@ -251,16 +218,6 @@
                         has been officially granted a Certificate of Confirmation<br>
                         and has met all the required qualifications and standards.
                     </p>
-                </div>
-
-                <div class="certificate-footer">
-                    <div class="signature-block">
-                        <div class="signature-line"></div>
-                        <p class="signature-label">Authorized Signature</p>
-                    </div>
-
-                <div class="certificate-date">
-                    <p>Issued on: {{ date('F d, Y') }}</p>
                 </div>
             </div>
         </div>
