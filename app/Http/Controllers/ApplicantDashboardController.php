@@ -69,8 +69,8 @@ public function coc()
             // Clear any leftover session data
             session()->forget(['coc_step1', 'coc_step2', 'coc_step3', 'coc_step4']);
 
-            return redirect()->route('applicant.coc.step1')
-                ->with('success', 'New application created. Please start with Step 1.');
+            return redirect()->route('applicant.coc.application')
+            ->with('success', 'You may start a new application.');
         }
 
         // 🟨 If still active and not yet approved/rejected
