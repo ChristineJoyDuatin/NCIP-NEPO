@@ -4,8 +4,9 @@
 
 @if(isset($application) && in_array($application->coc_status, $blockedStatuses))
    <script>
-    window.location.href = "{{ route('track-status', ['id' => $application->id]) }}";
+    window.location.href = "{{ route('applicant.track-status') }}";
 </script>
+
 
 @else
     @extends('layouts.applicant')
