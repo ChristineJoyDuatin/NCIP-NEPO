@@ -46,48 +46,44 @@ public function coc()
     $user = Auth::guard('applicant')->user();
     $application = CocApplication::where('user_id', $user->id)->latest()->first();
 
-    // ✅ Kapag may existing application
-    if ($application) {
-
-        // 🟩 Kung parehong Approved → landing page lang muna
-        if ($application->status === 'Approved' && $application->coc_status === 'Approved') {
-            session()->forget(['coc_step1', 'coc_step2', 'coc_step3', 'coc_step4']);
-            return view('applicant.coc_application');
-        }
-
-        // 🟨 Kung may active application
-        if (!in_array($application->status, ['Approved', 'Rejected'])) {
-
-            // Kung Draft → balik lang sa landing page para piliin ng user kung mag-continue
-            if ($application->status === 'Draft') {
-                return view('applicant.coc_application');
-            }
-
-            // Kung Returned → diretso sa unang returned step
-            if ($application->status === 'Returned') {
-                $returnedSteps = $application->getReturnedSteps();
-                $firstStep = min($returnedSteps);
-                return redirect()->route("applicant.coc.step{$firstStep}")
-                                 ->with('info', 'Please complete the returned sections.');
-            }
-
-            // Kung under review o admin approval → block
-            if (in_array($application->coc_status, ['Under Review','Admin Approval'])) {
-                return redirect()->route('applicant.dashboard')
-                                 ->with('error','You cannot apply for a new COC while your current one is still being processed.');
-            }
-        }
-
-        // 🟧 Kung Rejected → landing page muna (para mag-click ulit bago gumawa ng record)
-        if ($application->status === 'Rejected') {
-            session()->forget(['coc_step1','coc_step2','coc_step3','coc_step4']);
-            return view('applicant.coc_application');
-        }
+    // ✅ 1. Kung wala pang kahit isang application
+    if (!$application) {
+        // Wala pang record, landing page muna
+        session()->forget(['coc_step1','coc_step2','coc_step3','coc_step4']);
+        return view('applicant.coc_application');
     }
 
-    // 🟦 Kung wala pang kahit isang application → landing page muna
+    // ✅ 2. Kung fully approved yung last application
+    if ($application->status === 'Approved' && $application->coc_status === 'Approved') {
+        // Clear sessions para fresh
+        session()->forget(['coc_step1','coc_step2','coc_step3','coc_step4']);
+        // I-display muna ang landing page, hindi agad step1
+        return view('applicant.coc_application');
+    }
+
+    // ✅ 3. Kung Draft → landing page lang (para makapag-continue)
+    if ($application->status === 'Draft') {
+        return view('applicant.coc_application');
+    }
+
+    // ✅ 4. Kung Returned → redirect agad sa unang returned step
+    if ($application->status === 'Returned') {
+        $returnedSteps = $application->getReturnedSteps();
+        $firstStep = min($returnedSteps);
+        return redirect()->route("applicant.coc.step{$firstStep}")
+                         ->with('info','Please complete the returned sections.');
+    }
+
+    // ✅ 5. Kung Under Review / Admin Approval → bawal gumawa ng bago
+    if (in_array($application->coc_status, ['Under Review','Admin Approval','Pending'])) {
+        return redirect()->route('applicant.dashboard')
+                         ->with('error','You cannot apply for a new COC while your current one is being processed.');
+    }
+
+    // fallback
     return view('applicant.coc_application');
 }
+
 
 
 
