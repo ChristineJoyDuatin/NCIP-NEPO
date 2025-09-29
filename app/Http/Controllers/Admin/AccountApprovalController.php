@@ -213,6 +213,13 @@ public function viewCoc($id)
 
     return view('admin.applicants.coc', compact('coc'));
 }
+public function view($id)
+{
+    $applicant = ApplicantRegistration::with(['user', 'cocApplications'])
+        ->findOrFail($id);
+
+    return view('admin.applicants.view', compact('applicant'));
+}
 
 
     /**
