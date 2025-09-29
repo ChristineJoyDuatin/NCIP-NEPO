@@ -883,6 +883,21 @@ public function showResubmit(CocApplication $application, $step = null)
     'user'          => $user,   // <- idagdag ito
 ]);
 }
+    private function canAccessForms($application)
+{
+    if (!$application) {
+        // Walang application pa → allow (first time apply)
+        return true;
+    }
+
+    // Draft, Pending, Returned → pwede mag-edit
+    if (in_array($application->status, ['Draft', 'Pending', 'Returned'])) {
+        return true;
+    }
+
+    // Approved, Under Review, Rejected → block access
+    return false;
+}
 
 private function canAccessStep($application, $step)
 {
