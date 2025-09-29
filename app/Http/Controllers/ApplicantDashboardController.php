@@ -46,48 +46,57 @@ public function cocApplication()
     // Multi-Step COC Form Methods
     // ===========================
  // ✅ Updated method
-  public function coc()
+ public function coc()
 {
     $user = Auth::guard('applicant')->user();
     $application = CocApplication::where('user_id', $user->id)->latest()->first();
 
-    // ✅ BLOCK new applications if existing application is not in final state
+    // ❌ Block if there's an existing application that is NOT Approved or Rejected
     if ($application && !in_array($application->status, ['Approved', 'Rejected'])) {
         
-        // Special case: Allow Returned applications to be edited
-        if ($application->status === 'Returned') {
-            return view('applicant.coc_application', compact('user', 'application'));
-        }
-        
-        // Special case: Allow Draft applications to be continued
+        // Allow Draft applications
         if ($application->status === 'Draft') {
-            return view('applicant.coc_application', compact('user', 'application'));
+            return redirect()->route('applicant.coc.step1')
+                ->with('info', 'Continue your draft application.');
         }
         
-        // Block for all other statuses (Under Review, Pending, Admin Approval stages)
+        // Allow Returned applications
+        if ($application->status === 'Returned') {
+            $returnedSteps = $application->getReturnedSteps();
+            $firstStep = min($returnedSteps);
+            return redirect()->route("applicant.coc.step{$firstStep}")
+                ->with('info', 'Please complete the returned sections.');
+        }
+        
+        // ❌ Block for Under Review, Pending, Admin Approval
         return redirect()->route('applicant.dashboard')
             ->with('error', $this->getBlockedMessage($application));
     }
 
-    // ✅ ALLOW new application if no application or previous is Approved/Rejected
-    if (!$application || in_array($application->status, ['Approved', 'Rejected'])) {
+    // ✅ Allow new application if:
+    // 1. No application exists OR
+    // 2. Previous application is Approved/Rejected AND both status & coc_status match
+    if (!$application || 
+        (in_array($application->status, ['Approved', 'Rejected']) && 
+         $application->status === $application->coc_status)) {
+        
         // Create new application
         $newApplication = new CocApplication();
         $newApplication->user_id = $user->id;
         $newApplication->status = 'Draft';
-        $newApplication->coc_status = 'Under Review';
+        $newApplication->coc_status = 'Under Review'; // or null
         $newApplication->save();
 
-        // Clear previous session data
+        // Clear session
         session()->forget(['coc_step1', 'coc_step2', 'coc_step3', 'coc_step4']);
 
         return redirect()->route('applicant.coc.step1')
             ->with('success', 'New application created. Please start with Step 1.');
     }
 
-    // fallback
+    // ❌ Block if coc_status doesn't match status for Approved/Rejected
     return redirect()->route('applicant.dashboard')
-        ->with('error', 'Unable to process your application request.');
+        ->with('error', 'Your previous application is still being finalized. Please wait until both status and stage are complete.');
 }
 
 private function getBlockedMessage($application)
@@ -124,6 +133,10 @@ public function showCocFormStep1()
     $remarks = $application ? json_decode($application->remarks, true) : [];
     $stepRemarks = $remarks['index_form'] ?? null; // adjust key kung needed
 
+    if (!$this->canAccessForms($application)) {
+        return redirect()->route('applicant.dashboard')
+            ->with('error', 'You cannot edit this application. Status: ' . ($application->status ?? 'N/A') . ' | Stage: ' . ($application->coc_status ?? 'N/A'));
+    }
     // ✅ check access
     if (!$this->canAccessStep($application, 1)) {
         return redirect()->route('applicant.dashboard')
@@ -722,7 +735,16 @@ public function saveCocStep5(Request $request)
 // ----- Preview (Step 6) -----
 public function previewCoc($id)
 {
-    $application = CocApplication::findOrFail($id);
+    $user = Auth::guard('applicant')->user();
+    $application = CocApplication::where('id', $id)
+        ->where('user_id', $user->id)
+        ->firstOrFail();
+
+    // ✅ Only allow preview for Draft or Returned
+    if (!in_array($application->status, ['Draft', 'Returned'])) {
+        return redirect()->route('applicant.dashboard')
+            ->with('error', 'You cannot preview this application.');
+    }
 
     $step1 = json_decode($application->step1, true) ?? [];
     $step2 = json_decode($application->step2, true) ?? [];
@@ -740,7 +762,6 @@ public function previewCoc($id)
         'ipAccount'
     ));
 }
-
     // ----- Final Submission -----
 public function submitCoc(Request $request, $id)
 {
@@ -749,9 +770,22 @@ public function submitCoc(Request $request, $id)
                                  ->where('user_id', $user->id)
                                  ->firstOrFail();
 
-    // Diretso na sa Under Review (initial status after submission)
+    // ✅ Only allow submission for Draft or Returned
+    if (!in_array($application->status, ['Draft', 'Returned'])) {
+        return redirect()->route('applicant.dashboard')
+            ->with('error', 'This application cannot be submitted.');
+    }
+
+    // Submit the application
     $application->status = 'Under Review';
+    $application->coc_status = 'Under Review';
     $application->submitted_at = now();
+    
+    // Clear returned flags if resubmitting
+    $application->index_status = null;
+    $application->genealogy_status = null;
+    $application->documents_status = null;
+    
     $application->save();
 
     return redirect()->route('applicant.dashboard')
@@ -839,25 +873,48 @@ public function showResubmit(CocApplication $application, $step = null)
     'user'          => $user,   // <- idagdag ito
 ]);
 }
+// Add this method to check if user can access forms
+private function canAccessForms($application)
+{
+    // No application yet → allow (new application)
+    if (!$application) {
+        return true;
+    }
 
+    // ✅ Allow access only for Draft and Returned
+    if (in_array($application->status, ['Draft', 'Returned'])) {
+        return true;
+    }
+
+    // ❌ Block everything else (Under Review, Pending, Admin Approval, Approved, Rejected)
+    return false;
+}
+
+// Updated canAccessStep method
 private function canAccessStep($application, $step)
 {
     if (!$application) {
-        // walang application pa → allow lahat (normal first-time apply)
+        // No application yet → allow all steps (normal first-time apply)
         return true;
     }
 
-    // ❌ kapag Admin Approval → block agad lahat
-    if ($application->coc_status === 'Admin Approval') {
+    // ❌ Block if status is NOT Draft or Returned
+    if (!in_array($application->status, ['Draft', 'Returned'])) {
         return false;
     }
 
-    // Normal flow (Draft or Pending) → allow lahat ng steps
-    if (in_array($application->status, ['Draft', 'Pending'])) {
+    // ❌ Block if coc_status is anything except these
+    $allowedCocStatuses = ['Under Review', null]; // null for new Draft
+    if ($application->coc_status && !in_array($application->coc_status, $allowedCocStatuses)) {
+        return false;
+    }
+
+    // Draft flow → allow all steps
+    if ($application->status === 'Draft') {
         return true;
     }
 
-    // Resubmit flow (status = Returned)
+    // Returned flow → only allow returned sections
     if ($application->status === 'Returned') {
         // Index Form (Step 1 & 2)
         if ($application->index_status === 'returned' && in_array($step, [1, 2])) {
@@ -874,13 +931,14 @@ private function canAccessStep($application, $step)
             return true;
         }
 
-        // ❌ kung hindi sakop ng returned step
+        // ❌ Step is not in returned sections
         return false;
     }
 
-    // Kapag Under Review, Approved, o Rejected → bawal na lahat
+    // Default block
     return false;
 }
+
 
 public function resubmitFinal(Request $request, $id)
 {
