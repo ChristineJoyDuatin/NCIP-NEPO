@@ -46,46 +46,47 @@ public function coc()
     $user = Auth::guard('applicant')->user();
     $application = CocApplication::where('user_id', $user->id)->latest()->first();
 
-    // ⚙️ If there’s an existing application
+    // ⚙️ May existing application
     if ($application) {
 
-        // 🟩 If fully approved → allow a brand-new application
+        // 🟩 Kapag parehong Approved → ipakita lang muna ang landing page
         if ($application->status === 'Approved' && $application->coc_status === 'Approved') {
-    // ✅ Optional: i-clear ang lumang session data
-    session()->forget(['coc_step1', 'coc_step2', 'coc_step3', 'coc_step4']);
 
-    // ✅ I-display muna ang landing page
-    return view('applicant.coc_application');
-}
+            // Optional: linisin ang mga lumang session data
+            session()->forget(['coc_step1', 'coc_step2', 'coc_step3', 'coc_step4']);
 
+            // I-display ang landing page (walang bagong record)
+            return view('applicant.coc_application');
+        }
 
-        // 🟨 If still active and not yet approved/rejected
+        // 🟨 Kung may active application na hindi pa tapos
         if (!in_array($application->status, ['Approved', 'Rejected'])) {
 
-            // Draft → continue editing it
+            // Kung Draft → tuloy lang sa draft
             if ($application->status === 'Draft') {
                 return redirect()->route('applicant.coc.step1')
                     ->with('info', 'Continue your draft application.');
             }
 
-            // Returned → go back to the first returned step
+            // Kung Returned → bumalik sa unang returned step
             if ($application->status === 'Returned') {
-                $returnedSteps = $application->getReturnedSteps();   // custom helper in your model
+                $returnedSteps = $application->getReturnedSteps(); // custom helper sa model
                 $firstStep = min($returnedSteps);
+
                 return redirect()->route("applicant.coc.step{$firstStep}")
                     ->with('info', 'Please complete the returned sections.');
             }
 
-            // Under Review or Admin Approval → block new applications
+            // Kung Under Review / Admin Approval → bawal gumawa ng bago
             if (in_array($application->coc_status, ['Under Review', 'Admin Approval'])) {
                 return redirect()->route('applicant.dashboard')
                     ->with('error', 'You cannot apply for a new COC while your current one is still being processed.');
             }
         }
 
-        // 🟧 If rejected → treat it like finished so user can start again
+        // 🟧 Kapag Rejected → pwede agad gumawa ng bago
         if ($application->status === 'Rejected') {
-            // Make a new draft application
+
             $newApplication = new CocApplication();
             $newApplication->user_id = $user->id;
             $newApplication->status = 'Draft';
@@ -94,12 +95,12 @@ public function coc()
 
             session()->forget(['coc_step1', 'coc_step2', 'coc_step3', 'coc_step4']);
 
-            return redirect()->route('applicant.coc.application')
-        ->with('success','You may start a new application.');
+            return redirect()->route('applicant.coc.step1')
+                ->with('success','You may start a new application.');
         }
     }
 
-    // 🟦 If there’s no existing application at all
+    // 🟦 Kapag walang kahit isang application
     if (!$application) {
         $newApplication = new CocApplication();
         $newApplication->user_id = $user->id;
