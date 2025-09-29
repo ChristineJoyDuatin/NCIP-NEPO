@@ -934,7 +934,6 @@ private function canAccessStep($application, $step)
 
     return false;
 }
-}
 
 public function resubmitFinal(Request $request, $id)
 {
