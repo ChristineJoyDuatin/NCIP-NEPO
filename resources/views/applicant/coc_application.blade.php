@@ -1,24 +1,3 @@
-@php
-    // 👉 Statuses that should be locked
-    $blockedStatuses = ['Under Review', 'Admin Approval'];
-@endphp
-
-@if(isset($application) && in_array($application->coc_status, $blockedStatuses))
-    {{-- 🔒 If status is Under Review or Admin Approval, redirect to Track Status --}}
-    <script>
-        window.location.href = "{{ route('applicant.track-status') }}";
-    </script>
-
-@else
-    {{-- ✅ Otherwise (Draft, Returned, Pending), show the normal application page --}}
-    @extends('layouts.applicant')
-
-    @section('title', 'COC Application')
-    @section('page-title', 'Application for Certificate of Confirmation (COC)')
-
-    @section('content')
-    {{-- ... keep your existing styles and HTML content below --}}
-
 
     <style>
         /* Wrapper */
