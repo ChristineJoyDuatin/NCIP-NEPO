@@ -117,11 +117,16 @@
                                     </span>
                                 </td>
                                 <td>{{ $coc->created_at->format('M d, Y') }}</td>
-                                <td>
-                                    <a href="{{ route('admin.applicants.coc.view', $coc->id) }}" class="btn btn-sm btn-primary">
-                                        View
-                                    </a>
+                               <td>
+                                    @if($coc->status == 'Approved')
+                                        <a href="{{ route('admin.applicants.coc.view', $coc->id) }}" class="btn btn-sm btn-primary">
+                                            View
+                                        </a>
+                                    @else
+                                        <span class="text-muted">Not available</span>
+                                    @endif
                                 </td>
+
                             </tr>
                         @endforeach
                     </tbody>
