@@ -16,6 +16,7 @@
     use Illuminate\Support\Facades\Mail;
     use App\Http\Controllers\SignatureController;
     use App\Http\Controllers\NewsController;
+    use App\Http\Controllers\CocController;
 
 
 
@@ -158,7 +159,8 @@
         Route::get('/{id}/view', [AccountApprovalController::class, 'view'])->name('view');
         Route::get('/{id}/document', [AccountApprovalController::class, 'viewDocument'])->name('document');
 
-         Route::get('/coc/{id}/view', [AccountApprovalController::class, 'viewCoc'])->name('coc.view');
+          Route::get('/coc/{id}/view', [AccountApprovalController::class, 'viewCoc'])->name('coc.view');
+
 
         Route::post('/{application}/coc-approve', [AdminController::class, 'approveApplication'])
             ->name('coc-approve');
