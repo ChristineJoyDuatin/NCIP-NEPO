@@ -7,7 +7,7 @@ use App\Models\CocApplication;
 
 class CocController extends Controller
 {
-    public function view($id)
+    public function viewCoc($id)
     {
         $coc = CocApplication::with('applicant')->findOrFail($id);
 
