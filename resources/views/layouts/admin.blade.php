@@ -17,6 +17,9 @@
 
     <!-- Alpine.js (Optional) -->
     <script src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js" defer></script>
+
+    <!-- ADD THIS LINE HERE -->
+    @stack('styles')
 </head>
 <body>
 
@@ -68,7 +71,7 @@
                     <i class="fas fa-archive"></i> Archive
                 </a>
             </li>
-
+        </ul>
 
         <!-- Logout -->
         <div class="logout">
@@ -115,5 +118,8 @@
 
     <!-- Bootstrap JS Bundle -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <!-- ADD THIS TOO FOR SCRIPTS -->
+    @stack('scripts')
 </body>
 </html>
