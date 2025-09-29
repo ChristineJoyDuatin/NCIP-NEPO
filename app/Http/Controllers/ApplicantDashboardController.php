@@ -885,25 +885,21 @@ public function showResubmit(CocApplication $application, $step = null)
 }
 private function canAccessForms($application)
 {
-    if (!$application) {
-        // Walang application pa → allow (first time apply)
+    if (!$application) return true; // brand new → editable
+
+    // editable if still Draft / Returned / Pending
+    if (in_array($application->status, ['Draft', 'Returned', 'Pending'])) {
         return true;
     }
 
-    // ✅ Draft at Returned → pwede mag-edit
-    if (in_array($application->status, ['Draft', 'Returned'])) {
-        return true;
+    // blocked if already under staff or admin review
+    if (in_array($application->status, ['Under Review', 'Admin Approval'])) {
+        return false;
     }
 
-    // ✅ Approved + Approved → bawal forms/steps, redirect lang dapat sa coc_application
-    if ($application->status === 'Approved' && $application->coc_status === 'Approved') {
-        return true; // ❌ block access to forms/steps
-    }
-
-    // ❌ Block lahat ng iba (Pending, Under Review, Rejected, Admin Approval, etc.)
+    // approved or rejected → locked
     return false;
 }
-
 
 private function canAccessStep($application, $step)
 {
