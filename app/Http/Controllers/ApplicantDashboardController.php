@@ -110,8 +110,7 @@ public function coc()
 
         session()->forget(['coc_step1', 'coc_step2', 'coc_step3', 'coc_step4']);
 
-        return redirect()->route('applicant.coc.step1')
-            ->with('success', 'New application created. Please start with Step 1.');
+         return view('applicant.coc_application');
     }
 
     // 🚫 Fallback
