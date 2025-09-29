@@ -46,65 +46,68 @@ public function cocApplication()
     // Multi-Step COC Form Methods
     // ===========================
  // ✅ Updated method
- public function coc()
+ // ===========================
+// Multi-Step COC Form Methods
+// ===========================
+public function coc()
 {
     $user = Auth::guard('applicant')->user();
     $application = CocApplication::where('user_id', $user->id)->latest()->first();
+
+    // ✅ Kapag Approved na at okay ang COC
     if ($application && (
         ($application->status === 'Approved' && $application->coc_status === 'Approved') ||
         $application->coc_status === 'Admin Approval'
     )) {
-    return view('applicant.coc_application', compact('user', 'application'));
-}
+        return view('applicant.coc_application', compact('user', 'application'));
+    }
 
-
-    // ❌ Block if there's an existing application that is NOT Approved or Rejected
+    // ❌ Block kung may active application na hindi pa tapos
     if ($application && !in_array($application->status, ['Approved', 'Rejected'])) {
-        
-        // Allow Draft applications
+
+        // Draft → tuloy lang
         if ($application->status === 'Draft') {
             return redirect()->route('applicant.coc.step1')
                 ->with('info', 'Continue your draft application.');
         }
-        
-        // Allow Returned applications
+
+        // Returned → ibalik sa unang returned step
         if ($application->status === 'Returned') {
             $returnedSteps = $application->getReturnedSteps();
             $firstStep = min($returnedSteps);
             return redirect()->route("applicant.coc.step{$firstStep}")
                 ->with('info', 'Please complete the returned sections.');
         }
-        
-        // ❌ Block for Under Review, Pending, Admin Approval
+
+        // Pending/Under Review/Admin Approval → block
         return redirect()->route('applicant.dashboard')
             ->with('error', $this->getBlockedMessage($application));
     }
 
-    // ✅ Allow new application if:
-    // 1. No application exists OR
-    // 2. Previous application is Approved/Rejected AND both status & coc_status match
+    // ✅ Kung walang application OR tapos na yung previous
     if (!$application || 
-        (in_array($application->status, ['Approved', 'Rejected']) && 
+        (in_array($application->status, ['Approved', 'Rejected']) &&
          $application->status === $application->coc_status)) {
-        
-        // Create new application
+
+        // Gumawa ng bagong application
         $newApplication = new CocApplication();
         $newApplication->user_id = $user->id;
         $newApplication->status = 'Draft';
-        $newApplication->coc_status = 'Draft'; // or null
+        $newApplication->coc_status = 'Draft';
         $newApplication->save();
 
-        // Clear session
+        // Clear session data
         session()->forget(['coc_step1', 'coc_step2', 'coc_step3', 'coc_step4']);
 
         return redirect()->route('applicant.coc.step1')
             ->with('success', 'New application created. Please start with Step 1.');
     }
 
-    // ❌ Block if coc_status doesn't match status for Approved/Rejected
+    // ❌ Kung hindi tugma yung status at coc_status
     return redirect()->route('applicant.dashboard')
         ->with('error', 'Your previous application is still being finalized. Please wait until both status and stage are complete.');
 }
+
 
 private function getBlockedMessage($application)
 {
