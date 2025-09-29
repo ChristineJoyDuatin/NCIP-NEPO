@@ -198,40 +198,6 @@
 </style>
 
 <div class="container py-4">
-    {{-- Application Alerts --}}
-    @if($application)
-        @if(in_array($application->status, ['Under Review', 'Pending', 'Admin Approval']))
-            <div class="alert alert-warning">
-                <i class="fas fa-clock"></i> 
-                Your application is currently being processed. 
-                You cannot submit a new application until this one is completed.
-            </div>
-        @endif
-
-        @if($application->status === 'Returned')
-            <div class="alert alert-warning">
-                <i class="fas fa-exclamation-triangle"></i> 
-                Your application requires corrections. 
-                <a href="{{ route('applicant.coc.coc') }}" class="alert-link">Click here to complete the corrections.</a>
-            </div>
-        @endif
-
-        @if(in_array($application->status, ['Approved', 'Rejected']))
-            <div class="alert alert-success">
-                <i class="fas fa-check-circle"></i> 
-                Your previous application has been completed. 
-                You can now apply for a new Certificate of Confirmation. 
-                <a href="{{ route('applicant.coc.coc') }}" class="alert-link">Start new application</a>
-            </div>
-        @endif
-    @else
-        <div class="alert alert-info">
-            <i class="fas fa-info-circle"></i> 
-            You don't have any active applications. 
-            <a href="{{ route('applicant.coc.coc') }}">Start your first application</a>
-        </div>
-    @endif
-
     <div class="dashboard-wrapper">
         {{-- Left Card --}}
         <div class="container-card text-center">
