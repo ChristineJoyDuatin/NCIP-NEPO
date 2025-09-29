@@ -3,10 +3,10 @@
 @endphp
 
 @if(isset($application) && in_array($application->coc_status, $blockedStatuses))
-    {{-- Redirect to track_status page --}}
-    <script>
-        window.location.href = "{{ route('applicant.track_status', $application->id) }}";
-    </script>
+   <script>
+    window.location.href = "{{ route('track-status', ['id' => $application->id]) }}";
+</script>
+
 @else
     @extends('layouts.applicant')
 
