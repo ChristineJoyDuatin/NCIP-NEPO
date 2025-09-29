@@ -207,11 +207,13 @@ public function index(Request $request)
     /**
      * View applicant details
      */
-    public function view($id)
-    {
-        $applicant = ApplicantRegistration::findOrFail($id);
-        return view('admin.applicants.view', compact('applicant'));
-    }
+public function viewCoc($id)
+{
+    $coc = \App\Models\CocApplication::with('applicant')->findOrFail($id);
+
+    return view('admin.applicants.coc', compact('coc'));
+}
+
 
     /**
      * View applicant document
