@@ -305,5 +305,4 @@ public function restore($id)
     return redirect()->back()->with('success', 'Applicant restored successfully.');
 }
 
-
 }
