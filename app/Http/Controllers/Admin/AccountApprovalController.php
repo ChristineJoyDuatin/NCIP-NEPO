@@ -374,20 +374,24 @@ public function restoreIpAccount($id)
 
 public function transaction($id)
 {
-    // ✅ Use IpAccount instead of User
     $applicant = IpAccount::find($id);
     
     if (!$applicant) {
         abort(404);
     }
 
-    // ✅ Get applications through user_id relationship
-    $applications = CocApplication::where('user_id', $id)
-        ->orderBy('submitted_at', 'desc')
-        ->get();
+    // ✅ Get applications by user_id (for newly approved accounts)
+    // OR by email match (for old accounts approved before the fix)
+    $applications = CocApplication::where(function($query) use ($id, $applicant) {
+        $query->where('user_id', $id)
+              ->orWhereHas('applicant', function($q) use ($applicant) {
+                  $q->where('email', $applicant->email);
+              });
+    })
+    ->orderBy('submitted_at', 'desc')
+    ->get();
 
     return view('admin.applicants.transaction', compact('applicant', 'applications'));
 }
-
 
 }
