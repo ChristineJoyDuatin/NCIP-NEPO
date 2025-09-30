@@ -139,8 +139,8 @@
                                 </button>
                                 <ul class="dropdown-menu dropdown-menu-end shadow-sm rounded-3">
                                     <li>
-                                        <a href="{{ route('admin.applicants.view', $coc->applicant->id) }}" class="dropdown-item">
-                                            <i class="fas fa-eye me-2"></i>View
+                                        <a href="{{ route('admin.applicants.transaction', $user->id) }}" class="dropdown-item">Transaction</a>
+                                            <i class="fas fa-eye me-2"></i>Transaction
                                         </a>
                                     </li>
                                     @if($coc->coc_status === 'Admin Approval')
