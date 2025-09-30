@@ -65,3 +65,4 @@ class ApplicantRegistrationController extends Controller
 }
 
 }
+
