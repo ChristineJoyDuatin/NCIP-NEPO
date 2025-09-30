@@ -19,36 +19,41 @@ class AccountApprovalController extends Controller
      */
 public function index(Request $request)
 {
-    $status = $request->get('status', 'all'); // default all
+    $status = $request->get('status', 'all');
 
     $query = CocApplication::with('applicant')
-        ->whereNotIn('coc_status', ['Draft', 'Under Review'])
-        ->whereHas('applicant'); // ✅ filter out yung walang applicant
+        ->whereNotIn('coc_status', ['Draft','Under Review'])
+        ->whereHas('applicant');
 
     if ($status !== 'all') {
         $query->where('coc_status', $status);
     }
 
-    // search filter
     if ($request->filled('search')) {
         $search = $request->search;
         $query->whereHas('applicant', function ($q) use ($search) {
-            $q->where('first_name', 'LIKE', "%{$search}%")
-              ->orWhere('last_name', 'LIKE', "%{$search}%")
-              ->orWhere('email', 'LIKE', "%{$search}%");
+            $q->where('first_name','like',"%{$search}%")
+              ->orWhere('last_name','like',"%{$search}%")
+              ->orWhereRaw("CONCAT(first_name,' ',last_name) LIKE ?", ["%{$search}%"])
+              ->orWhere('email','like',"%{$search}%");
         });
     }
 
     $applications = $query
-        ->orderByRaw("CASE WHEN coc_status = 'Admin Approval' THEN 1 WHEN coc_status = 'Returned' THEN 2 ELSE 3 END")
-        ->orderBy('created_at', 'desc')
+        ->orderByRaw("CASE 
+            WHEN coc_status = 'Admin Approval' THEN 1
+            WHEN coc_status = 'Returned' THEN 2
+            ELSE 3 END")
+        ->orderBy('created_at','desc')
         ->paginate(10);
 
+    // for AJAX requests just return table partial
     if ($request->ajax()) {
-        return view('admin.applicants.partials.applicant-table', compact('applications'))->render();
+        return view('admin.applicants.partials.applicant-table',
+            compact('applications'))->render();
     }
 
-    return view('admin.applicants.index', compact('applications', 'status'));
+    return view('admin.applicants.index', compact('applications','status'));
 }
 
 
