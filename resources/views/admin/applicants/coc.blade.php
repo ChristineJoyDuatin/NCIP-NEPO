@@ -223,7 +223,7 @@
         </div>
 
         <div class="action-buttons">
-            <a href="{{ route('admin.applicants.view', $coc->applicant->id) }}" class="btn btn-secondary">
+            <a href="{{ route('admin.applicants.transaction', $coc->applicant->id) }}" class="btn btn-secondary">
                 <i class="fas fa-arrow-left me-2"></i> Back
             </a>
         </div>
