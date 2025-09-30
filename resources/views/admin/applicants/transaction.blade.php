@@ -1,12 +1,10 @@
 @extends('layouts.admin')
-
 @section('title', 'Applicant COC History')
-
 @section('content')
 <div class="container py-4">
-    <h3>{{ $applicant->full_name }} - CoC Application History</h3>
+    {{-- ✅ Use first_name and last_name instead of full_name --}}
+    <h3>{{ $applicant->first_name }} {{ $applicant->last_name }} - CoC Application History</h3>
     <hr>
-
     <table class="table table-striped">
         <thead>
             <tr>
@@ -17,28 +15,33 @@
             </tr>
         </thead>
         <tbody>
-            @foreach($applications as $index => $app)
+            @forelse($applications as $index => $app)
             <tr>
                 <td>{{ $index + 1 }}</td>
                 <td>{{ $app->submitted_at?->format('M d, Y H:i') ?? 'N/A' }}</td>
                 <td>
-                    <span class="badge {{ $app->coc_status === 'approved' ? 'bg-success' : 'bg-warning' }}">
-                        {{ ucfirst($app->coc_status) ?? 'Pending' }}
+                    <span class="badge {{ $app->coc_status === 'Approved' ? 'bg-success' : 'bg-warning' }}">
+                        {{ $app->coc_status ?? 'Pending' }}
                     </span>
                 </td>
                 <td>
-                    @if($app->coc_status === 'approved')
-                        <a href="{{ route('admin.applicants.coc.view', $app->id) }}" 
-                           class="btn btn-primary btn-sm">
-                           View
-                        </a>
-                    @else
-                        <span class="text-muted">Not available</span>
-                    @endif
+                    <a href="{{ route('admin.applicants.coc.view', $app->id) }}" 
+                       class="btn btn-primary btn-sm">
+                       View
+                    </a>
                 </td>
             </tr>
-            @endforeach
+            @empty
+            <tr>
+                <td colspan="4" class="text-center text-muted py-4">
+                    No COC applications found for this account.
+                </td>
+            </tr>
+            @endforelse
         </tbody>
     </table>
+    <a href="{{ route('admin.applicants.accounts') }}" class="btn btn-secondary">
+        Back to Accounts
+    </a>
 </div>
 @endsection
