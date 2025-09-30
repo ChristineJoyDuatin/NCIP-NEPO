@@ -42,10 +42,6 @@ class CocApplication extends Model
     ];
 
     // 🔹 Relationships
-    public function user()
-    {
-        return $this->belongsTo(IpAccount::class, 'user_id', 'id');
-    }
 
     public function applicant()
     {
