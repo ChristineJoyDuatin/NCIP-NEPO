@@ -297,6 +297,17 @@ document.addEventListener('DOMContentLoaded', function() {
                 searchTimeout = setTimeout(() => {
                     performSearch(searchTerm);
                 }, 500);
+            } else {
+                searchSpinner.style.display = 'none';
+            }
+        });
+
+        // Handle Enter key to submit search
+        searchInput.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                clearTimeout(searchTimeout);
+                searchSpinner.style.display = 'block';
+                performSearch(this.value.trim());
             }
         });
     }
@@ -320,26 +331,33 @@ function performSearch(searchTerm) {
     })
     .then(response => {
         if (!response.ok) {
-            throw new Error('Network response was not ok');
+            throw new Error(`HTTP error! status: ${response.status}`);
         }
         return response.json();
     })
     .then(data => {
         document.getElementById('searchSpinner').style.display = 'none';
-        updateTable(data.applicants, data.pagination);
-        updateCount(data.total);
-        updatePaginationInfo(data.pagination);
+        
+        if (data.success) {
+            updateTable(data.applicants, data.pagination);
+            updateCount(data.total);
+            updatePaginationInfo(data.pagination);
+        } else {
+            console.error('Search failed:', data.message);
+            showError('Search failed: ' + (data.message || 'Unknown error'));
+        }
     })
     .catch(error => {
         console.error('Error during search:', error);
         document.getElementById('searchSpinner').style.display = 'none';
+        showError('Search error: ' + error.message);
     });
 }
 
 function updateTable(applicants, pagination) {
     const tbody = document.getElementById('applicantsTableBody');
     
-    if (applicants.length === 0) {
+    if (!applicants || applicants.length === 0) {
         tbody.innerHTML = `
             <tr>
                 <td colspan="6" class="text-center text-muted py-4">
@@ -353,6 +371,7 @@ function updateTable(applicants, pagination) {
     
     let html = '';
     applicants.forEach(coc => {
+        // Handle status badges
         let statusBadge = '';
         if (coc.coc_status === 'Approved') {
             statusBadge = '<span class="badge bg-success rounded-pill px-3 py-2">Approved</span>';
@@ -361,39 +380,54 @@ function updateTable(applicants, pagination) {
         } else if (coc.coc_status === 'Admin Approval') {
             statusBadge = '<span class="badge bg-warning text-dark rounded-pill px-3 py-2">Admin Approval</span>';
         } else {
-            statusBadge = `<span class="badge bg-secondary rounded-pill px-3 py-2">${coc.coc_status}</span>`;
+            statusBadge = `<span class="badge bg-secondary rounded-pill px-3 py-2">${coc.coc_status || 'Pending'}</span>`;
         }
         
+        // Handle classification badges
         let classificationBadges = '-';
         if (coc.classification && coc.classification.length > 0) {
             classificationBadges = coc.classification.map(cls => 
                 `<span class="badge bg-info me-1">${cls}</span>`
             ).join('');
+        } else if (coc.endorsement) {
+            // Fallback to endorsement if classification doesn't exist
+            classificationBadges = `<span class="badge bg-info me-1">${coc.endorsement}</span>`;
         }
         
+        // Format dates safely
         const appDate = coc.created_at ? new Date(coc.created_at) : null;
-        const dateFormatted = appDate ? appDate.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : '-';
-        const timeFormatted = appDate ? appDate.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }) : '-';
+        const dateFormatted = appDate ? appDate.toLocaleDateString('en-US', { 
+            month: 'short', 
+            day: 'numeric', 
+            year: 'numeric' 
+        }) : '-';
+        
+        // Get name initials safely
+        const firstName = coc.first_name || coc.applicant?.first_name || '';
+        const lastName = coc.last_name || coc.applicant?.last_name || '';
+        const email = coc.email || coc.applicant?.email || '-';
+        const tribe = coc.tribe || coc.applicant?.tribe || '-';
+        const initials = (firstName.charAt(0) + lastName.charAt(0)).toUpperCase() || '--';
         
         html += `
             <tr class="applicant-row">
                 <td class="text-start ps-4">
                     <div class="d-flex align-items-center">
-                        <div class="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center me-3" style="width: 40px; height: 40px; font-weight: 600;">
-                            ${coc.applicant.first_name ? coc.applicant.first_name.charAt(0).toUpperCase() : ''}${coc.applicant.last_name ? coc.applicant.last_name.charAt(0).toUpperCase() : ''}
+                        <div class="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center me-3" 
+                             style="width: 40px; height: 40px; font-weight: 600;">
+                            ${initials}
                         </div>
                         <div>
-                            <div class="fw-semibold">${coc.applicant.first_name} ${coc.applicant.last_name}</div>
-                            <small class="text-muted">${coc.applicant.email || '-'}</small>
+                            <div class="fw-semibold">${firstName} ${lastName}</div>
+                            <small class="text-muted">${email}</small>
                         </div>
                     </div>
                 </td>
                 <td class="text-center">
                     <div class="text-primary fw-medium">${dateFormatted}</div>
-                    <small class="text-muted">${timeFormatted}</small>
                 </td>
                 <td class="text-center">
-                    <span class="badge bg-light text-dark border">${coc.applicant.tribe || '-'}</span>
+                    <span class="badge bg-light text-dark border">${tribe}</span>
                 </td>
                 <td class="text-center">
                     ${classificationBadges}
@@ -408,7 +442,7 @@ function updateTable(applicants, pagination) {
                         </button>
                         <ul class="dropdown-menu dropdown-menu-end shadow-sm rounded-3">
                             <li>
-                                <a href="/admin/applicants/${coc.applicant.id}/transaction" class="dropdown-item">
+                                <a href="/admin/applicants/${coc.applicant_id || coc.id}/transaction" class="dropdown-item">
                                     <i class="fas fa-history me-2"></i>Transaction
                                 </a>
                             </li>
@@ -417,15 +451,8 @@ function updateTable(applicants, pagination) {
                                 <li>
                                     <button type="button" 
                                             class="dropdown-item text-success"
-                                            onclick="showApproveModal('${coc.applicant.first_name} ${coc.applicant.last_name}', '${coc.id}')">
+                                            onclick="showApproveModal('${firstName} ${lastName}', '${coc.id}')">
                                         <i class="fas fa-check me-2"></i>Approve (Issue COC)
-                                    </button>
-                                </li>
-                                <li>
-                                    <button type="button" 
-                                            class="dropdown-item text-danger"
-                                            onclick="showDeclineModal('${coc.applicant.first_name} ${coc.applicant.last_name}', '${coc.applicant.id}')">
-                                        <i class="fas fa-times me-2"></i>Decline
                                     </button>
                                 </li>
                             ` : ''}
@@ -440,7 +467,10 @@ function updateTable(applicants, pagination) {
 }
 
 function updateCount(total) {
-    document.getElementById('applicantCount').textContent = total;
+    const countElement = document.getElementById('applicantCount');
+    if (countElement) {
+        countElement.textContent = total || 0;
+    }
 }
 
 function updatePaginationInfo(pagination) {
@@ -457,9 +487,35 @@ function updatePaginationInfo(pagination) {
     
     if (paginationLinks && pagination.links) {
         paginationLinks.innerHTML = pagination.links;
+    } else if (paginationLinks) {
+        // If no pagination data, hide pagination
+        paginationLinks.innerHTML = '';
     }
 }
 
+function showError(message) {
+    // Simple error display - you can enhance this with a toast or alert
+    console.error('Search Error:', message);
+    
+    // Optional: Show a temporary alert
+    const alertDiv = document.createElement('div');
+    alertDiv.className = 'alert alert-danger alert-dismissible fade show position-fixed top-0 end-0 m-3';
+    alertDiv.style.zIndex = '9999';
+    alertDiv.innerHTML = `
+        ${message}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    `;
+    document.body.appendChild(alertDiv);
+    
+    // Auto remove after 5 seconds
+    setTimeout(() => {
+        if (alertDiv.parentNode) {
+            alertDiv.remove();
+        }
+    }, 5000);
+}
+
+// Rest of your existing functions (showApproveModal, submitApproval, etc.) remain the same...
 function showApproveModal(applicantName, applicationId) {
     document.getElementById('approveApplicantName').textContent = applicantName;
     currentApplicationId = applicationId;
@@ -626,7 +682,6 @@ function submitDecline() {
         showResultModal(false, 'An error occurred while processing the decline: ' + error.message, 'error');
     });
 }
-
 
 function showResultModal(success, message, type) {
     const modal = document.getElementById('resultModal');
