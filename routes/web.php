@@ -160,6 +160,7 @@
 
           Route::get('/coc/{id}/view', [AccountApprovalController::class, 'viewCoc'])->name('coc.view');
 
+        Route::get('/{id}/transaction', [AccountApprovalController::class, 'transaction'])->name('transaction');
 
         Route::post('/{application}/coc-approve', [AdminController::class, 'approveApplication'])
             ->name('coc-approve');
