@@ -178,7 +178,6 @@
     color: #222;
     margin-top: 20px;
     width: 100%;
-    max-width: 100%;
 }
 
 .card-header {
@@ -207,15 +206,12 @@
 .card-body {
     padding: 1rem;
     width: 100%;
-    max-width: 100%;
-    overflow-x: hidden;
 }
 
 /* Upload Section */
 .upload-section {
     margin-bottom: 1.5rem;
     width: 100%;
-    max-width: 100%;
 }
 
 .upload-label {
@@ -252,7 +248,6 @@
     align-items: center;
     justify-content: center;
     width: 100%;
-    max-width: 100%;
 }
 
 .upload-wrapper:hover {
@@ -283,7 +278,6 @@
     text-align: center;
     pointer-events: none;
     width: 100%;
-    max-width: 100%;
 }
 
 .upload-placeholder i {
@@ -311,7 +305,6 @@
 .file-info {
     padding: 0.875rem;
     width: 100%;
-    max-width: 100%;
 }
 
 .file-preview {
@@ -324,7 +317,6 @@
     border-radius: 6px;
     box-shadow: 0 1px 3px rgba(0,0,0,0.1);
     width: 100%;
-    max-width: 100%;
 }
 
 .file-details {
@@ -333,7 +325,6 @@
     gap: 0.75rem;
     flex: 1;
     min-width: 0;
-    overflow: hidden;
 }
 
 .file-icon {
@@ -409,7 +400,6 @@
     padding: 1rem;
     margin-bottom: 1.5rem;
     width: 100%;
-    max-width: 100%;
 }
 
 .notice-header {
@@ -443,7 +433,6 @@
     border-top: 1px solid #e2e8f0;
     flex-wrap: wrap;
     width: 100%;
-    max-width: 100%;
 }
 
 .btn-secondary,
@@ -539,8 +528,13 @@
 
 /* Extra Small Devices (Portrait Phones, less than 576px) */
 @media (max-width: 575.98px) {
+    .container-fluid {
+        padding-left: 0.5rem !important;
+        padding-right: 0.5rem !important;
+    }
+    
     .card-header {
-        padding: 0.875rem 0.5rem;
+        padding: 0.875rem 0.75rem;
     }
     
     .card-title {
@@ -552,7 +546,7 @@
     }
     
     .card-body {
-        padding: 0.75rem 0.5rem;
+        padding: 0.875rem 0.75rem;
     }
     
     .upload-section {
@@ -567,81 +561,61 @@
         min-height: 100px;
     }
     
-    .upload-placeholder {
-        padding: 0.75rem 0.5rem;
-    }
-    
     .upload-placeholder i {
         font-size: 2rem;
         margin-bottom: 0.5rem;
     }
     
     .upload-text {
-        font-size: 0.8125rem;
+        font-size: 0.875rem;
     }
     
     .upload-hint {
-        font-size: 0.7rem;
+        font-size: 0.75rem;
     }
     
     .file-info {
-        padding: 0.5rem;
-    }
-    
-    .file-preview {
-        flex-direction: row;
-        flex-wrap: wrap;
-        align-items: center;
-        gap: 0.5rem;
         padding: 0.625rem;
     }
     
+    .file-preview {
+        flex-wrap: wrap;
+        padding: 0.75rem;
+    }
+    
     .file-details {
-        width: calc(100% - 38px);
-        gap: 0.5rem;
-        overflow: hidden;
+        width: 100%;
+        gap: 0.625rem;
     }
     
     .file-icon {
-        font-size: 1.25rem;
-    }
-    
-    .file-text {
-        flex: 1;
-        min-width: 0;
-        overflow: hidden;
+        font-size: 1.5rem;
     }
     
     .file-name {
-        font-size: 0.75rem;
-        overflow: hidden;
-        text-overflow: ellipsis;
-        white-space: nowrap;
+        font-size: 0.8125rem;
     }
     
     .file-size {
-        font-size: 0.65rem;
-        padding: 0.125rem 0.375rem;
+        font-size: 0.6875rem;
     }
     
     .file-remove {
-        width: 30px;
-        height: 30px;
-        flex-shrink: 0;
+        margin-left: auto;
+        margin-top: 0.5rem;
     }
     
     .notice-box {
-        padding: 0.75rem 0.625rem;
+        padding: 0.875rem;
         margin-bottom: 1.25rem;
     }
     
     .notice-header {
-        font-size: 0.8125rem;
+        font-size: 0.875rem;
     }
     
     .notice-text {
-        font-size: 0.75rem;
-        line-height: 1.5;
+        font-size: 0.8125rem;
     }
     
     .action-buttons {
@@ -656,7 +630,7 @@
         min-width: 100%;
         padding: 0.875rem 1rem;
         font-size: 0.875rem;
-        min-height: 48px;
+        min-height: 50px;
     }
 }
 
@@ -813,10 +787,6 @@
 
 /* Very Small Devices (Less than 360px) */
 @media (max-width: 359.98px) {
-    .card-header {
-        padding: 0.75rem 0.5rem;
-    }
-    
     .card-title {
         font-size: 1rem;
     }
@@ -826,7 +796,7 @@
     }
     
     .card-body {
-        padding: 0.625rem 0.5rem;
+        padding: 0.75rem 0.625rem;
     }
     
     .upload-label {
@@ -837,65 +807,24 @@
         min-height: 90px;
     }
     
-    .upload-placeholder {
-        padding: 0.625rem 0.5rem;
-    }
-    
     .upload-placeholder i {
         font-size: 1.75rem;
     }
     
     .upload-text {
-        font-size: 0.75rem;
+        font-size: 0.8125rem;
     }
     
     .upload-hint {
-        font-size: 0.65rem;
-    }
-    
-    .file-info {
-        padding: 0.5rem;
-    }
-    
-    .file-preview {
-        padding: 0.5rem;
-        gap: 0.5rem;
-    }
-    
-    .file-details {
-        width: calc(100% - 35px);
-        gap: 0.375rem;
-    }
-    
-    .file-icon {
-        font-size: 1.125rem;
+        font-size: 0.6875rem;
     }
     
     .file-name {
-        font-size: 0.7rem;
-    }
-    
-    .file-size {
-        font-size: 0.625rem;
-        padding: 0.125rem 0.3rem;
-    }
-    
-    .file-remove {
-        width: 28px;
-        height: 28px;
-    }
-    
-    .notice-box {
-        padding: 0.625rem 0.5rem;
-    }
-    
-    .notice-header {
         font-size: 0.75rem;
     }
     
     .notice-text {
-        font-size: 0.7rem;
-        line-height: 1.4;
+        font-size: 0.75rem;
     }
     
     .btn-secondary,
@@ -1001,68 +930,3 @@ document.addEventListener('DOMContentLoaded', function() {
         const fileSize = (file.size / 1024 / 1024).toFixed(2);
         const fileName = file.name;
         const fileType = file.type;
-        
-        wrapper.classList.add('has-file');
-        placeholder.classList.add('d-none');
-        fileInfo.classList.remove('d-none');
-        
-        const icon = getFileIcon(fileType);
-        
-        fileInfo.innerHTML = `
-            <div class="file-preview">
-                <div class="file-details">
-                    <i class="${icon} file-icon"></i>
-                    <div class="file-text">
-                        <span class="file-name" title="${fileName}">${fileName}</span>
-                        <span class="file-size">${fileSize} MB</span>
-                    </div>
-                </div>
-                <button type="button" class="file-remove" onclick="removeFile(this, '${input.id}')">
-                    <i class="fas fa-times"></i>
-                </button>
-            </div>
-        `;
-    }
-    
-    function getFileIcon(fileType) {
-        if (fileType.startsWith('image/')) return 'fas fa-file-image';
-        if (fileType === 'application/pdf') return 'fas fa-file-pdf';
-        return 'fas fa-file';
-    }
-    
-    // Global function to remove file
-    window.removeFile = function(button, inputId) {
-        const input = document.getElementById(inputId);
-        const wrapper = input.closest('.upload-wrapper');
-        const placeholder = wrapper.querySelector('.upload-placeholder');
-        const fileInfo = wrapper.querySelector('.file-info');
-        
-        input.value = '';
-        wrapper.classList.remove('has-file');
-        placeholder.classList.remove('d-none');
-        fileInfo.classList.add('d-none');
-        fileInfo.innerHTML = '';
-    };
-    
-    // Form submission
-    form.addEventListener('submit', function(e) {
-        const submitBtn = this.querySelector('.btn-primary');
-        submitBtn.classList.add('loading');
-        submitBtn.disabled = true;
-    });
-    
-    // Touch-friendly on mobile
-    if ('ontouchstart' in window) {
-        document.querySelectorAll('.upload-wrapper').forEach(wrapper => {
-            wrapper.style.minHeight = '120px';
-        });
-    }
-    
-    // Handle browser back button
-    window.addEventListener('pageshow', function(e) {
-        if (e.persisted) {
-            const submitBtn = form.querySelector('.btn-primary');
-            submitBtn.classList.remove('loading');
-            submitBtn.disabled = false;
-        }
-    });
