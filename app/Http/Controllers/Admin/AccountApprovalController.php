@@ -374,9 +374,14 @@ public function restoreIpAccount($id)
 
 public function transaction($id)
 {
-    $user = User::findOrFail($id);
-    // return view with transactions for this user
-    return view('admin.applicants.transaction', compact('user'));
+    // Find the user/applicant
+    $applicant = User::findOrFail($id);
+
+    // Get all CoC applications of this applicant
+    $applications = $applicant->cocApplications()->orderBy('submitted_at', 'desc')->get();
+
+    return view('admin.applicants.transaction', compact('applicant', 'applications'));
 }
+
 
 }
