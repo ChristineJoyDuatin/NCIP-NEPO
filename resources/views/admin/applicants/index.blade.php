@@ -139,8 +139,8 @@
                                 </button>
                                 <ul class="dropdown-menu dropdown-menu-end shadow-sm rounded-3">
                                     <li>
-                                        <a href="{{ route('admin.applicants.transaction', $user->id) }}" class="dropdown-item">Transaction</a>
-                                            <i class="fas fa-eye me-2"></i>Transaction
+                                        <a href="{{ route('admin.applicants.transaction', $coc->applicant->id) }}" class="dropdown-item">
+                                            <i class="fas fa-history me-2"></i>Transaction
                                         </a>
                                     </li>
                                     @if($coc->coc_status === 'Admin Approval')
@@ -311,7 +311,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
 function performSearch(searchTerm) {
     const token = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content');
-    const status = '{{ $status }}'; // Get current status from server
+    const status = '{{ $status }}';
     
     fetch('{{ route("admin.applicants.search") }}', {
         method: 'POST',
@@ -360,7 +360,6 @@ function updateTable(applicants, pagination) {
     
     let html = '';
     applicants.forEach(coc => {
-        // Determine status badge
         let statusBadge = '';
         if (coc.coc_status === 'Approved') {
             statusBadge = '<span class="badge bg-success rounded-pill px-3 py-2">Approved</span>';
@@ -372,7 +371,6 @@ function updateTable(applicants, pagination) {
             statusBadge = `<span class="badge bg-secondary rounded-pill px-3 py-2">${coc.coc_status}</span>`;
         }
         
-        // Format classification badges
         let classificationBadges = '-';
         if (coc.classification && coc.classification.length > 0) {
             classificationBadges = coc.classification.map(cls => 
@@ -380,7 +378,6 @@ function updateTable(applicants, pagination) {
             ).join('');
         }
         
-        // Format date
         const appDate = coc.created_at ? new Date(coc.created_at) : null;
         const dateFormatted = appDate ? appDate.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : '-';
         const timeFormatted = appDate ? appDate.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }) : '-';
@@ -418,8 +415,8 @@ function updateTable(applicants, pagination) {
                         </button>
                         <ul class="dropdown-menu dropdown-menu-end shadow-sm rounded-3">
                             <li>
-                                <a href="/admin/applicants/view/${coc.applicant.id}" class="dropdown-item">
-                                    <i class="fas fa-eye me-2"></i>View
+                                <a href="/admin/applicants/${coc.applicant.id}/transaction" class="dropdown-item">
+                                    <i class="fas fa-history me-2"></i>Transaction
                                 </a>
                             </li>
                             ${coc.coc_status === 'Admin Approval' ? `
@@ -466,12 +463,10 @@ function updatePaginationInfo(pagination) {
     }
     
     if (paginationLinks && pagination.links) {
-        // This is a simplified version - you might need to adjust based on your pagination structure
         paginationLinks.innerHTML = pagination.links;
     }
 }
 
-// Existing modal functions (unchanged)
 function showApproveModal(applicantName, applicationId) {
     document.getElementById('approveApplicantName').textContent = applicantName;
     currentApplicationId = applicationId;
@@ -638,6 +633,7 @@ function submitDecline() {
         showResultModal(false, 'An error occurred while processing the decline: ' + error.message, 'error');
     });
 }
+
 
 function showResultModal(success, message, type) {
     const modal = document.getElementById('resultModal');
