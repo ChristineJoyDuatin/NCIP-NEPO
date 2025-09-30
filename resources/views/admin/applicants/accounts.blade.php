@@ -53,7 +53,8 @@
                             </button>
                             <ul class="dropdown-menu dropdown-menu-end">
                                 <li>
-                                    <a href="{{ route('admin.accounts.view', $user->id) }}" class="dropdown-item">View</a>
+                                   <a href="{{ route('admin.applicants.view', $user->id) }}" class="dropdown-item">View</a>
+
                                 </li>
                                 <li>
                                         <form action="{{ route('admin.applicants.accounts.archive', $user->id) }}" method="POST">
