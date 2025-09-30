@@ -372,16 +372,5 @@ public function restoreIpAccount($id)
                      ->with('success', 'Applicant account restored successfully.');
 }
 
-public function transaction($id)
-{
-    // Get applicant
-    $applicant = IpAccount::with('cocApplications')->findOrFail($id);
 
-    // Optional: only include COC applications that exist
-    $applications = $applicant->cocApplications()->latest()->get();
-
-    return view('admin.applicants.transaction', compact('applicant', 'applications'));
-}
-
-    
 }
