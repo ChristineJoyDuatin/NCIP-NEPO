@@ -8,7 +8,6 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Log;
 use App\Models\IpAccount;
 use App\Models\IpRecord;
-use Illuminate\Support\Facades\DB;
 
 class AccountController extends Controller
 {
@@ -158,32 +157,8 @@ public function restore($type, $id)
     return redirect()->back()->with('success', ucfirst($type) . ' account restored successfully.');
 }
 
-public function viewAccount($id)
-{
-    // Hanapin sa ip_accounts
-    $account = DB::table('ip_accounts')
-        ->leftJoin('applicant_registrations', 'ip_accounts.email', '=', 'applicant_registrations.email')
-        ->select(
-            'ip_accounts.*',
-            'applicant_registrations.first_name',
-            'applicant_registrations.last_name',
-            'applicant_registrations.contact',
-            'applicant_registrations.tribe',
-            'applicant_registrations.leader'
-        )
-        ->where('ip_accounts.id', $id)
-        ->first();
 
-    if (!$account) {
-        return redirect()->back()->with('error', 'Account not found.');
-    }
 
-    // Para sa COC transactions, puwede mag-query via user_id
-    $cocApplications = DB::table('coc_applications')
-        ->where('user_id', $account->id)
-        ->get();
-
-    return view('admin.applicants.view_approved', compact('account', 'cocApplications'));
-}
 
 }
+
