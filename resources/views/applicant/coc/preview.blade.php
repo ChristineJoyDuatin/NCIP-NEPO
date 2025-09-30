@@ -946,10 +946,10 @@ div[style*="display: flex"] {
                     'NAPOLCOM Requirement (PNP)','BJMP: Age Waiver (AW)','BuCor: Age Waiver (AW)','BFP: Age Waiver (AW)',
                     'AFP: Age Waiver (AW)','IPMR (IPMR)','Cert. of Tribal Marriage (CTM)','Travel Abroad (TA)'
                 ];
-                $selectedPurpose = $step1['purpose'] ?? '';
+                $selectedPurposes = $step1['purpose'] ?? [];
             @endphp
             @foreach($purposes as $index => $p)
-                <label><input type="checkbox" {{ $selectedPurpose == $p ? 'checked' : '' }} disabled> {{ $index+1 }}. {{ $p }}</label>
+                <label><input type="checkbox" {{ in_array($p, $selectedPurposes) ? 'checked' : '' }} disabled> {{ $index+1 }}. {{ $p }}</label>
             @endforeach
             <label>Others: <input type="text" value="{{ $step1['purpose_others'] ?? '' }}" readonly></label>
         </div>
