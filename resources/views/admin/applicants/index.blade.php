@@ -152,13 +152,6 @@
                                                 <i class="fas fa-check me-2"></i>Approve (Issue COC)
                                             </button>
                                         </li>
-                                        <li>
-                                            <button type="button" 
-                                                    class="dropdown-item text-danger"
-                                                    onclick="showDeclineModal('{{ $coc->applicant->first_name }} {{ $coc->applicant->last_name }}', '{{ $coc->applicant->id }}')">
-                                                <i class="fas fa-times me-2"></i>Decline
-                                            </button>
-                                        </li>
                                     @endif
                                 </ul>
                             </div>
