@@ -379,7 +379,8 @@ public function restoreIpAccount($id)
     {
         $account = IpAccount::findOrFail($id);
 
-        return view('admin.applicants.view-account', compact('account'));
+        return view('admin.accounts.view', compact('account'));
+
     }
 
 }
