@@ -147,27 +147,26 @@
         Route::get('/ip_records/{id}/form-certificate', [IpRecordController::class, 'formCertificate'])->name('ip_records.form_certificate');
     });
 
-    // 🗂 Admin Applicants
+// 🗂 Admin Applicants
 Route::prefix('admin/applicants')->name('admin.applicants.')->group(function () {
+
+    // Static routes first
     Route::get('/', [AccountApprovalController::class, 'index'])->name('index');
-    
-    // Static first
     Route::get('/pending', [AccountApprovalController::class, 'pending'])->name('pending'); 
     Route::get('/accounts', [AccountApprovalController::class, 'approvedAccounts'])->name('accounts');
     Route::post('/accounts/{id}/archive', [AccountApprovalController::class, 'archive'])->name('accounts.archive');
-    Route::get('/coc/{id}/view', [AccountApprovalController::class, 'viewCoc'])->name('coc.view');
-    
-    // Dynamic routes last
-    Route::get('/{id}/transaction', [AccountApprovalController::class, 'transaction'])->name('transaction');
-    Route::post('/{id}/approve', [AccountApprovalController::class, 'approve'])->name('approve');
-    Route::post('/{id}/decline', [AccountApprovalController::class, 'decline'])->name('decline');
-    Route::get('/{id}/view', [AccountApprovalController::class, 'view'])->name('view');
-    Route::get('/{id}/document', [AccountApprovalController::class, 'viewDocument'])->name('document');
-    Route::post('/{application}/coc-approve', [AdminController::class, 'approveApplication'])
-            ->name('coc-approve');
+    Route::get('/coc/{id}/view', [AccountApprovalController::class, 'viewCoc'])->whereNumber('id')->name('coc.view');
+    Route::post('/search', [AccountApprovalController::class, 'search'])->name('search');
+    Route::post('/{application}/coc-approve', [AdminController::class, 'approveApplication'])->name('coc-approve');
 
-        Route::post('/search', [AccountApprovalController::class, 'search'])->name('search');
+    // Dynamic routes last with numeric constraint
+    Route::get('/{id}/transaction', [AccountApprovalController::class, 'transaction'])->whereNumber('id')->name('transaction');
+    Route::post('/{id}/approve', [AccountApprovalController::class, 'approve'])->whereNumber('id')->name('approve');
+    Route::post('/{id}/decline', [AccountApprovalController::class, 'decline'])->whereNumber('id')->name('decline');
+    Route::get('/{id}/view', [AccountApprovalController::class, 'view'])->whereNumber('id')->name('view');
+    Route::get('/{id}/document', [AccountApprovalController::class, 'viewDocument'])->whereNumber('id')->name('document');
 });
+
 
 
     // 🔹 Admin Accounts (CRUD + Archive/Restore)
