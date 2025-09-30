@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Log;
 use App\Models\IpAccount;
 use App\Models\IpRecord;
+use Illuminate\Support\Facades\DB;
 
 class AccountController extends Controller
 {
