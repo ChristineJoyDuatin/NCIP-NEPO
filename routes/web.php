@@ -150,6 +150,7 @@
     // 🗂 Admin Applicants
     Route::prefix('admin/applicants')->name('admin.applicants.')->group(function () {
         Route::get('/', [AccountApprovalController::class, 'index'])->name('index');
+        Route::get('/{id}/transaction', [AccountApprovalController::class, 'transaction'])->name('transaction');
         Route::get('/pending', [AccountApprovalController::class, 'pending'])->name('pending'); 
         Route::post('/{id}/approve', [AccountApprovalController::class, 'approve'])->name('approve');
         Route::post('/{id}/decline', [AccountApprovalController::class, 'decline'])->name('decline');
@@ -160,7 +161,7 @@
 
           Route::get('/coc/{id}/view', [AccountApprovalController::class, 'viewCoc'])->name('coc.view');
 
-        Route::get('/{id}/transaction', [AccountApprovalController::class, 'transaction'])->name('transaction');
+        
 
         Route::post('/{application}/coc-approve', [AdminController::class, 'approveApplication'])
             ->name('coc-approve');
