@@ -107,7 +107,6 @@
                         </td>
                         <td class="text-center">
                             <div class="text-primary fw-medium">{{ $coc->created_at?->format('M d, Y') ?? '-' }}</div>
-                            <small class="text-muted">{{ $coc->created_at?->format('h:i A') ?? '-' }}</small>
                         </td>
                         <td class="text-center">
                             <span class="badge bg-light text-dark border">{{ $coc->applicant->tribe ?? '-' }}</span>
