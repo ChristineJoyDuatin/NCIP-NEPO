@@ -147,44 +147,38 @@
         Route::get('/ip_records/{id}/form-certificate', [IpRecordController::class, 'formCertificate'])->name('ip_records.form_certificate');
     });
 
-  Route::prefix('admin/applicants')->name('admin.applicants.')->group(function () {
-    Route::get('/', [AccountApprovalController::class, 'index'])->name('index');
-    Route::get('/pending', [AccountApprovalController::class, 'pending'])->name('pending');
-    Route::get('/accounts', [AccountApprovalController::class, 'approvedAccounts'])->name('accounts');
-    Route::post('/accounts/{id}/archive', [AccountApprovalController::class, 'archive'])->name('accounts.archive');
+    // 🗂 Admin Applicants
+    Route::prefix('admin/applicants')->name('admin.applicants.')->group(function () {
+        Route::get('/', [AccountApprovalController::class, 'index'])->name('index');
+        Route::get('/pending', [AccountApprovalController::class, 'pending'])->name('pending'); 
+        Route::post('/{id}/approve', [AccountApprovalController::class, 'approve'])->name('approve');
+        Route::post('/{id}/decline', [AccountApprovalController::class, 'decline'])->name('decline');
+        Route::get('/accounts', [AccountApprovalController::class, 'approvedAccounts'])->name('accounts');
+        Route::post('/accounts/{id}/archive', [AccountApprovalController::class, 'archive'])->name('accounts.archive');
+        Route::get('/{id}/view', [AccountApprovalController::class, 'view'])->name('view');
+        Route::get('/{id}/document', [AccountApprovalController::class, 'viewDocument'])->name('document');
 
-    // COC application details (static muna bago dynamic!)
-    Route::get('/coc/{id}/view', [AccountApprovalController::class, 'viewCoc'])->name('coc.view');
+          Route::get('/coc/{id}/view', [AccountApprovalController::class, 'viewCoc'])->name('coc.view');
 
-    Route::post('/{id}/approve', [AccountApprovalController::class, 'approve'])->name('approve');
-    Route::post('/{id}/decline', [AccountApprovalController::class, 'decline'])->name('decline');
 
-    // Applicant profile/details
-    Route::get('/{id}/view', [AccountApprovalController::class, 'view'])->name('view');
-    // Applicant document viewer
-    Route::get('/{id}/document', [AccountApprovalController::class, 'viewDocument'])->name('document');
+        Route::post('/{application}/coc-approve', [AdminController::class, 'approveApplication'])
+            ->name('coc-approve');
 
-    Route::post('/{application}/coc-approve', [AdminController::class, 'approveApplication'])->name('coc-approve');
-    Route::post('/search', [AccountApprovalController::class, 'search'])->name('search');
-});
-
+        Route::post('/search', [AccountApprovalController::class, 'search'])->name('search');
+    });
 
     // 🔹 Admin Accounts (CRUD + Archive/Restore)
-   // 🔹 Admin Accounts (CRUD + Archive/Restore)
-Route::prefix('admin/accounts')->name('admin.accounts.')->group(function () {
-    Route::get('/', [AccountController::class, 'index'])->name('index');
-    Route::get('/create', [AccountController::class, 'create'])->name('create');
-    Route::post('/', [AccountController::class, 'store'])->name('store');
+    Route::prefix('admin/accounts')->name('admin.accounts.')->group(function () {
+        Route::get('/', [AccountController::class, 'index'])->name('index');
+        Route::get('/create', [AccountController::class, 'create'])->name('create');
+        Route::post('/', [AccountController::class, 'store'])->name('store');
+         
+        Route::get('/{account}', [AccountController::class, 'show'])->name('show');
+        Route::get('/{account}/edit', [AccountController::class, 'edit'])->name('edit');
+        Route::put('/{account}', [AccountController::class, 'update'])->name('update');
+       Route::delete('/{account}', [AccountController::class, 'destroy'])->name('destroy');
 
-    // 👇 Ito yung bago para sa custom view (IpAccount)
-    Route::get('/{id}/view', [AccountController::class, 'viewAccount'])->name('view');
-
-
-    Route::get('/{account}', [AccountController::class, 'show'])->name('show');
-    Route::get('/{account}/edit', [AccountController::class, 'edit'])->name('edit');
-    Route::put('/{account}', [AccountController::class, 'update'])->name('update');
-    Route::delete('/{account}', [AccountController::class, 'destroy'])->name('destroy');
-});
+    });
 
     // 🔹 Archived Accounts & IP Records
     Route::prefix('admin/archive')->name('admin.archive.')->group(function () {
