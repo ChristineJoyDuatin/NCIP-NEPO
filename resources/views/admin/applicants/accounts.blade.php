@@ -52,9 +52,9 @@
                                 <i class="fas fa-ellipsis-v"></i>
                             </button>
                             <ul class="dropdown-menu dropdown-menu-end">
-                                <li>
-                                    <a href="{{ route('admin.applicants.view', $user->id) }}" class="dropdown-item">View</a>
-                                </li>
+                                   <li>
+                                        <a href="{{ route('admin.applicants.transaction', $user->id) }}" class="dropdown-item">Transaction</a>
+                                    </li>
                                 <li>
                                         <form action="{{ route('admin.applicants.accounts.archive', $user->id) }}" method="POST">
                                             @csrf
