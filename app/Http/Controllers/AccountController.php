@@ -178,14 +178,12 @@ public function viewAccount($id)
         return redirect()->back()->with('error', 'Account not found.');
     }
 
-    // Para sa COC transactions, puwede mag-query via email
+    // Para sa COC transactions, puwede mag-query via user_id
     $cocApplications = DB::table('coc_applications')
-        ->where('email', $account->email)
+        ->where('user_id', $account->id)
         ->get();
 
     return view('admin.applicants.view_approved', compact('account', 'cocApplications'));
 }
-
-
 
 }
