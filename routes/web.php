@@ -163,6 +163,10 @@ Route::prefix('admin/applicants')->name('admin.applicants.')->group(function () 
     Route::post('/{id}/decline', [AccountApprovalController::class, 'decline'])->name('decline');
     Route::get('/{id}/view', [AccountApprovalController::class, 'view'])->name('view');
     Route::get('/{id}/document', [AccountApprovalController::class, 'viewDocument'])->name('document');
+    Route::post('/{application}/coc-approve', [AdminController::class, 'approveApplication'])
+            ->name('coc-approve');
+
+        Route::post('/search', [AccountApprovalController::class, 'search'])->name('search');
 });
 
 
