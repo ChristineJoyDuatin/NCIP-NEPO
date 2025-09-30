@@ -400,16 +400,55 @@ public function transaction($id)
 }
 public function search(Request $request)
 {
-    $search = $request->input('search');
+    $status = $request->input('status', 'all');
+    $search = $request->input('search', '');
 
-    // Kunin ang mga application na may kapareho sa pangalan
-    $cocs = CocApplication::with('applicant')
-        ->whereHas('applicant', function ($q) use ($search) {
-            $q->whereRaw("CONCAT(first_name, ' ', last_name) LIKE ?", ["%{$search}%"]);
-        })
-        ->get();
+    $query = \App\Models\CocApplication::with(['applicant' => function($q) {
+        $q->select('id', 'first_name', 'last_name', 'email', 'tribe');
+    }]);
 
-    return view('admin.applicants.index', compact('cocs', 'search'));
+    // ✅ Filter by status
+    if ($status !== 'all') {
+        $query->where('coc_status', $status);
+    }
+
+    // ✅ Search by full name or email
+    if (!empty($search)) {
+        $query->whereHas('applicant', function ($q) use ($search) {
+            $q->whereRaw("CONCAT(first_name, ' ', last_name) LIKE ?", ["%{$search}%"])
+              ->orWhere('email', 'LIKE', "%{$search}%");
+        });
+    }
+
+    $applications = $query
+        ->orderByRaw("CASE WHEN coc_status = 'Admin Approval' THEN 1
+                          WHEN coc_status = 'Returned' THEN 2 ELSE 3 END")
+        ->orderBy('created_at', 'desc')
+        ->paginate(10);
+
+    // ✅ Format JSON
+    $formatted = $applications->map(function ($app) {
+        return [
+            'id' => $app->id,
+            'full_name' => $app->applicant->first_name . ' ' . $app->applicant->last_name,
+            'email' => $app->applicant->email,
+            'tribe' => $app->applicant->tribe,
+            'coc_status' => $app->coc_status,
+            'created_at' => $app->created_at->format('Y-m-d'),
+        ];
+    });
+
+    return response()->json([
+        'success' => true,
+        'applicants' => $formatted,
+        'pagination' => [
+            'current_page' => $applications->currentPage(),
+            'last_page' => $applications->lastPage(),
+            'total' => $applications->total(),
+        ],
+        'total' => $applications->total()
+    ]);
 }
+
 
 }
