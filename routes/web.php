@@ -148,24 +148,27 @@
     });
 
     // 🗂 Admin Applicants
-    Route::prefix('admin/applicants')->name('admin.applicants.')->group(function () {
-        Route::get('/', [AccountApprovalController::class, 'index'])->name('index');
-        Route::get('/pending', [AccountApprovalController::class, 'pending'])->name('pending'); 
-        Route::post('/{id}/approve', [AccountApprovalController::class, 'approve'])->name('approve');
-        Route::post('/{id}/decline', [AccountApprovalController::class, 'decline'])->name('decline');
-        Route::get('/accounts', [AccountApprovalController::class, 'approvedAccounts'])->name('accounts');
-        Route::post('/accounts/{id}/archive', [AccountApprovalController::class, 'archive'])->name('accounts.archive');
-        Route::get('/{id}/view', [AccountApprovalController::class, 'view'])->name('view');
-        Route::get('/{id}/document', [AccountApprovalController::class, 'viewDocument'])->name('document');
+   Route::prefix('admin/applicants')->name('admin.applicants.')->group(function () {
+    Route::get('/', [AccountApprovalController::class, 'index'])->name('index');
+    Route::get('/pending', [AccountApprovalController::class, 'pending'])->name('pending');
+    Route::post('/{id}/approve', [AccountApprovalController::class, 'approve'])->name('approve');
+    Route::post('/{id}/decline', [AccountApprovalController::class, 'decline'])->name('decline');
+    Route::get('/accounts', [AccountApprovalController::class, 'approvedAccounts'])->name('accounts');
+    Route::post('/accounts/{id}/archive', [AccountApprovalController::class, 'archive'])->name('accounts.archive');
+    Route::get('/{id}/view', [AccountApprovalController::class, 'view'])->name('view');
+    Route::get('/{id}/document', [AccountApprovalController::class, 'viewDocument'])->name('document');
+    Route::get('/coc/{id}/view', [AccountApprovalController::class, 'viewCoc'])->name('coc.view');
 
-          Route::get('/coc/{id}/view', [AccountApprovalController::class, 'viewCoc'])->name('coc.view');
+    // ✅ transaction route
+    Route::get('/{id}/transaction', [AccountApprovalController::class, 'transaction'])->name('transaction');
 
+    // search (kung meron sa controller)
+    Route::post('/search', [AccountApprovalController::class, 'search'])->name('search');
 
-        Route::post('/{application}/coc-approve', [AdminController::class, 'approveApplication'])
-            ->name('coc-approve');
+    // optional: CoC admin approval (kung ginagamit mo sa AccountApprovalController)
+    Route::post('/{id}/coc-approve', [AccountApprovalController::class, 'adminApprove'])->name('coc-approve');
+});
 
-        Route::post('/search', [AccountApprovalController::class, 'search'])->name('search');
-    });
 
     // 🔹 Admin Accounts (CRUD + Archive/Restore)
     Route::prefix('admin/accounts')->name('admin.accounts.')->group(function () {
