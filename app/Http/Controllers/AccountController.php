@@ -157,6 +157,33 @@ public function restore($type, $id)
     return redirect()->back()->with('success', ucfirst($type) . ' account restored successfully.');
 }
 
+public function viewAccount($id)
+{
+    // Hanapin sa ip_accounts
+    $account = DB::table('ip_accounts')
+        ->leftJoin('applicant_registrations', 'ip_accounts.email', '=', 'applicant_registrations.email')
+        ->select(
+            'ip_accounts.*',
+            'applicant_registrations.first_name',
+            'applicant_registrations.last_name',
+            'applicant_registrations.contact',
+            'applicant_registrations.tribe',
+            'applicant_registrations.leader'
+        )
+        ->where('ip_accounts.id', $id)
+        ->first();
+
+    if (!$account) {
+        return redirect()->back()->with('error', 'Account not found.');
+    }
+
+    // Para sa COC transactions, puwede mag-query via email
+    $cocApplications = DB::table('coc_applications')
+        ->where('email', $account->email)
+        ->get();
+
+    return view('admin.applicants.view_approved', compact('account', 'cocApplications'));
+}
 
 
 
