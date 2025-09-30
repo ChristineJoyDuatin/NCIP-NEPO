@@ -376,13 +376,16 @@ public function restoreIpAccount($id)
     /**
      * View IP Account details (approved accounts)
      */
-    public function viewIpAccount($id)
-    {
-        $account = IpAccount::findOrFail($id);
+public function viewIpAccount($id)
+{
+    $account = IpAccount::findOrFail($id);
 
-        return view('admin.accounts.view', compact('account'));
+    // If you want to reuse the document viewer
+    $extension = strtolower(pathinfo($account->document_path ?? '', PATHINFO_EXTENSION));
 
-    }
+    return view('admin.applicants.view-document', compact('account', 'extension'));
+}
+
 public function viewCocCertificate($id)
 {
     $coc = CocApplication::with('applicant')->findOrFail($id);
