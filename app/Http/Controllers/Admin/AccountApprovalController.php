@@ -398,5 +398,18 @@ public function transaction($id)
 
     return view('admin.applicants.transaction', compact('applicant', 'applications'));
 }
+public function search(Request $request)
+{
+    $search = $request->input('search');
+
+    // Kunin ang mga application na may kapareho sa pangalan
+    $cocs = CocApplication::with('applicant')
+        ->whereHas('applicant', function ($q) use ($search) {
+            $q->whereRaw("CONCAT(first_name, ' ', last_name) LIKE ?", ["%{$search}%"]);
+        })
+        ->get();
+
+    return view('admin.applicants.index', compact('cocs', 'search'));
+}
 
 }
