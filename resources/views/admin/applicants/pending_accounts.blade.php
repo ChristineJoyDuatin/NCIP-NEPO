@@ -62,7 +62,6 @@
                 <th>Name</th>
                 <th>Email</th>
                 <th>Contact</th>
-                <th>OCR Match</th>
                 <th>Status</th>
                 <th class="text-center">Action</th>
             </tr>
@@ -73,11 +72,6 @@
                     <td>{{ $account->first_name }} {{ $account->last_name }}</td>
                     <td>{{ $account->email }}</td>
                     <td>{{ $account->contact ?? 'N/A' }}</td>
-                    <td>
-                        <span class="badge {{ $account->ocr_match === 'Match' ? 'bg-success' : 'bg-warning text-dark' }}">
-                            {{ $account->ocr_match }}
-                        </span>
-                    </td>
                     <td>
                         <span class="badge bg-warning text-dark">
                             {{ ucfirst($account->status) }}
