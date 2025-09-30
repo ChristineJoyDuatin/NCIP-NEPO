@@ -304,15 +304,6 @@ public function restore($id)
 
     return redirect()->back()->with('success', 'Applicant restored successfully.');
 }
-public function viewDocument($id)
-{
-    $applicant = IpRecord::findOrFail($id);
 
-    if (!$applicant->document || !Storage::disk('public')->exists($applicant->document)) {
-        abort(404, 'Document not found.');
-    }
-
-    return view('admin.applicants.document', compact('applicant'));
-}
 
 }
