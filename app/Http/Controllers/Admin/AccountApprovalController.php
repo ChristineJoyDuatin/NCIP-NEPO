@@ -380,10 +380,12 @@ public function viewIpAccount($id)
 {
     $account = IpAccount::findOrFail($id);
 
-    // If you want to reuse the document viewer
+    // alias $account as $applicant for the Blade
+    $applicant = $account;
+
     $extension = strtolower(pathinfo($account->document_path ?? '', PATHINFO_EXTENSION));
 
-    return view('admin.applicants.view-document', compact('account', 'extension'));
+    return view('admin.applicants.view-document', compact('applicant', 'extension'));
 }
 
 public function viewCocCertificate($id)
