@@ -233,7 +233,7 @@
                 <h4><i class="fas fa-exclamation-circle me-2"></i> Notice</h4>
                 <p>This COC application is <strong>{{ ucfirst($coc->status) }}</strong> and cannot be viewed as a certificate yet.</p>
                 <div class="mt-4">
-                    <a href="{{ route('admin.applicants.view', $coc->applicant->id) }}" class="btn btn-secondary">
+                    <a href="{{ route('admin.applicants.transcation', $coc->applicant->id) }}" class="btn btn-secondary">
                         <i class="fas fa-arrow-left me-2"></i> Back to Applicant
                     </a>
                 </div>
