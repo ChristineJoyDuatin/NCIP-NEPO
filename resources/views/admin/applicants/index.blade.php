@@ -96,8 +96,8 @@
                     <tr class="applicant-row">
                         <td class="text-start ps-4">
                             <div class="d-flex align-items-center">
-                                <div class="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center me-3" style="width: 40px; height: 40px; font-weight: 600;">
-                                    {{ strtoupper(substr($coc->applicant->first_name, 0, 1)) }}{{ strtoupper(substr($coc->applicant->last_name, 0, 1)) }}
+                                <div class="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center me-3" style="min-width: 50px; height: 40px; padding:0 8px; font-weight: 600; font-size: 0.8rem; white-space: nowrap;">
+                                    {{ $coc->applicant->first_name }} {{ $coc->applicant->last_name }}
                                 </div>
                                 <div>
                                     <div class="fw-semibold">{{ $coc->applicant->first_name }} {{ $coc->applicant->last_name }}</div>
