@@ -1237,7 +1237,7 @@
         <div class="footer-links">
         <h3>Quick Links</h3>
         <ul>
-                <li><a href="{{ route('landingpage') }}">Home</a></li>
+                 <li><a href="{{ route('landingpage') }}">Home</a></li>
                 <li><a href="{{ url('about-us') }}">About Us</a></li>
                 <li><a href="{{ url('iccs-ips-rights') }}">ICCs/IPs Rights</a></li>
                 <li><a href="{{ url('programs-pps') }}">Programs, Projects & Services</a></li>
