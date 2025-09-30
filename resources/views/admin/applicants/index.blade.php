@@ -139,7 +139,7 @@
                                 </button>
                                 <ul class="dropdown-menu dropdown-menu-end shadow-sm rounded-3">
                                     <li>
-                                       <a href="{{ route('admin.applicants.view', $coc->applicant->id) }}" class="dropdown-item">
+                                        <a href="{{ route('admin.applicants.view', $coc->applicant->id) }}" class="dropdown-item">
                                             <i class="fas fa-eye me-2"></i>View
                                         </a>
                                     </li>
