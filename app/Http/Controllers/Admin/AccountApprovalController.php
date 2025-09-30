@@ -372,5 +372,14 @@ public function restoreIpAccount($id)
                      ->with('success', 'Applicant account restored successfully.');
 }
 
+    /**
+     * View IP Account details (approved accounts)
+     */
+    public function viewIpAccount($id)
+    {
+        $account = IpAccount::findOrFail($id);
+
+        return view('admin.applicants.view-account', compact('account'));
+    }
 
 }
