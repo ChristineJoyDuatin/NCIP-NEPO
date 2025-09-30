@@ -372,5 +372,11 @@ public function restoreIpAccount($id)
                      ->with('success', 'Applicant account restored successfully.');
 }
 
+public function transaction($id)
+{
+    $user = User::findOrFail($id);
+    // return view with transactions for this user
+    return view('admin.applicants.transaction', compact('user'));
+}
 
 }
