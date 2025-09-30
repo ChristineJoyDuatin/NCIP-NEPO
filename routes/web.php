@@ -170,17 +170,20 @@
 
 
     // 🔹 Admin Accounts (CRUD + Archive/Restore)
-    Route::prefix('admin/accounts')->name('admin.accounts.')->group(function () {
-        Route::get('/', [AccountController::class, 'index'])->name('index');
-        Route::get('/create', [AccountController::class, 'create'])->name('create');
-        Route::post('/', [AccountController::class, 'store'])->name('store');
-         
-        Route::get('/{account}', [AccountController::class, 'show'])->name('show');
-        Route::get('/{account}/edit', [AccountController::class, 'edit'])->name('edit');
-        Route::put('/{account}', [AccountController::class, 'update'])->name('update');
-       Route::delete('/{account}', [AccountController::class, 'destroy'])->name('destroy');
+   // 🔹 Admin Accounts (CRUD + Archive/Restore)
+Route::prefix('admin/accounts')->name('admin.accounts.')->group(function () {
+    Route::get('/', [AccountController::class, 'index'])->name('index');
+    Route::get('/create', [AccountController::class, 'create'])->name('create');
+    Route::post('/', [AccountController::class, 'store'])->name('store');
 
-    });
+    // 👇 Ito yung bago para sa custom view (IpAccount)
+    Route::get('/{id}/view', [AccountApprovalController::class, 'viewIpAccount'])->name('view');
+
+    Route::get('/{account}', [AccountController::class, 'show'])->name('show');
+    Route::get('/{account}/edit', [AccountController::class, 'edit'])->name('edit');
+    Route::put('/{account}', [AccountController::class, 'update'])->name('update');
+    Route::delete('/{account}', [AccountController::class, 'destroy'])->name('destroy');
+});
 
     // 🔹 Archived Accounts & IP Records
     Route::prefix('admin/archive')->name('admin.archive.')->group(function () {
