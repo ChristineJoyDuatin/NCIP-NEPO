@@ -22,7 +22,7 @@ public function index(Request $request)
     $status = $request->get('status', 'all'); // default all
 
     $query = CocApplication::with('applicant')
-        ->whereNotIn('coc_status', ['Draft', 'Under Re'])
+        ->whereNotIn('coc_status', ['Draft', 'Under Review'])
         ->whereHas('applicant'); // ✅ filter out yung walang applicant
 
     if ($status !== 'all') {
@@ -213,12 +213,11 @@ public function viewCoc($id)
 
     return view('admin.applicants.coc', compact('coc'));
 }
-public function view($id)
-{
-    $applicant = ApplicantRegistration::with('cocApplications')->findOrFail($id);
-    return view('admin.applicants.view', compact('applicant'));
-}
-
+    public function view($id)
+    {
+        $applicant = ApplicantRegistration::findOrFail($id);
+        return view('admin.applicants.view', compact('applicant'));
+    }
 
 
     /**
@@ -373,39 +372,5 @@ public function restoreIpAccount($id)
                      ->with('success', 'Applicant account restored successfully.');
 }
 
-    /**
-     * View IP Account details (approved accounts)
-     */
-public function viewIpAccount($id)
-{
-    $account = IpAccount::findOrFail($id);
-
-    // alias $account as $applicant for the Blade
-    $applicant = $account;
-
-    $extension = strtolower(pathinfo($account->document_path ?? '', PATHINFO_EXTENSION));
-
-    return view('admin.applicants.view-document', compact('applicant', 'extension'));
-}
-
-public function viewCocCertificate($id)
-{
-    $coc = CocApplication::with('applicant')->findOrFail($id);
-
-    if ($coc->status !== 'Approved' || !$coc->certificate_path || 
-        !file_exists(storage_path('app/public/' . $coc->certificate_path))) {
-        abort(404, 'Certificate not found.');
-    }
-
-    $extension = strtolower(pathinfo($coc->certificate_path, PATHINFO_EXTENSION));
-
-    // Reuse the existing view-document.blade.php
-    // We'll pretend the COC certificate is the applicant's document
-    $applicant = $coc->applicant;
-    $applicant->document_path = $coc->certificate_path;
-    $applicant->document_text = $coc->certificate_text ?? null; // optional, if you store some text
-
-    return view('admin.applicants.view-document', compact('applicant', 'extension'));
-}
 
 }
