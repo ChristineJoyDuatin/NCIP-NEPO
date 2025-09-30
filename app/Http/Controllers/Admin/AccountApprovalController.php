@@ -412,11 +412,15 @@ public function search(Request $request)
         $query->where('coc_status', $status);
     }
 
-    // ✅ Search by full name or email
+    // ✅ Search by full name OR email OR first name OR last name
     if (!empty($search)) {
         $query->whereHas('applicant', function ($q) use ($search) {
-            $q->whereRaw("CONCAT(first_name, ' ', last_name) LIKE ?", ["%{$search}%"])
-              ->orWhere('email', 'LIKE', "%{$search}%");
+            $q->where(function($query) use ($search) {
+                $query->whereRaw("CONCAT(first_name, ' ', last_name) LIKE ?", ["%{$search}%"])
+                      ->orWhere('first_name', 'LIKE', "%{$search}%")
+                      ->orWhere('last_name', 'LIKE', "%{$search}%")
+                      ->orWhere('email', 'LIKE', "%{$search}%");
+            });
         });
     }
 
@@ -426,15 +430,19 @@ public function search(Request $request)
         ->orderBy('created_at', 'desc')
         ->paginate(10);
 
-    // ✅ Format JSON
+    // ✅ Format JSON response with proper data structure
     $formatted = $applications->map(function ($app) {
         return [
             'id' => $app->id,
+            'applicant_id' => $app->applicant->id,
+            'first_name' => $app->applicant->first_name,
+            'last_name' => $app->applicant->last_name,
             'full_name' => $app->applicant->first_name . ' ' . $app->applicant->last_name,
             'email' => $app->applicant->email,
             'tribe' => $app->applicant->tribe,
             'coc_status' => $app->coc_status,
-            'created_at' => $app->created_at->format('Y-m-d'),
+            'classification' => $app->classification ?? [],
+            'created_at' => $app->created_at->format('Y-m-d H:i:s'),
         ];
     });
 
@@ -445,10 +453,10 @@ public function search(Request $request)
             'current_page' => $applications->currentPage(),
             'last_page' => $applications->lastPage(),
             'total' => $applications->total(),
+            'from' => $applications->firstItem(),
+            'to' => $applications->lastItem(),
         ],
         'total' => $applications->total()
     ]);
 }
-
-
 }
