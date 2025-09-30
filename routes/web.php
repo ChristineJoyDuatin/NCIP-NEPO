@@ -177,7 +177,8 @@ Route::prefix('admin/accounts')->name('admin.accounts.')->group(function () {
     Route::post('/', [AccountController::class, 'store'])->name('store');
 
     // 👇 Ito yung bago para sa custom view (IpAccount)
-    Route::get('/{id}/view', [AccountApprovalController::class, 'viewIpAccount'])->name('view');
+    Route::get('/{id}/view', [AccountController::class, 'viewAccount'])->name('view');
+
 
     Route::get('/{account}', [AccountController::class, 'show'])->name('show');
     Route::get('/{account}/edit', [AccountController::class, 'edit'])->name('edit');
