@@ -178,6 +178,7 @@
     color: #222;
     margin-top: 20px;
     width: 100%;
+    max-width: 100%;
 }
 
 .card-header {
@@ -206,12 +207,15 @@
 .card-body {
     padding: 1rem;
     width: 100%;
+    max-width: 100%;
+    overflow-x: hidden;
 }
 
 /* Upload Section */
 .upload-section {
     margin-bottom: 1.5rem;
     width: 100%;
+    max-width: 100%;
 }
 
 .upload-label {
@@ -248,10 +252,10 @@
     align-items: center;
     justify-content: center;
     width: 100%;
+    max-width: 100%;
 }
 
 .upload-wrapper:hover {
-    background: #245524;
     background: #f1f8f4;
 }
 
@@ -279,6 +283,7 @@
     text-align: center;
     pointer-events: none;
     width: 100%;
+    max-width: 100%;
 }
 
 .upload-placeholder i {
@@ -306,6 +311,7 @@
 .file-info {
     padding: 0.875rem;
     width: 100%;
+    max-width: 100%;
 }
 
 .file-preview {
@@ -318,6 +324,7 @@
     border-radius: 6px;
     box-shadow: 0 1px 3px rgba(0,0,0,0.1);
     width: 100%;
+    max-width: 100%;
 }
 
 .file-details {
@@ -326,6 +333,7 @@
     gap: 0.75rem;
     flex: 1;
     min-width: 0;
+    overflow: hidden;
 }
 
 .file-icon {
@@ -401,6 +409,7 @@
     padding: 1rem;
     margin-bottom: 1.5rem;
     width: 100%;
+    max-width: 100%;
 }
 
 .notice-header {
@@ -434,6 +443,7 @@
     border-top: 1px solid #e2e8f0;
     flex-wrap: wrap;
     width: 100%;
+    max-width: 100%;
 }
 
 .btn-secondary,
@@ -530,7 +540,7 @@
 /* Extra Small Devices (Portrait Phones, less than 576px) */
 @media (max-width: 575.98px) {
     .card-header {
-        padding: 0.875rem;
+        padding: 0.875rem 0.5rem;
     }
     
     .card-title {
@@ -542,7 +552,7 @@
     }
     
     .card-body {
-        padding: 0.875rem;
+        padding: 0.75rem 0.5rem;
     }
     
     .upload-section {
@@ -557,64 +567,81 @@
         min-height: 100px;
     }
     
+    .upload-placeholder {
+        padding: 0.75rem 0.5rem;
+    }
+    
     .upload-placeholder i {
         font-size: 2rem;
         margin-bottom: 0.5rem;
     }
     
     .upload-text {
-        font-size: 0.875rem;
-    }
-    
-    .upload-hint {
-        font-size: 0.75rem;
-    }
-    
-    .file-info {
-        padding: 0.75rem;
-    }
-    
-    .file-preview {
-        flex-direction: column;
-        align-items: flex-start;
-        gap: 0.625rem;
-        padding: 0.75rem;
-    }
-    
-    .file-details {
-        width: 100%;
-        gap: 0.625rem;
-    }
-    
-    .file-icon {
-        font-size: 1.5rem;
-    }
-    
-    .file-name {
         font-size: 0.8125rem;
     }
     
+    .upload-hint {
+        font-size: 0.7rem;
+    }
+    
+    .file-info {
+        padding: 0.5rem;
+    }
+    
+    .file-preview {
+        flex-direction: row;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.625rem;
+    }
+    
+    .file-details {
+        width: calc(100% - 38px);
+        gap: 0.5rem;
+        overflow: hidden;
+    }
+    
+    .file-icon {
+        font-size: 1.25rem;
+    }
+    
+    .file-text {
+        flex: 1;
+        min-width: 0;
+        overflow: hidden;
+    }
+    
+    .file-name {
+        font-size: 0.75rem;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+    
     .file-size {
-        font-size: 0.6875rem;
+        font-size: 0.65rem;
+        padding: 0.125rem 0.375rem;
     }
     
     .file-remove {
-        align-self: flex-end;
-        width: 32px;
-        height: 32px;
+        width: 30px;
+        height: 30px;
+        flex-shrink: 0;
     }
     
     .notice-box {
-        padding: 0.875rem;
+        padding: 0.75rem 0.625rem;
         margin-bottom: 1.25rem;
     }
     
     .notice-header {
-        font-size: 0.875rem;
+        font-size: 0.8125rem;
     }
     
     .notice-text {
-        font-size: 0.8125rem;
+        font-size: 0.75rem;
+        line-height: 1.5;
     }
     
     .action-buttons {
@@ -629,7 +656,7 @@
         min-width: 100%;
         padding: 0.875rem 1rem;
         font-size: 0.875rem;
-        min-height: 50px;
+        min-height: 48px;
     }
 }
 
@@ -786,6 +813,10 @@
 
 /* Very Small Devices (Less than 360px) */
 @media (max-width: 359.98px) {
+    .card-header {
+        padding: 0.75rem 0.5rem;
+    }
+    
     .card-title {
         font-size: 1rem;
     }
@@ -795,7 +826,7 @@
     }
     
     .card-body {
-        padding: 0.75rem;
+        padding: 0.625rem 0.5rem;
     }
     
     .upload-label {
@@ -806,24 +837,65 @@
         min-height: 90px;
     }
     
+    .upload-placeholder {
+        padding: 0.625rem 0.5rem;
+    }
+    
     .upload-placeholder i {
         font-size: 1.75rem;
     }
     
     .upload-text {
-        font-size: 0.8125rem;
+        font-size: 0.75rem;
     }
     
     .upload-hint {
-        font-size: 0.6875rem;
+        font-size: 0.65rem;
+    }
+    
+    .file-info {
+        padding: 0.5rem;
+    }
+    
+    .file-preview {
+        padding: 0.5rem;
+        gap: 0.5rem;
+    }
+    
+    .file-details {
+        width: calc(100% - 35px);
+        gap: 0.375rem;
+    }
+    
+    .file-icon {
+        font-size: 1.125rem;
     }
     
     .file-name {
+        font-size: 0.7rem;
+    }
+    
+    .file-size {
+        font-size: 0.625rem;
+        padding: 0.125rem 0.3rem;
+    }
+    
+    .file-remove {
+        width: 28px;
+        height: 28px;
+    }
+    
+    .notice-box {
+        padding: 0.625rem 0.5rem;
+    }
+    
+    .notice-header {
         font-size: 0.75rem;
     }
     
     .notice-text {
-        font-size: 0.75rem;
+        font-size: 0.7rem;
+        line-height: 1.4;
     }
     
     .btn-secondary,
@@ -994,6 +1066,3 @@ document.addEventListener('DOMContentLoaded', function() {
             submitBtn.disabled = false;
         }
     });
-});
-</script>
-@endpush
