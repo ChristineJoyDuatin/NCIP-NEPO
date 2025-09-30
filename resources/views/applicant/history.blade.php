@@ -60,7 +60,7 @@
 /* Card container */
 .coc-history-card {
     background: #fff;
-    margin-top: clamp(2rem, 4vw, 5rem) !important;
+    margin-top: clamp(6rem, 8vw, 8rem) !important;
     margin-left: auto;
     margin-right: auto;
     padding: 0;
