@@ -147,22 +147,22 @@
         Route::get('/ip_records/{id}/form-certificate', [IpRecordController::class, 'formCertificate'])->name('ip_records.form_certificate');
     });
 
-   Route::prefix('admin/applicants')->name('admin.applicants.')->group(function () {
+  Route::prefix('admin/applicants')->name('admin.applicants.')->group(function () {
     Route::get('/', [AccountApprovalController::class, 'index'])->name('index');
     Route::get('/pending', [AccountApprovalController::class, 'pending'])->name('pending');
-    Route::post('/{id}/approve', [AccountApprovalController::class, 'approve'])->name('approve');
-    Route::post('/{id}/decline', [AccountApprovalController::class, 'decline'])->name('decline');
     Route::get('/accounts', [AccountApprovalController::class, 'approvedAccounts'])->name('accounts');
     Route::post('/accounts/{id}/archive', [AccountApprovalController::class, 'archive'])->name('accounts.archive');
 
+    // COC application details (static muna bago dynamic!)
+    Route::get('/coc/{id}/view', [AccountApprovalController::class, 'viewCoc'])->name('coc.view');
+
+    Route::post('/{id}/approve', [AccountApprovalController::class, 'approve'])->name('approve');
+    Route::post('/{id}/decline', [AccountApprovalController::class, 'decline'])->name('decline');
+
     // Applicant profile/details
     Route::get('/{id}/view', [AccountApprovalController::class, 'view'])->name('view');
-
     // Applicant document viewer
     Route::get('/{id}/document', [AccountApprovalController::class, 'viewDocument'])->name('document');
-
-    // COC application details
-    Route::get('/coc/{id}/view', [AccountApprovalController::class, 'viewCoc'])->name('coc.view');
 
     Route::post('/{application}/coc-approve', [AdminController::class, 'approveApplication'])->name('coc-approve');
     Route::post('/search', [AccountApprovalController::class, 'search'])->name('search');
