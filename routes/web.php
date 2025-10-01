@@ -16,7 +16,8 @@
     use Illuminate\Support\Facades\Mail;
     use App\Http\Controllers\SignatureController;
     use App\Http\Controllers\NewsController;
-
+    use App\Http\Controllers\Auth\PasswordResetLinkController;
+    use App\Http\Controllers\Auth\NewPasswordController;
 
 
     // 🌐 Public Landing Page
@@ -89,8 +90,15 @@
     // 🛡️ Authentication Routes
     require __DIR__.'/auth.php';
 
-    // 🔹 OCR Scan
-    // 🔹 OCR Scan
+    Route::get('/forgot-password', [PasswordResetLinkController::class, 'create'])
+    ->name('password.request');
+
+    Route::post('/forgot-password', [PasswordResetLinkController::class, 'store'])->name('password.email');
+
+    Route::get('/reset-password/{token}', [NewPasswordController::class, 'create'])->name('password.reset');
+
+    Route::post('/reset-password', [NewPasswordController::class, 'store'])->name('password.store');
+
     Route::post('/ocr/scan', [OCRController::class, 'scan'])->name('ocr.scan');
     Route::post('/api/process-signature', [SignatureController::class, 'processSignature'])->name('api.process-signature');
 
