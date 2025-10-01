@@ -50,7 +50,7 @@
                         <tbody>
                             @foreach($underReview as $app)
                                 <tr>
-                                    <td>{{ $app->user->full_name ?? 'N/A' }}</td>
+                                    <td>{{ $app->applicant->full_name ?? 'N/A' }}</td>
                                     <td>{{ $app->created_at->format('M d, Y') }}</td>
                                     <td><span class="badge bg-warning">Under Review</span></td>
                                     <td>{{ $app->remarks ?? '-' }}</td>
@@ -84,7 +84,7 @@
                         <tbody>
                             @foreach($approved as $app)
                                 <tr>
-                                    <td>{{ $app->user->full_name ?? 'N/A' }}</td>
+                                    <td>{{ $app->applicant->full_name ?? 'N/A' }}</td>
                                     <td>{{ $app->created_at->format('M d, Y') }}</td>
                                     <td><span class="badge bg-success">Approved</span></td>
                                     <td>{{ $app->remarks ?? '-' }}</td>
@@ -118,7 +118,7 @@
                         <tbody>
                             @foreach($returned as $app)
                                 <tr>
-                                    <td>{{ $app->user->full_name ?? 'N/A' }}</td>
+                                    <td>{{ $app->applicant->full_name ?? 'N/A' }}</td>
                                     <td>{{ $app->created_at->format('M d, Y') }}</td>
                                     <td><span class="badge bg-danger">Returned</span></td>
                                     <td>{{ $app->remarks ?? '-' }}</td>
