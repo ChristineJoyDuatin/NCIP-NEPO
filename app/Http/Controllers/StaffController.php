@@ -24,17 +24,17 @@ class StaffController extends Controller
     public function review()
     {
         $underReview = CocApplication::where('status', 'Under Review')
-            ->with('user') // eager load para maiwasan N+1
+            ->with('applicant') // eager load para maiwasan N+1
             ->orderBy('created_at', 'desc')
             ->get();
 
         $approved = CocApplication::where('status', 'Approved')
-            ->with('user')
+            ->with('applicant')
             ->orderBy('created_at', 'desc')
             ->get();
 
         $returned = CocApplication::where('status', 'Returned')
-            ->with('user')
+            ->with('applicant')
             ->orderBy('created_at', 'desc')
             ->get();
 
