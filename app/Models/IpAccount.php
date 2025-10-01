@@ -5,14 +5,14 @@ namespace App\Models;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\SoftDeletes;
-
+use Illuminate\Notifications\Notifiable; 
 use App\Models\IpApplicant;
 use App\Models\IpRecord;
-use App\Models\CocApplication; // ✅ Correct class name
+use App\Models\CocApplication; 
 
 class IpAccount extends Authenticatable
 {
-    use HasFactory, SoftDeletes;
+    use HasFactory, SoftDeletes, Notifiable;
 
     protected $table = 'ip_accounts';
 
@@ -34,9 +34,8 @@ class IpAccount extends Authenticatable
         'password',
         'status',
 
-        // New fields for document OCR
-        'document_path',      // path to uploaded document
-        'document_text',      // extracted OCR text
+        'document_path',   
+        'document_text',    
     ];
 
     // 🔹 Relationship to applications (IpApplicants table)
