@@ -246,9 +246,6 @@
                         <div class="form-actions">
                             <button type="submit" class="btn-submit">
                                 <span class="btn-text">Next Step</span>
-                                <span class="btn-loading d-none">
-                                    <i class="fas fa-spinner fa-spin"></i> Processing...
-                                </span>
                             </button>
                         </div>
                     </form>
