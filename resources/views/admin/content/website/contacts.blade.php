@@ -1265,7 +1265,7 @@
         <!-- Logo Column -->
         <div class="footer-logo">
         <h3>NCIP NEPO</h3>
-        <img src="../assets/images/IP_logo.jpg" alt="NCIP NEPO Logo">
+        <img src="{{ asset('content/IP_logo.jpg') }}" alt="NCIP NEPO Logo" />
         </div>
     </div>
 
