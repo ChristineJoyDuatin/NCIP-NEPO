@@ -13,13 +13,71 @@ use Carbon\Carbon;
 class IpRecordController extends Controller
 {
     // -------------------- Listing IP Records --------------------
-    public function index(Request $request)
-    {
-        // AJAX search endpoint
-        if ($request->ajax()) {
-            return $this->ajaxSearch($request);
-        }
+  // -------------------- Listing IP Records --------------------
+public function index(Request $request)
+{
+    // AJAX search endpoint
+    if ($request->ajax()) {
+        return $this->ajaxSearch($request);
+    }
 
+    $query = IpRecord::query();
+
+    // Search filter
+    if ($request->filled('search')) {
+        $search = $request->search;
+        $query->where(function ($q) use ($search) {
+            $q->where('first_name', 'like', '%' . $search . '%')
+              ->orWhere('last_name', 'like', '%' . $search . '%')
+              ->orWhereRaw("CONCAT(first_name, ' ', last_name) LIKE ?", ['%' . $search . '%'])
+              ->orWhere('barangay', 'like', '%' . $search . '%')
+              ->orWhere('municipality', 'like', '%' . $search . '%')
+              ->orWhere('ip_group', 'like', '%' . $search . '%');
+        });
+    }
+
+    // Municipality filter
+    if ($request->filled('municipality') && $request->municipality !== '') {
+        $query->where('municipality', $request->municipality);
+    }
+
+    // IP Group filter
+    if ($request->filled('ip_group') && $request->ip_group !== '') {
+        $query->where('ip_group', $request->ip_group);
+    }
+
+    // ✅ FIXED: Flexible Date filters - Month only, Year only, or Both
+    if ($request->filled('month') && $request->month !== '' && $request->filled('year') && $request->year !== '') {
+        // Both month and year selected
+        $query->whereYear('census_date', $request->year)
+              ->whereMonth('census_date', $request->month);
+    } elseif ($request->filled('year') && $request->year !== '') {
+        // Year only selected - show all months in that year
+        $query->whereYear('census_date', $request->year);
+    } elseif ($request->filled('month') && $request->month !== '') {
+        // Month only selected - show that month in any year
+        $query->whereMonth('census_date', $request->month);
+    }
+
+    $records = $query->orderBy('created_at', 'desc')->paginate(10);
+    
+    $municipalities = IpRecord::select('municipality')->distinct()->whereNotNull('municipality')->orderBy('municipality')->pluck('municipality');
+    $ipGroups = IpRecord::select('ip_group')->distinct()->whereNotNull('ip_group')->orderBy('ip_group')->pluck('ip_group');
+
+    // Get years for filter dropdown
+    $years = IpRecord::selectRaw('YEAR(census_date) as year')
+        ->distinct()
+        ->whereNotNull('census_date')
+        ->orderBy('year', 'desc')
+        ->pluck('year');
+
+    return view('admin.ip_records.index', compact('records', 'municipalities', 'ipGroups', 'years'));
+}
+
+// -------------------- AJAX Search --------------------
+private function ajaxSearch(Request $request)
+{
+    try {
         $query = IpRecord::query();
 
         // Search filter
@@ -45,74 +103,27 @@ class IpRecordController extends Controller
             $query->where('ip_group', $request->ip_group);
         }
 
-        // ✅ FIXED: Date filters - Simple and reliable
+        // ✅ FIXED: Flexible Date filters for AJAX
         if ($request->filled('month') && $request->month !== '' && $request->filled('year') && $request->year !== '') {
+            // Both month and year selected
             $query->whereYear('census_date', $request->year)
                   ->whereMonth('census_date', $request->month);
         } elseif ($request->filled('year') && $request->year !== '') {
+            // Year only selected - show all months in that year
             $query->whereYear('census_date', $request->year);
+        } elseif ($request->filled('month') && $request->month !== '') {
+            // Month only selected - show that month in any year
+            $query->whereMonth('census_date', $request->month);
         }
 
         $records = $query->orderBy('created_at', 'desc')->paginate(10);
-        
-        $municipalities = IpRecord::select('municipality')->distinct()->whereNotNull('municipality')->orderBy('municipality')->pluck('municipality');
-        $ipGroups = IpRecord::select('ip_group')->distinct()->whereNotNull('ip_group')->orderBy('ip_group')->pluck('ip_group');
 
-        // Get years for filter dropdown
-        $years = IpRecord::selectRaw('YEAR(census_date) as year')
-            ->distinct()
-            ->whereNotNull('census_date')
-            ->orderBy('year', 'desc')
-            ->pluck('year');
-
-        return view('admin.ip_records.index', compact('records', 'municipalities', 'ipGroups', 'years'));
+        return view('admin.ip_records.partials.table', compact('records'))->render();
+    } catch (\Exception $e) {
+        \Log::error('AJAX Search Error: ' . $e->getMessage());
+        return response()->json(['error' => 'Search failed'], 500);
     }
-
-    // -------------------- AJAX Search --------------------
-    private function ajaxSearch(Request $request)
-    {
-        try {
-            $query = IpRecord::query();
-
-            // Search filter
-            if ($request->filled('search')) {
-                $search = $request->search;
-                $query->where(function ($q) use ($search) {
-                    $q->where('first_name', 'like', '%' . $search . '%')
-                      ->orWhere('last_name', 'like', '%' . $search . '%')
-                      ->orWhereRaw("CONCAT(first_name, ' ', last_name) LIKE ?", ['%' . $search . '%'])
-                      ->orWhere('barangay', 'like', '%' . $search . '%')
-                      ->orWhere('municipality', 'like', '%' . $search . '%')
-                      ->orWhere('ip_group', 'like', '%' . $search . '%');
-                });
-            }
-
-            // Municipality filter
-            if ($request->filled('municipality') && $request->municipality !== '') {
-                $query->where('municipality', $request->municipality);
-            }
-
-            // IP Group filter
-            if ($request->filled('ip_group') && $request->ip_group !== '') {
-                $query->where('ip_group', $request->ip_group);
-            }
-
-            // ✅ FIXED: Date filters for AJAX
-            if ($request->filled('month') && $request->month !== '' && $request->filled('year') && $request->year !== '') {
-                $query->whereYear('census_date', $request->year)
-                      ->whereMonth('census_date', $request->month);
-            } elseif ($request->filled('year') && $request->year !== '') {
-                $query->whereYear('census_date', $request->year);
-            }
-
-            $records = $query->orderBy('created_at', 'desc')->paginate(10);
-
-            return view('admin.ip_records.partials.table', compact('records'))->render();
-        } catch (\Exception $e) {
-            \Log::error('AJAX Search Error: ' . $e->getMessage());
-            return response()->json(['error' => 'Search failed'], 500);
-        }
-    }
+}
 
     // -------------------- Archive / Soft Delete --------------------
     public function archive($id)
@@ -200,93 +211,98 @@ class IpRecordController extends Controller
     }
 
     // -------------------- Download CSV --------------------
-    public function download(Request $request)
-    {
-        $query = IpRecord::query();
+   public function download(Request $request)
+{
+    $query = IpRecord::query();
 
-        // Search filter
-        if ($request->filled('search')) {
-            $search = $request->search;
-            $query->where(function ($q) use ($search) {
-                $q->where('first_name', 'like', '%' . $search . '%')
-                  ->orWhere('last_name', 'like', '%' . $search . '%')
-                  ->orWhereRaw("CONCAT(first_name, ' ', last_name) LIKE ?", ['%' . $search . '%']);
-            });
-        }
-
-        // Municipality filter
-        if ($request->filled('municipality') && $request->municipality !== '') {
-            $query->where('municipality', $request->municipality);
-        }
-
-        // IP Group filter
-        if ($request->filled('ip_group') && $request->ip_group !== '') {
-            $query->where('ip_group', $request->ip_group);
-        }
-
-        // ✅ FIXED: Date filters for download
-        if ($request->filled('month') && $request->month !== '' && $request->filled('year') && $request->year !== '') {
-            $query->whereYear('census_date', $request->year)
-                  ->whereMonth('census_date', $request->month);
-        } elseif ($request->filled('year') && $request->year !== '') {
-            $query->whereYear('census_date', $request->year);
-        }
-
-        $records = $query->orderBy('created_at', 'desc')->get();
-
-        $filename = "ip_records_export_" . date('Y-m-d') . ".csv";
-        $headers = [
-            "Content-type" => "text/csv",
-            "Content-Disposition" => "attachment; filename=$filename",
-            "Pragma" => "no-cache",
-            "Cache-Control" => "must-revalidate, post-check=0, pre-check=0",
-            "Expires" => "0"
-        ];
-
-        $callback = function () use ($records) {
-            $file = fopen('php://output', 'w');
-            
-            // Add BOM for UTF-8
-            fwrite($file, "\xEF\xBB\xBF");
-            
-            fputcsv($file, [
-                'First Name', 'Last Name', 'Sex', 'IP Group',
-                'Birth Date', 'Origin Province', 'Origin Municipality', 'Origin Barangay',
-                'Province', 'Municipality', 'Barangay', 'Census Date',
-                'Civil Status', 'Religion', 'NCIP Number', 'Occupation',
-                'Income', 'PWD', 'Educational Level', 'Degree'
-            ]);
-
-            foreach ($records as $row) {
-                fputcsv($file, [
-                    $row->first_name,
-                    $row->last_name,
-                    $row->sex,
-                    $row->ip_group,
-                    $row->birth_date ? $row->birth_date->format('Y-m-d') : '',
-                    $row->origin_province,
-                    $row->origin_municipality,
-                    $row->origin_barangay,
-                    $row->province,
-                    $row->municipality,
-                    $row->barangay,
-                    $row->census_date ? $row->census_date->format('Y-m-d') : '',
-                    $row->civil_status,
-                    $row->religion,
-                    $row->ncip_number,
-                    $row->occupation,
-                    $row->income,
-                    $row->pwd,
-                    $row->educational_level,
-                    $row->degree
-                ]);
-            }
-
-            fclose($file);
-        };
-
-        return Response::stream($callback, 200, $headers);
+    // Search filter
+    if ($request->filled('search')) {
+        $search = $request->search;
+        $query->where(function ($q) use ($search) {
+            $q->where('first_name', 'like', '%' . $search . '%')
+              ->orWhere('last_name', 'like', '%' . $search . '%')
+              ->orWhereRaw("CONCAT(first_name, ' ', last_name) LIKE ?", ['%' . $search . '%']);
+        });
     }
+
+    // Municipality filter
+    if ($request->filled('municipality') && $request->municipality !== '') {
+        $query->where('municipality', $request->municipality);
+    }
+
+    // IP Group filter
+    if ($request->filled('ip_group') && $request->ip_group !== '') {
+        $query->where('ip_group', $request->ip_group);
+    }
+
+    // ✅ FIXED: Flexible Date filters for download
+    if ($request->filled('month') && $request->month !== '' && $request->filled('year') && $request->year !== '') {
+        // Both month and year selected
+        $query->whereYear('census_date', $request->year)
+              ->whereMonth('census_date', $request->month);
+    } elseif ($request->filled('year') && $request->year !== '') {
+        // Year only selected - show all months in that year
+        $query->whereYear('census_date', $request->year);
+    } elseif ($request->filled('month') && $request->month !== '') {
+        // Month only selected - show that month in any year
+        $query->whereMonth('census_date', $request->month);
+    }
+
+    $records = $query->orderBy('created_at', 'desc')->get();
+
+    $filename = "ip_records_export_" . date('Y-m-d') . ".csv";
+    $headers = [
+        "Content-type" => "text/csv",
+        "Content-Disposition" => "attachment; filename=$filename",
+        "Pragma" => "no-cache",
+        "Cache-Control" => "must-revalidate, post-check=0, pre-check=0",
+        "Expires" => "0"
+    ];
+
+    $callback = function () use ($records) {
+        $file = fopen('php://output', 'w');
+        
+        // Add BOM for UTF-8
+        fwrite($file, "\xEF\xBB\xBF");
+        
+        fputcsv($file, [
+            'First Name', 'Last Name', 'Sex', 'IP Group',
+            'Birth Date', 'Origin Province', 'Origin Municipality', 'Origin Barangay',
+            'Province', 'Municipality', 'Barangay', 'Census Date',
+            'Civil Status', 'Religion', 'NCIP Number', 'Occupation',
+            'Income', 'PWD', 'Educational Level', 'Degree'
+        ]);
+
+        foreach ($records as $row) {
+            fputcsv($file, [
+                $row->first_name,
+                $row->last_name,
+                $row->sex,
+                $row->ip_group,
+                $row->birth_date ? $row->birth_date->format('Y-m-d') : '',
+                $row->origin_province,
+                $row->origin_municipality,
+                $row->origin_barangay,
+                $row->province,
+                $row->municipality,
+                $row->barangay,
+                $row->census_date ? $row->census_date->format('Y-m-d') : '',
+                $row->civil_status,
+                $row->religion,
+                $row->ncip_number,
+                $row->occupation,
+                $row->income,
+                $row->pwd,
+                $row->educational_level,
+                $row->degree
+            ]);
+        }
+
+        fclose($file);
+    };
+
+    return Response::stream($callback, 200, $headers);
+}
 
     public function transaction($id)
     {
