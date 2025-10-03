@@ -881,13 +881,13 @@ public function showResubmit(CocApplication $application, $step = null)
 ]);
 }
     
-private function canAccessForms($application)
+private function canAccessStep($application, $step)
 {
-    // 👉 Kapag wala pang application → allow
+    // 👉 Walang record → new application
     if (!$application) return true;
 
-    // 👉 Kung FULLY approved na ang last (parehong approved)
-    //     ibig sabihin, tapos na at pwede gumawa ng panibago
+    // 👉 Fully approved last application → treat as new (pwede ulit magsimula)
+    // ITO ANG BAGO: Kapag fully approved, papayagan na mag-access ng steps
     if ($application->status === 'Approved' && $application->coc_status === 'Approved') {
         return true;
     }
@@ -898,17 +898,27 @@ private function canAccessForms($application)
         return false;
     }
 
-    // ✅ Allow kung draft, returned, o pending
-    if (in_array($application->status, ['Draft', 'Returned', 'Pending'])) {
+    // ✅ Allow kung draft o pending
+    if (in_array($application->status, ['Draft', 'Pending'])) {
         return true;
     }
 
-    // ❌ Block kung rejected (hindi pa pinapayagang gumawa ng bago)
-    if ($application->status === 'Rejected') {
+    // ✅ Allow specific returned steps
+    if ($application->status === 'Returned') {
+        if ($application->index_status === 'returned' && in_array($step, [1,2])) {
+            return true;
+        }
+        if ($application->genealogy_status === 'returned' && in_array($step, [3,4])) {
+            return true;
+        }
+        if ($application->documents_status === 'returned' && $step === 5) {
+            return true;
+        }
+
         return false;
     }
 
-    // fallback
+    // ❌ Default: block
     return false;
 }
 
