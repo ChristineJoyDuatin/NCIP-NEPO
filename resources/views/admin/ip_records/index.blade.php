@@ -239,16 +239,25 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     }
 
-    function updateResultsCount() {
-        const rows = tableContainer.querySelectorAll('tbody tr');
-        const hasNoRecords = tableContainer.querySelector('.text-muted') !== null;
-        
-        if (hasNoRecords || rows.length === 0) {
-            document.getElementById('resultsCount').innerHTML = '<p class="text-muted small">No records found</p>';
+   function updateResultsCount() {
+    const rows = tableContainer.querySelectorAll('tbody tr');
+    const hasNoRecordsMessage = tableContainer.querySelector('td.text-center') !== null;
+    const hasRecords = rows.length > 0 && !hasNoRecordsMessage;
+    
+    console.log('📊 Results count - Rows:', rows.length, 'Has records:', hasRecords);
+    
+    if (hasRecords) {
+        // Get the actual count from the pagination info if available
+        const paginationInfo = tableContainer.querySelector('.pagination-container .text-muted');
+        if (paginationInfo) {
+            document.getElementById('resultsCount').innerHTML = `<p class="text-muted small">${paginationInfo.textContent}</p>`;
         } else {
             document.getElementById('resultsCount').innerHTML = `<p class="text-muted small">Showing ${rows.length} record(s)</p>`;
         }
+    } else {
+        document.getElementById('resultsCount').innerHTML = '<p class="text-muted small">No records found</p>';
     }
+}
 
     searchInput.addEventListener('input', function() {
         const query = this.value.trim();
