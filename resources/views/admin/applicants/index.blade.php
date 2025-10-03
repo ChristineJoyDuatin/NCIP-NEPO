@@ -87,6 +87,8 @@
                     <th class="text-center">Date of Application</th>
                     <th class="text-center">IP Group</th>
                     <th class="text-center">Endorsement</th>
+                    <th class="text-center">Purpose</th> {{-- NEW --}}
+                    <th class="text-center">Address</th> {{-- NEW --}}
                     <th class="text-center">COC Status</th>
                     <th class="text-center pe-4">Action</th>
                 </tr>
@@ -97,9 +99,8 @@
                         <td class="text-start ps-4">
                             <div class="d-flex align-items-center">
                                 <div class="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center me-3" style="width: 40px; height: 40px; font-weight: 600;">
-                                        {{ strtoupper(substr($coc->applicant->first_name, 0, 1)) }}{{ strtoupper(substr($coc->applicant->last_name, 0, 1)) }}
-                                    </div>
-
+                                    {{ strtoupper(substr($coc->applicant->first_name, 0, 1)) }}{{ strtoupper(substr($coc->applicant->last_name, 0, 1)) }}
+                                </div>
                                 <div>
                                     <div class="fw-semibold">{{ $coc->applicant->first_name }} {{ $coc->applicant->last_name }}</div>
                                     <small class="text-muted">{{ $coc->applicant->email ?? '-' }}</small>
@@ -122,6 +123,12 @@
                             @endif
                         </td>
                         <td class="text-center">
+                            {{ $coc->purpose ?? '-' }}
+                        </td>
+                        <td class="text-center">
+                            {{ $coc->applicant->address ?? '-' }}
+                        </td>
+                        <td class="text-center">
                             @if($coc->coc_status === 'Approved')
                                 <span class="badge bg-success rounded-pill px-3 py-2">Approved</span>
                             @elseif($coc->coc_status === 'Returned')
@@ -132,7 +139,7 @@
                                 <span class="badge bg-secondary rounded-pill px-3 py-2">{{ $coc->coc_status }}</span>
                             @endif
                         </td>
-                        <td class="text-center pe-4">
+                                    <td class="text-center pe-4">
                             <div class="dropdown">
                                 <button class="btn btn-sm btn-light border rounded-circle" data-bs-toggle="dropdown">
                                     <i class="fas fa-ellipsis-v"></i>
@@ -408,6 +415,8 @@ function updateTable(applicants, pagination) {
         const email = coc.email || coc.applicant?.email || '-';
         const tribe = coc.tribe || coc.applicant?.tribe || '-';
         const initials = (firstName.charAt(0) + lastName.charAt(0)).toUpperCase() || '--';
+        const purpose = coc.purpose || '-';
+        const address = coc.address || coc.applicant?.address || '-';
         
         html += `
             <tr class="applicant-row">
@@ -432,6 +441,8 @@ function updateTable(applicants, pagination) {
                 <td class="text-center">
                     ${classificationBadges}
                 </td>
+                <td class="text-center">${purpose}</td>
+                <td class="text-center">${address}</td>
                 <td class="text-center">
                     ${statusBadge}
                 </td>
