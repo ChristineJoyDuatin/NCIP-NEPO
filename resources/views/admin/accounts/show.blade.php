@@ -99,31 +99,6 @@
                         </div>
                     </div>
                 </div>
-
-                <div class="card shadow-sm">
-                    <div class="card-body p-4">
-                        <h6 class="fw-bold mb-3 pb-2 border-bottom">Account Actions</h6>
-                        
-                        <div class="d-flex flex-wrap gap-2">
-                            <a href="{{ route('admin.accounts.edit', $account->id) }}" class="btn btn-primary">
-                                <i class="fas fa-edit me-1"></i> Edit Account
-                            </a>
-                            <form action="{{ route('admin.accounts.destroy', $account->id) }}" method="POST" class="d-inline">
-                                @csrf
-                                @method('DELETE')
-                                <button type="submit" class="btn btn-outline-danger"
-                                        onclick="return confirm('Are you sure you want to archive this account?')">
-                                    <i class="fas fa-archive me-1"></i> Archive Account
-                                </button>
-                            </form>
-                        </div>
-
-                        <div class="mt-3 pt-3 border-top">
-                            <small class="text-muted d-block mb-1 text-uppercase" style="font-size: 0.7rem; font-weight: 600; letter-spacing: 0.5px;">Last Updated</small>
-                            <p class="mb-0">{{ $account->updated_at->format('M d, Y \a\t h:i A') }}</p>
-                        </div>
-                    </div>
-                </div>
             </div>
         </div>
     </div>
