@@ -32,8 +32,9 @@ class ApplicantRegistration extends Model
     ];
 public function ipAccount()
 {
-    return $this->hasOne(IpAccount::class, 'email', 'email');
+    return $this->belongsTo(IpAccount::class, 'ip_account_id', 'id');
 }
+
 
 public function latestCocApplication()
 {
