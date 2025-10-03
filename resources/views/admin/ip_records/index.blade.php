@@ -220,22 +220,25 @@ document.addEventListener('DOMContentLoaded', function() {
     // AJAX Search function
     function performSearch() {
         const formData = new FormData(filterForm);
+        const params = new URLSearchParams(formData);
         
         // Show loading spinner
         loadingSpinner.style.display = 'block';
         tableContainer.style.opacity = '0.6';
         
-        fetch('{{ route("ip_records.index") }}?ajax=1', {
+        // Add AJAX parameter to URL
+        const url = '{{ route("ip_records.index") }}?ajax=1&' + params.toString();
+        
+        fetch(url, {
             method: 'GET',
             headers: {
                 'X-Requested-With': 'XMLHttpRequest',
                 'Accept': 'text/html',
             },
-            body: new URLSearchParams(formData)
         })
         .then(response => {
             if (!response.ok) {
-                throw new Error('Network response was not ok');
+                throw new Error('Network response was not ok: ' + response.status);
             }
             return response.text();
         })
@@ -251,18 +254,26 @@ document.addEventListener('DOMContentLoaded', function() {
             console.error('Error:', error);
             loadingSpinner.style.display = 'none';
             tableContainer.style.opacity = '1';
-            tableContainer.innerHTML = '<div class="alert alert-danger">Error loading results. Please try again.</div>';
+            tableContainer.innerHTML = `
+                <div class="alert alert-danger m-3">
+                    <i class="fas fa-exclamation-triangle me-2"></i>
+                    Error loading results. Please try refreshing the page.
+                    <br><small>${error.message}</small>
+                </div>
+            `;
         });
     }
 
     // Update results count
     function updateResultsCount() {
         const rows = tableContainer.querySelectorAll('tbody tr');
-        const resultText = rows.length > 0 ? 
-            `Showing ${rows.length} record(s)` : 
-            'No records found';
+        const hasNoRecords = tableContainer.querySelector('.text-muted') !== null;
         
-        document.getElementById('resultsCount').innerHTML = `<p class="text-muted small">${resultText}</p>`;
+        if (hasNoRecords || rows.length === 0) {
+            document.getElementById('resultsCount').innerHTML = '<p class="text-muted small">No records found</p>';
+        } else {
+            document.getElementById('resultsCount').innerHTML = `<p class="text-muted small">Showing ${rows.length} record(s)</p>`;
+        }
     }
 
     // Real-time search with debouncing
@@ -303,7 +314,7 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     });
 
-    // Form submit handler
+    // Form submit handler - prevent default and use AJAX
     filterForm.addEventListener('submit', function(e) {
         e.preventDefault();
         performSearch();
