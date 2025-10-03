@@ -15,29 +15,31 @@ class IpRecordController extends Controller
     // -------------------- Listing IP Records --------------------
     public function index(Request $request)
     {
-        $query = IpRecord::query();
-
         // AJAX search endpoint
         if ($request->ajax()) {
             return $this->ajaxSearch($request);
         }
 
-        // Regular filtering for page load
+        $query = IpRecord::query();
+
         if ($request->filled('search')) {
-            $search = strtolower($request->search);
+            $search = $request->search;
             $query->where(function ($q) use ($search) {
-                $q->whereRaw('LOWER(first_name) LIKE ?', ['%' . $search . '%'])
-                  ->orWhereRaw('LOWER(last_name) LIKE ?', ['%' . $search . '%'])
-                  ->orWhereRaw("LOWER(CONCAT(first_name, ' ', last_name)) LIKE ?", ['%' . $search . '%']);
+                $q->where('first_name', 'like', '%' . $search . '%')
+                  ->orWhere('last_name', 'like', '%' . $search . '%')
+                  ->orWhereRaw("CONCAT(first_name, ' ', last_name) LIKE ?", ['%' . $search . '%'])
+                  ->orWhere('barangay', 'like', '%' . $search . '%')
+                  ->orWhere('municipality', 'like', '%' . $search . '%')
+                  ->orWhere('ip_group', 'like', '%' . $search . '%');
             });
         }
 
         if ($request->filled('municipality')) {
-            $query->whereRaw('LOWER(municipality) = ?', [strtolower($request->municipality)]);
+            $query->where('municipality', $request->municipality);
         }
 
         if ($request->filled('ip_group')) {
-            $query->whereRaw('LOWER(ip_group) = ?', [strtolower($request->ip_group)]);
+            $query->where('ip_group', $request->ip_group);
         }
 
         // Date filters
@@ -48,7 +50,7 @@ class IpRecordController extends Controller
             $query->whereYear('census_date', $request->year);
         }
 
-        $records = $query->paginate(10);
+        $records = $query->orderBy('first_name')->paginate(10);
         $municipalities = IpRecord::select('municipality')->distinct()->whereNotNull('municipality')->orderBy('municipality')->pluck('municipality');
         $ipGroups = IpRecord::select('ip_group')->distinct()->whereNotNull('ip_group')->orderBy('ip_group')->pluck('ip_group');
 
@@ -68,23 +70,23 @@ class IpRecordController extends Controller
         $query = IpRecord::query();
 
         if ($request->filled('search')) {
-            $search = strtolower($request->search);
+            $search = $request->search;
             $query->where(function ($q) use ($search) {
-                $q->whereRaw('LOWER(first_name) LIKE ?', ['%' . $search . '%'])
-                  ->orWhereRaw('LOWER(last_name) LIKE ?', ['%' . $search . '%'])
-                  ->orWhereRaw("LOWER(CONCAT(first_name, ' ', last_name)) LIKE ?", ['%' . $search . '%'])
-                  ->orWhereRaw('LOWER(barangay) LIKE ?', ['%' . $search . '%'])
-                  ->orWhereRaw('LOWER(municipality) LIKE ?', ['%' . $search . '%'])
-                  ->orWhereRaw('LOWER(ip_group) LIKE ?', ['%' . $search . '%']);
+                $q->where('first_name', 'like', '%' . $search . '%')
+                  ->orWhere('last_name', 'like', '%' . $search . '%')
+                  ->orWhereRaw("CONCAT(first_name, ' ', last_name) LIKE ?", ['%' . $search . '%'])
+                  ->orWhere('barangay', 'like', '%' . $search . '%')
+                  ->orWhere('municipality', 'like', '%' . $search . '%')
+                  ->orWhere('ip_group', 'like', '%' . $search . '%');
             });
         }
 
         if ($request->filled('municipality')) {
-            $query->whereRaw('LOWER(municipality) = ?', [strtolower($request->municipality)]);
+            $query->where('municipality', $request->municipality);
         }
 
         if ($request->filled('ip_group')) {
-            $query->whereRaw('LOWER(ip_group) = ?', [strtolower($request->ip_group)]);
+            $query->where('ip_group', $request->ip_group);
         }
 
         // Date filters for AJAX
@@ -95,12 +97,89 @@ class IpRecordController extends Controller
             $query->whereYear('census_date', $request->year);
         }
 
-        $records = $query->paginate(10);
+        $records = $query->orderBy('first_name')->paginate(10);
 
         return view('admin.ip_records.partials.table', compact('records'))->render();
     }
 
-    // ... (rest of your existing methods remain the same)
+    // -------------------- Archive / Soft Delete --------------------
+    public function archive($id)
+    {
+        $record = IpRecord::findOrFail($id);
+        $record->delete(); // Soft delete
+
+        return redirect()->route('admin.archive.ip_records')
+            ->with('success', 'IP Record archived successfully.');
+    }
+
+    // -------------------- Restore Archived Record --------------------
+    public function restore($id)
+    {
+        $record = IpRecord::onlyTrashed()->findOrFail($id);
+        $record->restore();
+
+        return redirect()->route('admin.archive.ip_records')
+            ->with('success', 'IP Record restored successfully.');
+    }
+
+    // -------------------- View All Archived Records --------------------
+    public function archivedRecords()
+    {
+        $records = IpRecord::onlyTrashed()->paginate(10);
+        $staffAdminAccounts = User::onlyTrashed()
+                                  ->whereIn('role', ['admin','staff'])
+                                  ->paginate(10, ['*'], 'staffAdminPage');
+        $ipAccounts = IpAccount::onlyTrashed()->paginate(10, ['*'], 'ipPage');
+
+        return view('admin.accounts.archive', compact('records', 'staffAdminAccounts', 'ipAccounts'));
+    }
+
+    // -------------------- CRUD Methods --------------------
+    public function create()
+    {
+        return view('admin.ip_records.create');
+    }
+
+    public function store(Request $request)
+    {
+        $validated = $this->validateRecord($request);
+
+        if ($request->hasFile('image')) {
+            $filename = time() . '_' . $request->file('image')->getClientOriginalName();
+            $validated['image'] = $request->file('image')->storeAs('uploads/images', $filename, 'public');
+        }
+
+        $validated['name'] = $validated['first_name'] . ' ' . $validated['last_name'];
+
+        IpRecord::create($validated);
+
+        return redirect()->route('ip_records.index')->with('success', 'IP Record added successfully.');
+    }
+
+    public function update(Request $request, $id)
+    {
+        $record = IpRecord::findOrFail($id);
+        $validated = $this->validateRecord($request);
+
+        if ($request->hasFile('image')) {
+            $filename = time() . '_' . $request->file('image')->getClientOriginalName();
+            $validated['image'] = $request->file('image')->storeAs('uploads/images', $filename, 'public');
+        }
+
+        $validated['name'] = $validated['first_name'] . ' ' . $validated['last_name'];
+
+        $record->update($validated);
+
+        return redirect()->route('ip_records.index')->with('success', 'IP Record updated successfully.');
+    }
+
+    public function destroy($id)
+    {
+        $record = IpRecord::findOrFail($id);
+        $record->delete(); // Soft delete
+
+        return redirect()->route('ip_records.index')->with('success', 'IP Record moved to archive.');
+    }
 
     // -------------------- Download CSV --------------------
     public function download(Request $request)
@@ -108,20 +187,20 @@ class IpRecordController extends Controller
         $query = IpRecord::query();
 
         if ($request->filled('search')) {
-            $search = strtolower($request->search);
+            $search = $request->search;
             $query->where(function ($q) use ($search) {
-                $q->whereRaw('LOWER(first_name) LIKE ?', ['%' . $search . '%'])
-                  ->orWhereRaw('LOWER(last_name) LIKE ?', ['%' . $search . '%'])
-                  ->orWhereRaw("LOWER(CONCAT(first_name, ' ', last_name)) LIKE ?", ['%' . $search . '%']);
+                $q->where('first_name', 'like', '%' . $search . '%')
+                  ->orWhere('last_name', 'like', '%' . $search . '%')
+                  ->orWhereRaw("CONCAT(first_name, ' ', last_name) LIKE ?", ['%' . $search . '%']);
             });
         }
 
         if ($request->filled('municipality')) {
-            $query->whereRaw('LOWER(municipality) = ?', [strtolower($request->municipality)]);
+            $query->where('municipality', $request->municipality);
         }
 
         if ($request->filled('ip_group')) {
-            $query->whereRaw('LOWER(ip_group) = ?', [strtolower($request->ip_group)]);
+            $query->where('ip_group', $request->ip_group);
         }
 
         // Date filters for download
@@ -134,14 +213,21 @@ class IpRecordController extends Controller
 
         $records = $query->get();
 
-        $filename = "ip_records_export.csv";
+        $filename = "ip_records_export_" . date('Y-m-d') . ".csv";
         $headers = [
             "Content-type" => "text/csv",
             "Content-Disposition" => "attachment; filename=$filename",
+            "Pragma" => "no-cache",
+            "Cache-Control" => "must-revalidate, post-check=0, pre-check=0",
+            "Expires" => "0"
         ];
 
         $callback = function () use ($records) {
             $file = fopen('php://output', 'w');
+            
+            // Add BOM for UTF-8
+            fwrite($file, "\xEF\xBB\xBF");
+            
             fputcsv($file, [
                 'First Name', 'Last Name', 'Sex', 'IP Group',
                 'Birth Date', 'Origin Province', 'Origin Municipality', 'Origin Barangay',
@@ -181,5 +267,82 @@ class IpRecordController extends Controller
         return Response::stream($callback, 200, $headers);
     }
 
-    // ... (rest of your existing methods remain the same)
+    public function transaction($id)
+    {
+        $record = IpRecord::findOrFail($id);
+        return view('admin.ip_records.transaction', compact('record'));
+    }
+
+    public function show($id)
+    {
+        $record = IpRecord::findOrFail($id);
+        return view('admin.ip_records.show', compact('record'));
+    }
+
+    // -------------------- CERTIFICATE METHODS --------------------
+    public function showCertificate($id)
+    {
+        $record = IpRecord::findOrFail($id);
+        return view('admin.ip_records.certificate', compact('record'));
+    }
+    
+    public function printCertificate($id)
+    {
+        $record = IpRecord::findOrFail($id);
+        
+        $pdf = Pdf::loadView('admin.ip_records.certificate_pdf', compact('record'));
+        $pdf->setPaper('A4', 'portrait');
+        
+        $filename = 'COC-' . $record->first_name . '-' . $record->last_name . '-' . date('Y-m-d') . '.pdf';
+        
+        return $pdf->download($filename);
+    }
+
+    // -------------------- Validation Helper --------------------
+    private function validateRecord(Request $request)
+    {
+        return $request->validate([
+            'first_name' => 'required|string|max:255',
+            'last_name' => 'required|string|max:255',
+            'sex' => 'required|string|max:10',
+            'ip_group' => 'required|string|max:100',
+            'birth_date' => 'required|date',
+            'origin_province' => 'nullable|string|max:100',
+            'origin_municipality' => 'nullable|string|max:100',
+            'origin_barangay' => 'nullable|string|max:100',
+            'census_date' => 'required|date',
+            'province' => 'required|string|max:100',
+            'municipality' => 'required|string|max:100',
+            'barangay' => 'required|string|max:100',
+            'civil_status' => 'required|string|max:50',
+            'religion' => 'required|string|max:100',
+            'ncip_number' => 'required|string|max:100',
+            'occupation' => 'required|string|max:100',
+            'income' => 'nullable|string|max:100',
+            'pwd' => 'nullable|string|max:100',
+            'educational_level' => 'required|string|max:50',
+            'degree' => 'nullable|string|max:100',
+            'image' => 'nullable|image|mimes:jpeg,png,jpg|max:2048',
+        ]);
+    }
+
+    public function formCertificate($id, Request $request)
+    {
+        $record = IpRecord::findOrFail($id);
+        
+        $pdf = Pdf::loadView('admin.ip_records.coc_template', compact('record'));
+        $pdf->setPaper('A4', 'portrait');
+        
+        // Generate filename with COC number format
+        $cocNumber = 'COC-R03-NUE-' . date('m-y', strtotime($record->created_at)) . '-' . str_pad($record->id, 4, '0', STR_PAD_LEFT);
+        $filename = $cocNumber . '.pdf';
+        
+        // Check if download is requested
+        if ($request->get('download') == '1') {
+            return $pdf->download($filename);
+        }
+        
+        // Default: stream for preview
+        return $pdf->stream($filename);
+    }
 }
