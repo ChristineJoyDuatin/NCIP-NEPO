@@ -64,7 +64,7 @@ public function coc()
 
     // ✅ 3. Draft → ipakita ang landing page para ma-continue
     if ($application->status === 'Draft') {
-        return view('applicant.coc_application');
+        return view('applicant.coc_application', compact('application'));
     }
 
     // ✅ 4. Returned → diretso sa unang returned step
@@ -82,9 +82,8 @@ public function coc()
     }
 
     // 🟩 Default fallback → landing page pa rin
-    return view('applicant.coc_application');
+    return view('applicant.coc_application', compact('application'));
 }
-
 
 
 
