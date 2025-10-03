@@ -117,22 +117,19 @@ public function showCocFormStep1()
 {
     $user = Auth::guard('applicant')->user();
     
-    // Kunin muna ang session data, kung wala, try ang latest application
+    // Kunin ang current application
+    $application = CocApplication::where('user_id', $user->id)
+        ->whereIn('status', ['Draft', 'Returned'])
+        ->latest()
+        ->first();
+    
+    // Kunin ang session data
     $step1 = session('coc_step1', []);
     
-    // Kung walang session data, check kung may existing draft application
-    if (empty($step1)) {
-        $application = CocApplication::where('user_id', $user->id)
-            ->whereIn('status', ['Draft', 'Returned'])
-            ->latest()
-            ->first();
-        
-        if ($application && $application->step1) {
-            $step1 = json_decode($application->step1, true);
-            session(['coc_step1' => $step1]);
-        }
-    } else {
-        $application = CocApplication::where('user_id', $user->id)->latest()->first();
+    // Kung walang session data pero may application, gamitin ang application data
+    if (empty($step1) && $application && $application->step1) {
+        $step1 = json_decode($application->step1, true);
+        session(['coc_step1' => $step1]);
     }
 
     $remarks = $application ? json_decode($application->remarks, true) : [];
@@ -879,49 +876,7 @@ public function showResubmit(CocApplication $application, $step = null)
     'user'          => $user,   // <- idagdag ito
 ]);
 }
-    
-private function canAccessStep($application, $step)
-{
-    // 👉 Walang record → new application
-    if (!$application) return true;
-
-    // 👉 Fully approved last application → treat as new (pwede ulit magsimula)
-    // ITO ANG BAGO: Kapag fully approved, papayagan na mag-access ng steps
-    if ($application->status === 'Approved' && $application->coc_status === 'Approved') {
-        return true;
-    }
-
-    // ❌ Block kung nasa review/approval
-    if (in_array($application->status, ['Under Review', 'Admin Approval']) ||
-        in_array($application->coc_status, ['Under Review', 'Admin Approval'])) {
-        return false;
-    }
-
-    // ✅ Allow kung draft o pending
-    if (in_array($application->status, ['Draft', 'Pending'])) {
-        return true;
-    }
-
-    // ✅ Allow specific returned steps
-    if ($application->status === 'Returned') {
-        if ($application->index_status === 'returned' && in_array($step, [1,2])) {
-            return true;
-        }
-        if ($application->genealogy_status === 'returned' && in_array($step, [3,4])) {
-            return true;
-        }
-        if ($application->documents_status === 'returned' && $step === 5) {
-            return true;
-        }
-
-        return false;
-    }
-
-    // ❌ Default: block
-    return false;
-}
-
-
+ // I-DELETE ang isang duplicate - panatilihin ito:
 private function canAccessStep($application, $step)
 {
     // 👉 Walang record → new application
@@ -961,8 +916,36 @@ private function canAccessStep($application, $step)
     // ❌ Default: block
     return false;
 }
+    private function canAccessForms($application)
+{
+    // 👉 Kapag wala pang application → allow
+    if (!$application) return true;
 
+    // 👉 Kung FULLY approved na ang last (parehong approved)
+    //     ibig sabihin, tapos na at pwede gumawa ng panibago
+    if ($application->status === 'Approved' && $application->coc_status === 'Approved') {
+        return true;
+    }
 
+    // ❌ Block kung nasa review/approval
+    if (in_array($application->status, ['Under Review', 'Admin Approval']) ||
+        in_array($application->coc_status, ['Under Review', 'Admin Approval'])) {
+        return false;
+    }
+
+    // ✅ Allow kung draft, returned, o pending
+    if (in_array($application->status, ['Draft', 'Returned', 'Pending'])) {
+        return true;
+    }
+
+    // ❌ Block kung rejected (hindi pa pinapayagang gumawa ng bago)
+    if ($application->status === 'Rejected') {
+        return false;
+    }
+
+    // fallback
+    return false;
+}
 public function resubmitFinal(Request $request, $id)
 {
     $user = Auth::guard('applicant')->user();
@@ -1011,12 +994,21 @@ public function startNewApplicationWithOldData()
 {
     $user = Auth::guard('applicant')->user();
     
-    // Kunin ang last approved application mula sa session
+    // Kunin ang last approved application mula sa session O direct from database
     $lastApplication = session('last_approved_application');
     
     if (!$lastApplication) {
-        return redirect()->route('applicant.coc')
-                         ->with('error', 'No previous application data found. Please start a new application.');
+        // Fallback: kunin directly from database
+        $lastApplication = CocApplication::where('user_id', $user->id)
+            ->where('status', 'Approved')
+            ->where('coc_status', 'Approved')
+            ->latest()
+            ->first();
+            
+        if (!$lastApplication) {
+            return redirect()->route('applicant.coc')
+                             ->with('error', 'No previous approved application found. Please start a new application.');
+        }
     }
 
     // Gumawa ng bagong application record
@@ -1040,10 +1032,12 @@ public function startNewApplicationWithOldData()
     $newApplication->save();
 
     // I-set ang session data para sa steps
-    session(['coc_step1' => $step1Data]);
-    session(['coc_step2' => json_decode($lastApplication->step2, true)]);
-    session(['coc_step3' => json_decode($lastApplication->step3, true)]);
-    session(['coc_step4' => json_decode($lastApplication->step4, true)]);
+    session([
+        'coc_step1' => $step1Data,
+        'coc_step2' => json_decode($lastApplication->step2, true),
+        'coc_step3' => json_decode($lastApplication->step3, true),
+        'coc_step4' => json_decode($lastApplication->step4, true)
+    ]);
 
     // Clear the session data
     session()->forget('last_approved_application');
