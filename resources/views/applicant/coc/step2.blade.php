@@ -415,31 +415,32 @@
                                     </div>
                                 </div>
                             </div>
-
-                            {{-- Applicant Pledge --}}
-                            <div class="form-section">
-                                <h4 class="section-title">IV. Applicant Pledge</h4>
-                                <p class="pledge-text">
-                                    I 
-                                    <input type="text" 
-                                           name="applicant_name" 
-                                           id="applicant_name"
-                                           class="pledge-input"
-                                           placeholder="Enter your name"
-                                           autocomplete="name"
-                                          value="{{ old('applicant_name', $step2['applicant_name'] ?? ($user->first_name . ' ' . $user->last_name)) }}">
-                                            do solemnly swear that all data given in the above information are true and correct to the best of my knowledge and based on authentic records.  
-                                            I understand that any false information is enough to cause the denial of my application and could subject me to CRIMINAL and/or ADMINSITRATIVE prosecution.</p>
-                                <div class="form-group">
-                                    <label class="form-label" for="date_accomplishment">Date of Accomplishment:</label>
-                                    <input type="date" 
-                                           name="date_accomplishment" 
-                                           id="date_accomplishment"
-                                           class="form-control"
-                                           value="{{ old('date_accomplishment', $step2['date_accomplishment'] ?? '') }}">
-                                </div>
-                            </div>
-
+{{-- Applicant Pledge --}}
+<div class="form-section">
+    <h4 class="section-title">IV. Applicant Pledge</h4>
+    <p class="pledge-text">
+        I 
+        <input type="text" 
+               name="applicant_name" 
+               id="applicant_name"
+               class="pledge-input"
+               placeholder="Enter your name"
+               autocomplete="name"
+               value="{{ old('applicant_name', $step2['applicant_name'] ?? ($user->first_name . ' ' . $user->last_name)) }}"
+               required> 
+        do solemnly swear that all data given in the above information are true and correct to the best of my knowledge and based on authentic records. 
+        I understand that any false information is enough to cause the denial of my application and could subject me to CRIMINAL and/or ADMINISTRATIVE prosecution.
+    </p>
+    <div class="form-group">
+        <label class="form-label" for="date_accomplishment">Date of Accomplishment:</label>
+        <input type="date" 
+               name="date_accomplishment" 
+               id="date_accomplishment"
+               class="form-control"
+               value="{{ old('date_accomplishment', $step2['date_accomplishment'] ?? '') }}"
+               required> {{-- ✅ ADD REQUIRED --}}
+    </div>
+</div>
                             {{-- Form Actions --}}
                             <div class="form-actions">
                                 <a href="{{ route('applicant.coc.step1') }}" class="btn btn-back">← Back</a>
