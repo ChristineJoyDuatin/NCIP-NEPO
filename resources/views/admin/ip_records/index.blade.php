@@ -13,25 +13,30 @@
     @endif
 
     <!-- Filters Section -->
-    <div class="card mb-4 filter-card shadow-sm">
-        <div class="card-body">
+    <div class="card mb-4 border-0 shadow-sm">
+        <div class="card-header bg-white border-bottom border-success py-3">
+            <h6 class="mb-0 text-success fw-bold">
+                <i class="fas fa-filter me-2"></i>Filter Records
+            </h6>
+        </div>
+        <div class="card-body bg-light">
             <form method="GET" action="{{ route('ip_records.index') }}" id="filterForm">
-                <!-- First Row: Search and Basic Filters -->
+                <!-- Filter Inputs -->
                 <div class="row g-3 mb-3">
-                    <div class="col-md-3">
-                        <label class="form-label small fw-bold text-success">Search</label>
-                        <div class="search-container position-relative">
+                    <div class="col-lg-3 col-md-6">
+                        <label class="form-label small fw-semibold text-dark">Search</label>
+                        <div class="position-relative">
                             <input type="text" name="search" id="searchInput" 
                                    placeholder="Name, address, or IP group" 
                                    value="{{ request('search') }}" 
                                    class="form-control form-control-sm" autocomplete="off">
-                            <button type="button" id="clearSearch" class="btn btn-sm btn-link text-muted position-absolute end-0 top-50 translate-middle-y me-2" style="display: none;">
+                            <button type="button" id="clearSearch" class="btn btn-link btn-sm text-secondary position-absolute end-0 top-50 translate-middle-y pe-2" style="display: none; text-decoration: none;">
                                 <i class="fas fa-times"></i>
                             </button>
                         </div>
                     </div>
-                    <div class="col-md-2">
-                        <label class="form-label small fw-bold text-success">Municipality</label>
+                    <div class="col-lg-2 col-md-6">
+                        <label class="form-label small fw-semibold text-dark">Municipality</label>
                         <select name="municipality" class="form-select form-select-sm">
                             <option value="">All</option>
                             @foreach($municipalities as $municipality)
@@ -41,8 +46,8 @@
                             @endforeach
                         </select>
                     </div>
-                    <div class="col-md-2">
-                        <label class="form-label small fw-bold text-success">IP Group</label>
+                    <div class="col-lg-2 col-md-4">
+                        <label class="form-label small fw-semibold text-dark">IP Group</label>
                         <select name="ip_group" class="form-select form-select-sm">
                             <option value="">All</option>
                             @foreach($ipGroups as $group)
@@ -52,8 +57,8 @@
                             @endforeach
                         </select>
                     </div>
-                    <div class="col-md-2">
-                        <label class="form-label small fw-bold text-success">Month</label>
+                    <div class="col-lg-2 col-md-4">
+                        <label class="form-label small fw-semibold text-dark">Month</label>
                         <select name="month" class="form-select form-select-sm">
                             <option value="">All Months</option>
                             @foreach(range(1, 12) as $month)
@@ -63,8 +68,8 @@
                             @endforeach
                         </select>
                     </div>
-                    <div class="col-md-2">
-                        <label class="form-label small fw-bold text-success">Year</label>
+                    <div class="col-lg-2 col-md-4">
+                        <label class="form-label small fw-semibold text-dark">Year</label>
                         <select name="year" class="form-select form-select-sm">
                             <option value="">All Years</option>
                             @foreach($years as $year)
@@ -76,22 +81,20 @@
                     </div>
                 </div>
 
-                <!-- Second Row: Action Buttons -->
-                <div class="row g-2 align-items-center">
-                    <div class="col-md-6">
-                        <div class="d-flex gap-2 flex-wrap">
-                            <button type="submit" class="btn btn-success btn-sm">
-                                <i class="fas fa-filter me-1"></i> Apply Filters
-                            </button>
-                            <button type="button" id="resetFilters" class="btn btn-outline-success btn-sm">
-                                <i class="fas fa-redo me-1"></i> Reset
-                            </button>
-                            <a href="{{ route('ip_records.download', request()->query()) }}" class="btn btn-success btn-sm">
-                                <i class="fas fa-download me-1"></i> Export CSV
-                            </a>
-                        </div>
+                <!-- Action Buttons -->
+                <div class="d-flex flex-wrap gap-2 justify-content-between align-items-center">
+                    <div class="d-flex flex-wrap gap-2">
+                        <button type="submit" class="btn btn-success btn-sm">
+                            <i class="fas fa-filter me-1"></i> Apply Filters
+                        </button>
+                        <button type="button" id="resetFilters" class="btn btn-outline-success btn-sm">
+                            <i class="fas fa-redo me-1"></i> Reset
+                        </button>
+                        <a href="{{ route('ip_records.download', request()->query()) }}" class="btn btn-success btn-sm">
+                            <i class="fas fa-download me-1"></i> Export CSV
+                        </a>
                     </div>
-                    <div class="col-md-6 text-md-end text-start mt-2 mt-md-0">
+                    <div>
                         <a href="{{ route('ip_records.create') }}" class="btn btn-success btn-sm">
                             <i class="fas fa-plus me-1"></i> Add New Record
                         </a>
@@ -117,7 +120,7 @@
     </div>
 
     <!-- Table Container -->
-    <div class="card">
+    <div class="card border-0 shadow-sm">
         <div class="card-body p-0">
             <div id="tableContainer">
                 @include('admin.ip_records.partials.table')
@@ -127,81 +130,60 @@
 </div>
 
 <style>
-/* Filter Card Styling */
-.filter-card {
-    border: 1px solid #3E7B27;
-    border-radius: 8px;
-    overflow: hidden;
-}
-
-.filter-card .card-body {
-    background-color: #f8fdf6;
-}
-
-.card {
-    border: 1px solid #dee2e6;
-}
-
-/* Override Bootstrap Success Color to Match Table */
+/* Green Theme Variables */
 :root {
-    --bs-success: #3E7B27;
-    --bs-success-rgb: 62, 123, 39;
+    --green-primary: #3E7B27;
+    --green-hover: #2f5f1e;
 }
 
+/* Button Overrides */
 .btn-success {
-    --bs-btn-bg: #3E7B27;
-    --bs-btn-border-color: #3E7B27;
-    --bs-btn-hover-bg: #2f5f1e;
-    --bs-btn-hover-border-color: #2f5f1e;
-    --bs-btn-active-bg: #2f5f1e;
-    --bs-btn-active-border-color: #2f5f1e;
+    background-color: var(--green-primary);
+    border-color: var(--green-primary);
+}
+
+.btn-success:hover,
+.btn-success:focus,
+.btn-success:active {
+    background-color: var(--green-hover);
+    border-color: var(--green-hover);
 }
 
 .btn-outline-success {
-    --bs-btn-color: #3E7B27;
-    --bs-btn-border-color: #3E7B27;
-    --bs-btn-hover-bg: #3E7B27;
-    --bs-btn-hover-border-color: #3E7B27;
-    --bs-btn-active-bg: #3E7B27;
-    --bs-btn-active-border-color: #3E7B27;
+    color: var(--green-primary);
+    border-color: var(--green-primary);
 }
 
-/* Form Control Focus */
+.btn-outline-success:hover,
+.btn-outline-success:focus,
+.btn-outline-success:active {
+    background-color: var(--green-primary);
+    border-color: var(--green-primary);
+    color: white;
+}
+
+/* Form Focus States */
 .form-control:focus,
 .form-select:focus {
-    border-color: #3E7B27;
-    box-shadow: 0 0 0 0.2rem rgba(62, 123, 39, 0.15);
+    border-color: var(--green-primary);
+    box-shadow: 0 0 0 0.2rem rgba(62, 123, 39, 0.25);
 }
 
-/* Label Color */
-.text-success {
-    color: #3E7B27 !important;
+/* Text Colors */
+.text-success,
+.border-success {
+    color: var(--green-primary) !important;
+    border-color: var(--green-primary) !important;
 }
 
-.search-container {
-    position: relative;
-}
-
-.search-clear-btn {
-    background: none;
-    border: none;
-    padding: 0;
-    width: 20px;
-    height: 20px;
-}
-
-.search-clear-btn:hover {
-    background: #f8f9fa;
-    border-radius: 50%;
-}
-
+/* Table Styles */
 .ip-table {
     margin: 0;
     width: 100%;
 }
 
 .ip-table thead th {
-    background-color: #3E7B27;
+    background-color: var(--green-primary);
     color: #fff;
     font-weight: 600;
     padding: 12px 8px;
@@ -225,6 +207,11 @@
 .ip-table .btn-action-dots:hover {
     background: #f8f9fa;
     border-radius: 4px;
+}
+
+/* Loading State */
+.spinner-border.text-success {
+    color: var(--green-primary) !important;
 }
 </style>
 
@@ -291,23 +278,17 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 
     function updateResultsCount() {
-        // Check if there's a "no records" message in the table
         const noRecordsElement = tableContainer.querySelector('td.text-center');
         const hasNoRecords = noRecordsElement && noRecordsElement.textContent.includes('No records found');
         
-        // Check if there are actual data rows (not the "no records" row)
         const dataRows = tableContainer.querySelectorAll('tbody tr');
         const hasDataRows = dataRows.length > 0 && !hasNoRecords;
         
-        console.log('📊 Debug - No records element:', !!noRecordsElement, 'Has no records:', hasNoRecords, 'Data rows:', dataRows.length, 'Has data rows:', hasDataRows);
-        
         if (hasDataRows) {
-            // Get count from pagination info
             const paginationInfo = tableContainer.querySelector('.pagination-container .text-muted');
             if (paginationInfo) {
                 document.getElementById('resultsCount').innerHTML = `<p class="text-muted small">${paginationInfo.textContent}</p>`;
             } else {
-                // Fallback: count the actual data rows
                 document.getElementById('resultsCount').innerHTML = `<p class="text-muted small">Showing ${dataRows.length} record(s)</p>`;
             }
         } else {
@@ -316,12 +297,8 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 
     searchInput.addEventListener('input', function() {
-        const query = this.value.trim();
-        
         toggleClearButton();
-        
         clearTimeout(searchTimeout);
-        
         searchTimeout = setTimeout(() => {
             performSearch();
         }, 800);
