@@ -222,12 +222,17 @@ document.addEventListener('DOMContentLoaded', function() {
         const formData = new FormData(filterForm);
         const params = new URLSearchParams(formData);
         
+        // Debug: log the parameters
+        console.log('🔍 Search parameters:', params.toString());
+        
         // Show loading spinner
         loadingSpinner.style.display = 'block';
         tableContainer.style.opacity = '0.6';
         
         // Add AJAX parameter to URL
         const url = '{{ route("ip_records.index") }}?ajax=1&' + params.toString();
+        
+        console.log('📡 Making AJAX request to:', url);
         
         fetch(url, {
             method: 'GET',
@@ -237,12 +242,16 @@ document.addEventListener('DOMContentLoaded', function() {
             },
         })
         .then(response => {
+            console.log('📥 Response status:', response.status, response.statusText);
             if (!response.ok) {
-                throw new Error('Network response was not ok: ' + response.status);
+                throw new Error(`HTTP error! status: ${response.status}`);
             }
             return response.text();
         })
         .then(html => {
+            console.log('✅ Received HTML response, length:', html.length);
+            console.log('📄 Response content:', html.substring(0, 200) + '...');
+            
             tableContainer.innerHTML = html;
             loadingSpinner.style.display = 'none';
             tableContainer.style.opacity = '1';
@@ -251,13 +260,14 @@ document.addEventListener('DOMContentLoaded', function() {
             updateResultsCount();
         })
         .catch(error => {
-            console.error('Error:', error);
+            console.error('❌ AJAX Error:', error);
             loadingSpinner.style.display = 'none';
             tableContainer.style.opacity = '1';
             tableContainer.innerHTML = `
                 <div class="alert alert-danger m-3">
                     <i class="fas fa-exclamation-triangle me-2"></i>
                     Error loading results. Please try refreshing the page.
+                    <br><small>Error: ${error.message}</small>
                 </div>
             `;
         });
@@ -267,6 +277,8 @@ document.addEventListener('DOMContentLoaded', function() {
     function updateResultsCount() {
         const rows = tableContainer.querySelectorAll('tbody tr');
         const hasNoRecords = tableContainer.querySelector('.text-muted') !== null;
+        
+        console.log('📊 Results count - Rows:', rows.length, 'Has no records:', hasNoRecords);
         
         if (hasNoRecords || rows.length === 0) {
             document.getElementById('resultsCount').innerHTML = '<p class="text-muted small">No records found</p>';
@@ -278,6 +290,8 @@ document.addEventListener('DOMContentLoaded', function() {
     // Real-time search with debouncing
     searchInput.addEventListener('input', function() {
         const query = this.value.trim();
+        
+        console.log('⌨️ Input changed:', query);
         
         // Update clear button visibility
         toggleClearButton();
@@ -293,6 +307,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
     // Clear button click handler
     clearButton.addEventListener('click', function() {
+        console.log('🧹 Clear button clicked');
         searchInput.value = '';
         toggleClearButton();
         performSearch();
@@ -300,6 +315,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
     // Reset filters
     resetButton.addEventListener('click', function() {
+        console.log('🔄 Reset filters clicked');
         // Clear all form inputs
         filterForm.reset();
         toggleClearButton();
@@ -309,6 +325,7 @@ document.addEventListener('DOMContentLoaded', function() {
     // Filter changes (municipality, ip_group, month, year)
     document.querySelectorAll('select[name="municipality"], select[name="ip_group"], select[name="month"], select[name="year"]').forEach(select => {
         select.addEventListener('change', function() {
+            console.log('⚙️ Filter changed:', this.name, '=', this.value);
             performSearch();
         });
     });
@@ -316,6 +333,7 @@ document.addEventListener('DOMContentLoaded', function() {
     // Form submit handler - prevent default and use AJAX
     filterForm.addEventListener('submit', function(e) {
         e.preventDefault();
+        console.log('📝 Form submitted');
         performSearch();
     });
 
@@ -324,6 +342,7 @@ document.addEventListener('DOMContentLoaded', function() {
         if (e.target.closest('.pagination a')) {
             e.preventDefault();
             const url = e.target.closest('a').href;
+            console.log('🔗 Pagination clicked:', url);
             
             loadingSpinner.style.display = 'block';
             tableContainer.style.opacity = '0.6';
@@ -350,6 +369,9 @@ document.addEventListener('DOMContentLoaded', function() {
 
     // Initial results count
     updateResultsCount();
+    
+    // Test if AJAX is working on page load
+    console.log('🚀 Page loaded, initial state check complete');
 });
 </script>
 @endsection
