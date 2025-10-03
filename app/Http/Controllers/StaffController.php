@@ -21,10 +21,10 @@ class StaffController extends Controller
     }
 
     // Review Applications
-    public function review()
+   public function review()
     {
         $underReview = CocApplication::where('status', 'Under Review')
-            ->with('applicant') // eager load para maiwasan N+1
+            ->with('applicant')
             ->orderBy('created_at', 'desc')
             ->get();
 
@@ -41,33 +41,92 @@ class StaffController extends Controller
         return view('staff.review', compact('underReview', 'approved', 'returned'));
     }
 
-    public function show($id)
-{
-    $application = CocApplication::with('applicantRegistration')->findOrFail($id);
+      public function getApplicationLists(Request $request)
+    {
+        try {
+            $underReview = CocApplication::where('status', 'Under Review')
+                ->with('applicant')
+                ->orderBy('created_at', 'desc')
+                ->get()
+                ->map(function($app) {
+                    return [
+                        'id' => $app->id,
+                        'applicant_name' => $app->applicant->full_name ?? 'N/A',
+                        'created_at' => $app->created_at->format('M d, Y'),
+                        'status' => $app->status,
+                        'remarks' => $app->remarks
+                    ];
+                });
 
-    $step1 = json_decode($application->step1, true) ?? [];
-    $step2 = json_decode($application->step2, true) ?? [];
-    $step3 = json_decode($application->step3, true) ?? [];
-    $step4 = json_decode($application->step4, true) ?? [];
+            $approved = CocApplication::where('status', 'Approved')
+                ->with('applicant')
+                ->orderBy('created_at', 'desc')
+                ->get()
+                ->map(function($app) {
+                    return [
+                        'id' => $app->id,
+                        'applicant_name' => $app->applicant->full_name ?? 'N/A',
+                        'created_at' => $app->created_at->format('M d, Y'),
+                        'status' => $app->status,
+                        'remarks' => $app->remarks
+                    ];
+                });
 
-    $ipAccount = $application->applicant ?? null;
+            $returned = CocApplication::where('status', 'Returned')
+                ->with('applicant')
+                ->orderBy('created_at', 'desc')
+                ->get()
+                ->map(function($app) {
+                    return [
+                        'id' => $app->id,
+                        'applicant_name' => $app->applicant->full_name ?? 'N/A',
+                        'created_at' => $app->created_at->format('M d, Y'),
+                        'status' => $app->status,
+                        'remarks' => $app->remarks
+                    ];
+                });
 
-    // Get documents from applicant_registrations
-    $documents = $application->applicantRegistration
-        ? $application->applicantRegistration->document_path
-        : null;
+            return response()->json([
+                'success' => true,
+                'underReview' => $underReview,
+                'approved' => $approved,
+                'returned' => $returned
+            ]);
+            
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'error' => $e->getMessage()
+            ], 500);
+        }
+    }
 
-    return view('staff.show', compact(
-        'application',
-        'ipAccount',
-        'step1',
-        'step2',
-        'step3',
-        'step4',
-        'documents'
-    ));
-}
+     public function show($id)
+    {
+        $application = CocApplication::with('applicantRegistration')->findOrFail($id);
 
+        $step1 = json_decode($application->step1, true) ?? [];
+        $step2 = json_decode($application->step2, true) ?? [];
+        $step3 = json_decode($application->step3, true) ?? [];
+        $step4 = json_decode($application->step4, true) ?? [];
+
+        $ipAccount = $application->applicant ?? null;
+
+        // Get documents from applicant_registrations
+        $documents = $application->applicantRegistration
+            ? $application->applicantRegistration->document_path
+            : null;
+
+        return view('staff.show', compact(
+            'application',
+            'ipAccount',
+            'step1',
+            'step2',
+            'step3',
+            'step4',
+            'documents'
+        ));
+    }
 
     // Approve application
     public function approve($id)
