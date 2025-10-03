@@ -86,9 +86,9 @@
                             <button type="button" id="resetFilters" class="btn btn-outline-secondary btn-sm">
                                 <i class="fas fa-redo me-1"></i> Reset
                             </button>
-                            <button type="submit" formaction="{{ route('ip_records.download') }}" class="btn btn-success btn-sm">
+                            <a href="{{ route('ip_records.download', request()->query()) }}" class="btn btn-success btn-sm">
                                 <i class="fas fa-download me-1"></i> Export CSV
-                            </button>
+                            </a>
                         </div>
                     </div>
                     <div class="col-md-6 text-end">
@@ -144,7 +144,6 @@
     border-radius: 50%;
 }
 
-/* Table styling */
 .ip-table {
     margin: 0;
     width: 100%;
@@ -176,22 +175,6 @@
     background: #f8f9fa;
     border-radius: 4px;
 }
-
-/* Responsive design */
-@media (max-width: 768px) {
-    .card-body .row {
-        margin-bottom: 0.5rem;
-    }
-    
-    .card-body .col-md-3,
-    .card-body .col-md-2 {
-        margin-bottom: 0.5rem;
-    }
-    
-    .d-flex.gap-2 {
-        flex-wrap: wrap;
-    }
-}
 </style>
 
 <script>
@@ -205,7 +188,6 @@ document.addEventListener('DOMContentLoaded', function() {
     
     let searchTimeout;
 
-    // Show/hide clear button based on input content
     function toggleClearButton() {
         if (searchInput.value.trim().length > 0) {
             clearButton.style.display = 'block';
@@ -214,25 +196,16 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     }
 
-    // Initialize clear button visibility
     toggleClearButton();
     
-    // AJAX Search function
     function performSearch() {
         const formData = new FormData(filterForm);
         const params = new URLSearchParams(formData);
         
-        // Debug: log the parameters
-        console.log('🔍 Search parameters:', params.toString());
-        
-        // Show loading spinner
         loadingSpinner.style.display = 'block';
         tableContainer.style.opacity = '0.6';
         
-        // Add AJAX parameter to URL
         const url = '{{ route("ip_records.index") }}?ajax=1&' + params.toString();
-        
-        console.log('📡 Making AJAX request to:', url);
         
         fetch(url, {
             method: 'GET',
@@ -242,43 +215,33 @@ document.addEventListener('DOMContentLoaded', function() {
             },
         })
         .then(response => {
-            console.log('📥 Response status:', response.status, response.statusText);
             if (!response.ok) {
-                throw new Error(`HTTP error! status: ${response.status}`);
+                throw new Error('Network response was not ok: ' + response.status);
             }
             return response.text();
         })
         .then(html => {
-            console.log('✅ Received HTML response, length:', html.length);
-            console.log('📄 Response content:', html.substring(0, 200) + '...');
-            
             tableContainer.innerHTML = html;
             loadingSpinner.style.display = 'none';
             tableContainer.style.opacity = '1';
-            
-            // Update results count
             updateResultsCount();
         })
         .catch(error => {
-            console.error('❌ AJAX Error:', error);
+            console.error('Error:', error);
             loadingSpinner.style.display = 'none';
             tableContainer.style.opacity = '1';
             tableContainer.innerHTML = `
                 <div class="alert alert-danger m-3">
                     <i class="fas fa-exclamation-triangle me-2"></i>
                     Error loading results. Please try refreshing the page.
-                    <br><small>Error: ${error.message}</small>
                 </div>
             `;
         });
     }
 
-    // Update results count
     function updateResultsCount() {
         const rows = tableContainer.querySelectorAll('tbody tr');
         const hasNoRecords = tableContainer.querySelector('.text-muted') !== null;
-        
-        console.log('📊 Results count - Rows:', rows.length, 'Has no records:', hasNoRecords);
         
         if (hasNoRecords || rows.length === 0) {
             document.getElementById('resultsCount').innerHTML = '<p class="text-muted small">No records found</p>';
@@ -287,62 +250,45 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     }
 
-    // Real-time search with debouncing
     searchInput.addEventListener('input', function() {
         const query = this.value.trim();
         
-        console.log('⌨️ Input changed:', query);
-        
-        // Update clear button visibility
         toggleClearButton();
         
-        // Clear previous timeout
         clearTimeout(searchTimeout);
         
-        // Set new timeout for search (800ms delay)
         searchTimeout = setTimeout(() => {
             performSearch();
         }, 800);
     });
 
-    // Clear button click handler
     clearButton.addEventListener('click', function() {
-        console.log('🧹 Clear button clicked');
         searchInput.value = '';
         toggleClearButton();
         performSearch();
     });
 
-    // Reset filters
     resetButton.addEventListener('click', function() {
-        console.log('🔄 Reset filters clicked');
-        // Clear all form inputs
         filterForm.reset();
         toggleClearButton();
         performSearch();
     });
 
-    // Filter changes (municipality, ip_group, month, year)
     document.querySelectorAll('select[name="municipality"], select[name="ip_group"], select[name="month"], select[name="year"]').forEach(select => {
         select.addEventListener('change', function() {
-            console.log('⚙️ Filter changed:', this.name, '=', this.value);
             performSearch();
         });
     });
 
-    // Form submit handler - prevent default and use AJAX
     filterForm.addEventListener('submit', function(e) {
         e.preventDefault();
-        console.log('📝 Form submitted');
         performSearch();
     });
 
-    // Handle pagination clicks (for AJAX pagination)
     document.addEventListener('click', function(e) {
         if (e.target.closest('.pagination a')) {
             e.preventDefault();
             const url = e.target.closest('a').href;
-            console.log('🔗 Pagination clicked:', url);
             
             loadingSpinner.style.display = 'block';
             tableContainer.style.opacity = '0.6';
@@ -367,11 +313,7 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     });
 
-    // Initial results count
     updateResultsCount();
-    
-    // Test if AJAX is working on page load
-    console.log('🚀 Page loaded, initial state check complete');
 });
 </script>
 @endsection
