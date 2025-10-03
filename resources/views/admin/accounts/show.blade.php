@@ -24,78 +24,80 @@
         <!-- Main Card -->
         <div class="card shadow-sm">
             <div class="card-body p-4">
-                <div class="row">
+                <div class="row g-0">
                     <!-- Profile Section -->
-                    <div class="col-md-3 text-center border-end">
-                        @if($account->profile_picture)
-                            <img src="{{ asset('storage/' . $account->profile_picture) }}" 
-                                 alt="Profile" 
-                                 class="rounded-circle mb-3 border" 
-                                 style="width: 100px; height: 100px; object-fit: cover;">
-                        @else
-                            <div class="rounded-circle bg-light d-flex align-items-center justify-content-center mx-auto mb-3 border"
-                                 style="width: 100px; height: 100px;">
-                                <i class="fas fa-user text-secondary" style="font-size: 2.5rem;"></i>
-                            </div>
-                        @endif
+                    <div class="col-md-4 text-center pe-4 border-end">
+                        <div class="py-3">
+                            @if($account->profile_picture)
+                                <img src="{{ asset('storage/' . $account->profile_picture) }}" 
+                                     alt="Profile" 
+                                     class="rounded-circle mb-3" 
+                                     style="width: 120px; height: 120px; object-fit: cover; border: 3px solid #e9ecef;">
+                            @else
+                                <div class="rounded-circle bg-light d-flex align-items-center justify-content-center mx-auto mb-3"
+                                     style="width: 120px; height: 120px; border: 3px solid #e9ecef;">
+                                    <i class="fas fa-user text-secondary" style="font-size: 2.5rem;"></i>
+                                </div>
+                            @endif
 
-                        <h5 class="mb-2">{{ $account->name }}</h5>
-                        
-                        <div class="mb-2">
-                            <span class="badge {{ $account->role == 'admin' ? 'bg-primary' : 'bg-secondary' }}">
-                                {{ ucfirst($account->role) }}
+                            <h5 class="mb-2">{{ $account->name }}</h5>
+                            
+                            <div class="mb-2">
+                                <span class="badge {{ $account->role == 'admin' ? 'bg-primary' : 'bg-secondary' }} px-3 py-2">
+                                    {{ ucfirst($account->role) }}
+                                </span>
+                            </div>
+                            
+                            <span class="badge {{ $account->status == 'active' ? 'bg-success' : 'bg-danger' }} px-3 py-2">
+                                {{ ucfirst($account->status) }}
                             </span>
                         </div>
-                        
-                        <span class="badge {{ $account->status == 'active' ? 'bg-success' : 'bg-danger' }}">
-                            {{ ucfirst($account->status) }}
-                        </span>
                     </div>
 
                     <!-- Details Section -->
-                    <div class="col-md-9 ps-4">
+                    <div class="col-md-8 ps-4">
                         <!-- Personal Information -->
                         <div class="mb-4">
-                            <h6 class="text-muted mb-3 pb-2 border-bottom">Personal Information</h6>
-                            <div class="row g-3">
+                            <h6 class="fw-semibold mb-3 pb-2 border-bottom">Personal Information</h6>
+                            <div class="row g-4">
                                 <div class="col-md-6">
-                                    <small class="text-muted d-block mb-1">First Name</small>
-                                    <p class="mb-0">{{ $account->first_name }}</p>
+                                    <small class="text-muted text-uppercase d-block mb-1" style="font-size: 0.75rem; letter-spacing: 0.5px;">First Name</small>
+                                    <p class="mb-0 fw-medium">{{ $account->first_name }}</p>
                                 </div>
                                 <div class="col-md-6">
-                                    <small class="text-muted d-block mb-1">Last Name</small>
-                                    <p class="mb-0">{{ $account->last_name }}</p>
+                                    <small class="text-muted text-uppercase d-block mb-1" style="font-size: 0.75rem; letter-spacing: 0.5px;">Last Name</small>
+                                    <p class="mb-0 fw-medium">{{ $account->last_name }}</p>
                                 </div>
                                 <div class="col-md-6">
-                                    <small class="text-muted d-block mb-1">Email Address</small>
-                                    <p class="mb-0">{{ $account->email }}</p>
+                                    <small class="text-muted text-uppercase d-block mb-1" style="font-size: 0.75rem; letter-spacing: 0.5px;">Email Address</small>
+                                    <p class="mb-0 fw-medium">{{ $account->email }}</p>
                                 </div>
                                 <div class="col-md-6">
-                                    <small class="text-muted d-block mb-1">Phone Number</small>
-                                    <p class="mb-0">{{ $account->contact ?? 'Not provided' }}</p>
+                                    <small class="text-muted text-uppercase d-block mb-1" style="font-size: 0.75rem; letter-spacing: 0.5px;">Phone Number</small>
+                                    <p class="mb-0 fw-medium">{{ $account->contact ?? 'Not provided' }}</p>
                                 </div>
                                 <div class="col-12">
-                                    <small class="text-muted d-block mb-1">Address</small>
-                                    <p class="mb-0">{{ $account->address ?? 'Not provided' }}</p>
+                                    <small class="text-muted text-uppercase d-block mb-1" style="font-size: 0.75rem; letter-spacing: 0.5px;">Address</small>
+                                    <p class="mb-0 fw-medium">{{ $account->address ?? 'Not provided' }}</p>
                                 </div>
                             </div>
                         </div>
 
                         <!-- Account Information -->
                         <div class="mb-4">
-                            <h6 class="text-muted mb-3 pb-2 border-bottom">Account Information</h6>
-                            <div class="row g-3">
+                            <h6 class="fw-semibold mb-3 pb-2 border-bottom">Account Information</h6>
+                            <div class="row g-4">
                                 <div class="col-md-4">
-                                    <small class="text-muted d-block mb-1">Account ID</small>
-                                    <p class="mb-0">#{{ $account->id }}</p>
+                                    <small class="text-muted text-uppercase d-block mb-1" style="font-size: 0.75rem; letter-spacing: 0.5px;">Account ID</small>
+                                    <p class="mb-0 fw-medium">#{{ $account->id }}</p>
                                 </div>
                                 <div class="col-md-4">
-                                    <small class="text-muted d-block mb-1">Member Since</small>
-                                    <p class="mb-0">{{ $account->created_at->format('M d, Y') }}</p>
+                                    <small class="text-muted text-uppercase d-block mb-1" style="font-size: 0.75rem; letter-spacing: 0.5px;">Member Since</small>
+                                    <p class="mb-0 fw-medium">{{ $account->created_at->format('M d, Y') }}</p>
                                 </div>
                                 <div class="col-md-4">
-                                    <small class="text-muted d-block mb-1">Last Updated</small>
-                                    <p class="mb-0">{{ $account->updated_at->format('M d, Y') }}</p>
+                                    <small class="text-muted text-uppercase d-block mb-1" style="font-size: 0.75rem; letter-spacing: 0.5px;">Last Updated</small>
+                                    <p class="mb-0 fw-medium">{{ $account->updated_at->format('M d, Y') }}</p>
                                 </div>
                             </div>
                         </div>
