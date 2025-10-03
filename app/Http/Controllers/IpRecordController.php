@@ -156,10 +156,16 @@ class IpRecordController extends Controller
         return redirect()->route('ip_records.index')->with('success', 'IP Record added successfully.');
     }
 
+    public function edit($id)
+    {
+        $record = IpRecord::findOrFail($id);
+        return view('admin.ip_records.edit', compact('record'));
+    }
+
     public function update(Request $request, $id)
     {
         $record = IpRecord::findOrFail($id);
-        $validated = $this->validateRecord($request);
+        $validated = $this->validateRecord($request, $record->id);
 
         if ($request->hasFile('image')) {
             $filename = time() . '_' . $request->file('image')->getClientOriginalName();
@@ -299,7 +305,7 @@ class IpRecordController extends Controller
     }
 
     // -------------------- Validation Helper --------------------
-    private function validateRecord(Request $request)
+    private function validateRecord(Request $request, $id = null)
     {
         return $request->validate([
             'first_name' => 'required|string|max:255',
