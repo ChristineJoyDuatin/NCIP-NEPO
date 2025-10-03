@@ -122,9 +122,24 @@
                                 -
                             @endif
                         </td>
+                        @php
+                            $step1 = json_decode($coc->step1, true);
+                        @endphp
+                        
                         <td class="text-center">
-                            {{ $coc->purpose ?? '-' }}
+                            @if(!empty($step1['purpose']))
+                                <ul class="mb-0 text-start">
+                                    @foreach($step1['purpose'] as $p)
+                                        <li>{{ $p }}</li>
+                                    @endforeach
+                                </ul>
+                            @endif
+                        
+                            @if(!empty($step1['purpose_others']))
+                                <p class="mb-0"><strong>Other:</strong> {{ $step1['purpose_others'] }}</p>
+                            @endif
                         </td>
+
                         <td class="text-center">
                             {{ $coc->applicant->address ?? '-' }}
                         </td>
