@@ -67,41 +67,47 @@ class IpRecordController extends Controller
     // -------------------- AJAX Search --------------------
     private function ajaxSearch(Request $request)
     {
-        $query = IpRecord::query();
+        try {
+            $query = IpRecord::query();
 
-        if ($request->filled('search')) {
-            $search = $request->search;
-            $query->where(function ($q) use ($search) {
-                $q->where('first_name', 'like', '%' . $search . '%')
-                  ->orWhere('last_name', 'like', '%' . $search . '%')
-                  ->orWhereRaw("CONCAT(first_name, ' ', last_name) LIKE ?", ['%' . $search . '%'])
-                  ->orWhere('barangay', 'like', '%' . $search . '%')
-                  ->orWhere('municipality', 'like', '%' . $search . '%')
-                  ->orWhere('ip_group', 'like', '%' . $search . '%');
-            });
+            if ($request->filled('search')) {
+                $search = $request->search;
+                $query->where(function ($q) use ($search) {
+                    $q->where('first_name', 'like', '%' . $search . '%')
+                      ->orWhere('last_name', 'like', '%' . $search . '%')
+                      ->orWhereRaw("CONCAT(first_name, ' ', last_name) LIKE ?", ['%' . $search . '%'])
+                      ->orWhere('barangay', 'like', '%' . $search . '%')
+                      ->orWhere('municipality', 'like', '%' . $search . '%')
+                      ->orWhere('ip_group', 'like', '%' . $search . '%');
+                });
+            }
+
+            if ($request->filled('municipality')) {
+                $query->where('municipality', $request->municipality);
+            }
+
+            if ($request->filled('ip_group')) {
+                $query->where('ip_group', $request->ip_group);
+            }
+
+            // Date filters for AJAX
+            if ($request->filled('month') && $request->filled('year')) {
+                $query->whereYear('census_date', $request->year)
+                      ->whereMonth('census_date', $request->month);
+            } elseif ($request->filled('year')) {
+                $query->whereYear('census_date', $request->year);
+            }
+
+            $records = $query->orderBy('first_name')->paginate(10);
+
+            return view('admin.ip_records.partials.table', compact('records'))->render();
+        } catch (\Exception $e) {
+            \Log::error('AJAX Search Error: ' . $e->getMessage());
+            return response()->json(['error' => 'Search failed'], 500);
         }
-
-        if ($request->filled('municipality')) {
-            $query->where('municipality', $request->municipality);
-        }
-
-        if ($request->filled('ip_group')) {
-            $query->where('ip_group', $request->ip_group);
-        }
-
-        // Date filters for AJAX
-        if ($request->filled('month') && $request->filled('year')) {
-            $query->whereYear('census_date', $request->year)
-                  ->whereMonth('census_date', $request->month);
-        } elseif ($request->filled('year')) {
-            $query->whereYear('census_date', $request->year);
-        }
-
-        $records = $query->orderBy('first_name')->paginate(10);
-
-        return view('admin.ip_records.partials.table', compact('records'))->render();
     }
 
+    // ... (KEEP ALL YOUR EXISTING METHODS BELOW THE SAME - archive, restore, CRUD, etc.)
     // -------------------- Archive / Soft Delete --------------------
     public function archive($id)
     {
