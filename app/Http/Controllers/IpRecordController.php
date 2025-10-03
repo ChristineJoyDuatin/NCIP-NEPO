@@ -65,7 +65,7 @@ public function index(Request $request)
         }
     }
 
-    $records = $query->orderBy('first_name')->paginate(10);
+    $records = $query->orderBy('created_at', 'desc')->paginate(10);
     $municipalities = IpRecord::select('municipality')->distinct()->whereNotNull('municipality')->orderBy('municipality')->pluck('municipality');
     $ipGroups = IpRecord::select('ip_group')->distinct()->whereNotNull('ip_group')->orderBy('ip_group')->pluck('ip_group');
 
