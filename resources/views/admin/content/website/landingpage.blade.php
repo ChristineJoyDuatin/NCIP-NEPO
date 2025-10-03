@@ -3,35 +3,27 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>National Commission on Indigenous Peoples</title>
+    
+    <!-- Updated Title -->
+    <title>National Commission on Indigenous Peoples - Nueva Ecija</title>
+    
+    <!-- Meta Description for Google Search -->
+    <meta name="description" content="Official NCIP Nueva Ecija - Certificate of Confirmation (COC) requests, indigenous rights, programs, and community resources for ICCs/IPs groups.">
+    
+    <!-- Open Graph Tags for Social Media -->
+    <meta property="og:title" content="NCIP Nueva Ecija - Indigenous Peoples Commission">
+    <meta property="og:description" content="Request COC online, access indigenous resources, and connect with ICCs/IPs communities in Nueva Ecija.">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="{{ url('/') }}">
+    
+    <!-- Favicon -->
     <link rel="icon" href="{{ asset('images/ncip_logo.jpg') }}" type="image/jpeg">
     <link rel="icon" href="{{ asset('images/favicon.png') }}" type="image/png">
-    <!-- Replace your current favicon lines with this: -->
-<link rel="icon" type="image/x-icon" href="{{ asset('images/favicon.ico') }}">
-<link rel="icon" type="image/png" sizes="32x32" href="{{ asset('images/favicon-32x32.png') }}">
-<link rel="icon" type="image/png" sizes="16x16" href="{{ asset('images/favicon-16x16.png') }}">
-<link rel="apple-touch-icon" sizes="180x180" href="{{ asset('images/apple-touch-icon.png') }}">
-    <!-- Add this after the title tag: -->
-<meta name="description" content="Official website of NCIP Nueva Ecija. Request Certificate of Confirmation (COC), access indigenous resources, and connect with ICCs/IPs communities.">
+    
+    <!-- Rest of your existing code -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;500;600&display=swap"rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;500;600&display=swap" rel="stylesheet"/>
     <link rel="stylesheet" href="{{ asset('css/landing.css') }}">
-    <style>
-.quote-image {
-    background-image: url("{{ asset('content/indigenous-children-traditional-attire-rice-paddy-field-vibrant-image-showcasing-children-indigenous-group-dressed-393401719.webp') }}");
-    background-size: cover;
-    background-position: center;
-}
-        .logo {
-            width: 80px;
-            height: 80px;
-            background: url("{{ asset('content/IP_logo.jpg') }}") no-repeat center;background-size: contain;
-            background-size: contain;
-            flex-shrink: 0;
-            border-radius: 3px;
-        }
-        
-</style>
 </head>
 <body>
     <div class="main-container">
