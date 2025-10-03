@@ -32,34 +32,8 @@
                         @include('staff.applications.genealogy_form')
                     </div>
                     <div class="tab-pane fade" id="documents" role="tabpanel">
-    <h5>Uploaded Birth Certificate / Document</h5>
-
-    @if($documents)
-        @php
-            $extension = pathinfo($documents, PATHINFO_EXTENSION);
-        @endphp
-
-        @if(in_array(strtolower($extension), ['jpg','jpeg','png']))
-            <a href="{{ asset('storage/'.$documents) }}" target="_blank">
-                <img src="{{ asset('storage/'.$documents) }}" 
-                     alt="Applicant Document" 
-                     class="img-fluid rounded shadow-sm" 
-                     style="max-width: 300px;">
-            </a>
-        @elseif(strtolower($extension) === 'pdf')
-            <a href="{{ asset('storage/'.$documents) }}" target="_blank" class="btn btn-outline-primary">
-                <i class="fas fa-file-pdf"></i> View PDF
-            </a>
-        @else
-            <a href="{{ asset('storage/'.$documents) }}" download class="btn btn-outline-secondary">
-                <i class="fas fa-download"></i> Download Document
-            </a>
-        @endif
-    @else
-        <p class="text-muted">No document uploaded.</p>
-    @endif
-</div>
-
+                        @include('staff.applications.documents')
+                    </div>
                 </div>
             </div>
 
