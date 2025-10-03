@@ -42,18 +42,32 @@ class StaffController extends Controller
     }
 
     public function show($id)
-    {
-        $application = CocApplication::findOrFail($id);
+{
+    $application = CocApplication::with('applicantRegistration')->findOrFail($id);
 
-        $step1 = json_decode($application->step1, true) ?? [];
-        $step2 = json_decode($application->step2, true) ?? [];
-        $step3 = json_decode($application->step3, true) ?? [];
-        $step4 = json_decode($application->step4, true) ?? [];
+    $step1 = json_decode($application->step1, true) ?? [];
+    $step2 = json_decode($application->step2, true) ?? [];
+    $step3 = json_decode($application->step3, true) ?? [];
+    $step4 = json_decode($application->step4, true) ?? [];
 
-        $ipAccount = $application->user ?? null; // ← This is the applicant account
+    $ipAccount = $application->user ?? null;
 
-        return view('staff.show', compact('application', 'ipAccount', 'step1', 'step2', 'step3', 'step4'));
-    }
+    // Get documents from applicant_registrations
+    $documents = $application->applicantRegistration
+        ? $application->applicantRegistration->document_path
+        : null;
+
+    return view('staff.show', compact(
+        'application',
+        'ipAccount',
+        'step1',
+        'step2',
+        'step3',
+        'step4',
+        'documents'
+    ));
+}
+
 
     // Approve application
     public function approve($id)
