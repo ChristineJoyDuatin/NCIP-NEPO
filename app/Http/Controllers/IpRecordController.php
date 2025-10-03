@@ -80,9 +80,12 @@ public function index(Request $request)
 }
 
 // -------------------- AJAX Search --------------------
+// -------------------- AJAX Search --------------------
 private function ajaxSearch(Request $request)
 {
     try {
+        \Log::info('AJAX Search Request:', $request->all());
+        
         $query = IpRecord::query();
 
         if ($request->filled('search')) {
@@ -105,7 +108,7 @@ private function ajaxSearch(Request $request)
             $query->where('ip_group', $request->ip_group);
         }
 
-        // ✅ FIXED Date filters for AJAX - Handle empty values properly
+        // Date filters
         if ($request->filled('month') && $request->filled('year')) {
             $month = $request->month;
             $year = $request->year;
@@ -118,21 +121,16 @@ private function ajaxSearch(Request $request)
             if ($year) {
                 $query->whereYear('census_date', $year);
             }
-        } elseif ($request->filled('month')) {
-            // If only month is selected, get current year
-            $month = $request->month;
-            if ($month) {
-                $query->whereYear('census_date', date('Y'))
-                      ->whereMonth('census_date', $month);
-            }
         }
 
-        $records = $query->orderBy('first_name')->paginate(10);
+        $records = $query->orderBy('created_at', 'desc')->paginate(10);
+
+        \Log::info('AJAX Search Results:', ['count' => $records->count()]);
 
         return view('admin.ip_records.partials.table', compact('records'))->render();
     } catch (\Exception $e) {
         \Log::error('AJAX Search Error: ' . $e->getMessage());
-        return response()->json(['error' => 'Search failed'], 500);
+        return response()->json(['error' => 'Search failed: ' . $e->getMessage()], 500);
     }
 }
     // ... (KEEP ALL YOUR EXISTING METHODS BELOW THE SAME - archive, restore, CRUD, etc.)
