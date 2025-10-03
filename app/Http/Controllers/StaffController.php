@@ -50,7 +50,7 @@ class StaffController extends Controller
     $step3 = json_decode($application->step3, true) ?? [];
     $step4 = json_decode($application->step4, true) ?? [];
 
-    $ipAccount = $application->user ?? null;
+    $ipAccount = IpAccount::where('id', $application->ip_account_id)->first();
 
     // Get documents from applicant_registrations
     $documents = $application->applicantRegistration
