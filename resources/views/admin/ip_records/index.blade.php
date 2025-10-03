@@ -4,7 +4,6 @@
 
 @section('content')
 <div class="main">
-    <!-- Flash Success -->
     @if(session('success'))
         <div class="alert alert-success alert-dismissible fade show" role="alert">
             <i class="fas fa-check-circle me-2"></i> {{ session('success') }}
@@ -12,54 +11,52 @@
         </div>
     @endif
 
-    <!-- Compact Filters Section -->
     <div class="card mb-4 border-0 shadow-sm">
-        <div class="card-body bg-light p-3">
-            <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
-                <!-- Left Side - Title and Search -->
-                <div class="d-flex flex-wrap align-items-center gap-3">
-                    <h6 class="mb-0 text-success fw-bold">
-                        <i class="fas fa-filter me-2"></i>Filter Records
-                    </h6>
-                    
-                    <!-- Search Input -->
-                    <div class="position-relative" style="min-width: 250px;">
-                        <input type="text" name="search" id="searchInput" 
-                               placeholder="Name, address, or IP group" 
-                               value="{{ request('search') }}" 
-                               class="form-control form-control-sm" autocomplete="off">
-                        <button type="button" id="clearSearch" class="btn btn-link btn-sm text-secondary position-absolute end-0 top-50 translate-middle-y pe-2" style="display: none; text-decoration: none;">
-                            <i class="fas fa-times"></i>
-                        </button>
+        <div class="card-header bg-white border-bottom border-success py-3">
+            <h6 class="mb-0 text-success fw-bold">
+                <i class="fas fa-filter me-2"></i>Filter Records
+            </h6>
+        </div>
+        <div class="card-body bg-light">
+            <form method="GET" action="{{ route('ip_records.index') }}" id="filterForm">
+                <div class="row g-3 mb-3">
+                    <div class="col-lg-3 col-md-6">
+                        <label class="form-label small fw-semibold text-dark">Search</label>
+                        <div class="position-relative">
+                            <input type="text" name="search" id="searchInput" 
+                                   placeholder="Name, address, or IP group" 
+                                   value="{{ request('search') }}" 
+                                   class="form-control form-control-sm" autocomplete="off">
+                            <button type="button" id="clearSearch" class="btn btn-link btn-sm text-secondary position-absolute end-0 top-50 translate-middle-y pe-2" style="display: none; text-decoration: none;">
+                                <i class="fas fa-times"></i>
+                            </button>
+                        </div>
                     </div>
-                </div>
-
-                <!-- Right Side - Filters and Actions -->
-                <div class="d-flex flex-wrap align-items-center gap-2">
-                    <!-- Filter Dropdowns -->
-                    <form method="GET" action="{{ route('ip_records.index') }}" id="filterForm" class="d-flex flex-wrap align-items-center gap-2">
-                        <!-- Municipality Filter -->
-                        <select name="municipality" class="form-select form-select-sm" style="width: 150px;">
-                            <option value="">All Municipalities</option>
+                    <div class="col-lg-2 col-md-6">
+                        <label class="form-label small fw-semibold text-dark">Municipality</label>
+                        <select name="municipality" class="form-select form-select-sm">
+                            <option value="">All</option>
                             @foreach($municipalities as $municipality)
                                 <option value="{{ $municipality }}" {{ request('municipality') == $municipality ? 'selected' : '' }}>
                                     {{ $municipality }}
                                 </option>
                             @endforeach
                         </select>
-
-                        <!-- IP Group Filter -->
-                        <select name="ip_group" class="form-select form-select-sm" style="width: 130px;">
-                            <option value="">All Groups</option>
+                    </div>
+                    <div class="col-lg-2 col-md-4">
+                        <label class="form-label small fw-semibold text-dark">IP Group</label>
+                        <select name="ip_group" class="form-select form-select-sm">
+                            <option value="">All</option>
                             @foreach($ipGroups as $group)
                                 <option value="{{ $group }}" {{ request('ip_group') == $group ? 'selected' : '' }}>
                                     {{ $group }}
                                 </option>
                             @endforeach
                         </select>
-
-                        <!-- Month Filter -->
-                        <select name="month" class="form-select form-select-sm" style="width: 140px;">
+                    </div>
+                    <div class="col-lg-2 col-md-4">
+                        <label class="form-label small fw-semibold text-dark">Month</label>
+                        <select name="month" class="form-select form-select-sm">
                             <option value="">All Months</option>
                             @foreach(range(1, 12) as $month)
                                 <option value="{{ $month }}" {{ request('month') == $month ? 'selected' : '' }}>
@@ -67,9 +64,10 @@
                                 </option>
                             @endforeach
                         </select>
-
-                        <!-- Year Filter -->
-                        <select name="year" class="form-select form-select-sm" style="width: 120px;">
+                    </div>
+                    <div class="col-lg-2 col-md-4">
+                        <label class="form-label small fw-semibold text-dark">Year</label>
+                        <select name="year" class="form-select form-select-sm">
                             <option value="">All Years</option>
                             @foreach($years as $year)
                                 <option value="{{ $year }}" {{ request('year') == $year ? 'selected' : '' }}>
@@ -77,33 +75,31 @@
                                 </option>
                             @endforeach
                         </select>
+                    </div>
+                </div>
 
-                        <!-- Action Buttons -->
-                        <div class="d-flex gap-2">
-                            <button type="submit" class="btn btn-success btn-sm">
-                                <i class="fas fa-filter me-1"></i> Apply
-                            </button>
-                            <button type="button" id="resetFilters" class="btn btn-outline-success btn-sm">
-                                <i class="fas fa-redo me-1"></i> Reset
-                            </button>
-                        </div>
-                    </form>
-
-                    <!-- Export and Add Buttons -->
-                    <div class="d-flex gap-2">
+                <div class="d-flex flex-wrap gap-2 justify-content-between align-items-center">
+                    <div class="d-flex flex-wrap gap-2">
+                        <button type="submit" class="btn btn-success btn-sm">
+                            <i class="fas fa-filter me-1"></i> Apply Filters
+                        </button>
+                        <button type="button" id="resetFilters" class="btn btn-outline-success btn-sm">
+                            <i class="fas fa-redo me-1"></i> Reset
+                        </button>
                         <button type="button" id="exportCsv" class="btn btn-success btn-sm">
                             <i class="fas fa-download me-1"></i> Export CSV
                         </button>
+                    </div>
+                    <div>
                         <a href="{{ route('ip_records.create') }}" class="btn btn-success btn-sm">
-                            <i class="fas fa-plus me-1"></i> Add New
+                            <i class="fas fa-plus me-1"></i> Add New Record
                         </a>
                     </div>
                 </div>
-            </div>
+            </form>
         </div>
     </div>
 
-    <!-- Loading Spinner -->
     <div id="loadingSpinner" class="text-center py-4" style="display: none;">
         <div class="spinner-border text-success" role="status">
             <span class="visually-hidden">Loading...</span>
@@ -111,14 +107,12 @@
         <p class="mt-2 text-muted">Searching records...</p>
     </div>
 
-    <!-- Results Count -->
     <div id="resultsCount" class="mb-3">
         @if($records->total() > 0)
             <p class="text-muted small">Showing {{ $records->firstItem() }} to {{ $records->lastItem() }} of {{ $records->total() }} records</p>
         @endif
     </div>
 
-    <!-- Table Container -->
     <div class="card border-0 shadow-sm">
         <div class="card-body p-0">
             <div id="tableContainer">
@@ -129,13 +123,13 @@
 </div>
 
 <style>
-/* Green Theme Variables */
+
 :root {
     --green-primary: #3E7B27;
     --green-hover: #2f5f1e;
 }
 
-/* Button Overrides */
+
 .btn-success {
     background-color: var(--green-primary);
     border-color: var(--green-primary);
@@ -161,21 +155,20 @@
     color: white;
 }
 
-/* Form Focus States */
 .form-control:focus,
 .form-select:focus {
     border-color: var(--green-primary);
     box-shadow: 0 0 0 0.2rem rgba(62, 123, 39, 0.25);
 }
 
-/* Text Colors */
+
 .text-success,
 .border-success {
     color: var(--green-primary) !important;
     border-color: var(--green-primary) !important;
 }
 
-/* Table Styles */
+
 .ip-table {
     margin: 0;
     width: 100%;
@@ -208,12 +201,11 @@
     border-radius: 4px;
 }
 
-/* Loading State */
+
 .spinner-border.text-success {
     color: var(--green-primary) !important;
 }
 
-/* Export Button Loading State */
 .btn-loading {
     position: relative;
     pointer-events: none;
@@ -242,15 +234,6 @@
     to {
         transform: rotate(360deg);
     }
-}
-
-/* Compact Filter Styles */
-.card-body.bg-light {
-    background-color: #f8f9fa !important;
-}
-
-.form-select-sm {
-    font-size: 0.875rem;
 }
 </style>
 
@@ -336,7 +319,7 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     }
 
-    // ✅ FIXED: Export CSV with current filters
+
     function exportToCSV() {
         const formData = new FormData(filterForm);
         const params = new URLSearchParams(formData);
@@ -346,12 +329,11 @@ document.addEventListener('DOMContentLoaded', function() {
         exportCsvButton.innerHTML = '<i class="fas fa-spinner fa-spin me-1"></i> Exporting...';
         exportCsvButton.disabled = true;
         
-        // Create download URL with current filters
+
         const downloadUrl = '{{ route("ip_records.download") }}?' + params.toString();
         
         console.log('Exporting with filters:', params.toString());
-        
-        // Create temporary link to trigger download
+
         const link = document.createElement('a');
         link.href = downloadUrl;
         link.target = '_blank';
@@ -359,14 +341,14 @@ document.addEventListener('DOMContentLoaded', function() {
         link.click();
         document.body.removeChild(link);
         
-        // Restore button state after a short delay
+
         setTimeout(() => {
             exportCsvButton.innerHTML = originalText;
             exportCsvButton.disabled = false;
         }, 2000);
     }
 
-    // Event Listeners
+
     searchInput.addEventListener('input', function() {
         toggleClearButton();
         clearTimeout(searchTimeout);
@@ -387,7 +369,7 @@ document.addEventListener('DOMContentLoaded', function() {
         performSearch();
     });
 
-    // ✅ FIXED: Add event listener for export button
+   
     exportCsvButton.addEventListener('click', exportToCSV);
 
     document.querySelectorAll('select[name="municipality"], select[name="ip_group"], select[name="month"], select[name="year"]').forEach(select => {
