@@ -12,50 +12,21 @@
         <tbody>
             @forelse($records as $record)
                 <tr>
-                    <td>
-                        <div class="fw-semibold">{{ $record->first_name }} {{ $record->last_name }}</div>
-                        <small class="text-muted">{{ $record->sex }} • {{ $record->civil_status }}</small>
-                    </td>
-                    <td>
-                        <div>{{ $record->barangay }}</div>
-                        <small class="text-muted">{{ $record->municipality }}, {{ $record->province }}</small>
-                    </td>
-                    <td>
-                        <span class="badge bg-success">{{ $record->ip_group }}</span>
-                    </td>
-                    <td>
-                        @if($record->census_date)
-                            {{ \Carbon\Carbon::parse($record->census_date)->format('M d, Y') }}
-                        @else
-                            <span class="text-muted">N/A</span>
-                        @endif
-                    </td>
+                    <td>{{ $record->first_name }} {{ $record->last_name }}</td>
+                    <td>{{ $record->barangay }}, {{ $record->municipality }}, {{ $record->province }}</td>
+                    <td>{{ $record->ip_group }}</td>
+                    <td>{{ $record->census_date ? \Carbon\Carbon::parse($record->census_date)->format('m/d/Y') : 'N/A' }}</td>
                     <td class="text-center">
+                        <!-- Simple Dropdown - Only View and Archive -->
                         <div class="dropdown">
                             <button class="btn btn-action-dots" type="button" data-bs-toggle="dropdown" aria-expanded="false">
-                                <i class="fas fa-ellipsis-v"></i>
+                                ⋮
                             </button>
                             <ul class="dropdown-menu dropdown-menu-end">
-                                <li>
-                                    <a href="{{ route('ip_records.show', $record->id) }}" class="dropdown-item">
-                                        <i class="fas fa-eye me-2"></i>View Details
-                                    </a>
-                                </li>
-                                <li>
-                                    @if(Route::has('ip_records.formCertificate'))
-                                        <a href="{{ route('ip_records.formCertificate', $record->id) }}" class="dropdown-item">
-                                            <i class="fas fa-certificate me-2"></i>Generate COC
-                                        </a>
-                                    @else
-                                        <a href="{{ route('ip_records.printCertificate', $record->id) }}" class="dropdown-item">
-                                            <i class="fas fa-certificate me-2"></i>Generate COC
-                                        </a>
-                                    @endif
-                                </li>
-                                <li><hr class="dropdown-divider"></li>
+                                <li><a href="{{ route('ip_records.show', $record->id) }}" class="dropdown-item">View</a></li>
                                 <li>
                                     <button class="dropdown-item text-danger" data-bs-toggle="modal" data-bs-target="#archiveModal{{ $record->id }}">
-                                        <i class="fas fa-archive me-2"></i>Archive
+                                        Archive
                                     </button>
                                 </li>
                             </ul>
@@ -91,13 +62,7 @@
                 </tr>
             @empty
                 <tr>
-                    <td colspan="5" class="text-center py-4">
-                        <div class="text-muted">
-                            <i class="fas fa-search fa-2x mb-3"></i>
-                            <p>No records found matching your criteria.</p>
-                            <small>Try adjusting your search terms or filters.</small>
-                        </div>
-                    </td>
+                    <td colspan="5" class="text-center">No records found.</td>
                 </tr>
             @endforelse
         </tbody>
