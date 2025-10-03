@@ -70,83 +70,92 @@ class AdminController extends Controller
 
 
 
-    // ✅ AJAX Search Method
-    public function search(Request $request)
-    {
-        try {
-            $status = $request->input('status', 'all');
-            $search = $request->input('search', '');
-            
-            $query = CocApplication::with(['applicant' => function($q) {
-                $q->select('id', 'first_name', 'last_name', 'email', 'tribe', 'contact', 'address');
-            }]);
+   // ✅ AJAX Search Method with Month and Year Filter
+public function search(Request $request)
+{
+    try {
+        $status = $request->input('status', 'all');
+        $search = $request->input('search', '');
+        $month = $request->input('month', '');
+        $year = $request->input('year', '');
+        
+        $query = CocApplication::with(['applicant' => function($q) {
+            $q->select('id', 'first_name', 'last_name', 'email', 'tribe', 'contact', 'address');
+        }]);
 
-
-            // Status filter
-            if ($status !== 'all') {
-                $query->where('coc_status', $status);
-            }
-
-            // Search filter
-            if (!empty($search)) {
-                $query->whereHas('applicant', function ($q) use ($search) {
-                    $q->where('first_name', 'like', "%{$search}%")
-                      ->orWhere('last_name', 'like', "%{$search}%")
-                      ->orWhere('email', 'like', "%{$search}%");
-                });
-            }
-
-            $applications = $query->orderByRaw("CASE 
-                    WHEN coc_status = 'Admin Approval' THEN 1 
-                    WHEN coc_status = 'Returned' THEN 2
-                    ELSE 3 END ASC")
-                ->orderBy('created_at', 'desc')
-                ->paginate(10);
-
-            // Format data for AJAX response
-            $formattedApplications = [];
-            foreach ($applications as $coc) {
-                $formattedApplications[] = [
-                    'id' => $coc->id,
-                    'purpose' => $coc->purpose,
-                    'coc_status' => $coc->coc_status,
-                    'created_at' => $coc->created_at,
-                    'classification' => $coc->classification,
-                    'applicant' => [
-                        'id' => $coc->applicant->id,
-                        'first_name' => $coc->applicant->first_name,
-                        'last_name' => $coc->applicant->last_name,
-                        'email' => $coc->applicant->email,
-                        'tribe' => $coc->applicant->tribe,
-                        'contact' => $coc->applicant->contact,
-                        'address' => $coc->applicant->address,
-                    ]
-                ];
-
-            }
-
-            return response()->json([
-                'success' => true,
-                'applicants' => $formattedApplications,
-                'pagination' => [
-                    'current_page' => $applications->currentPage(),
-                    'last_page' => $applications->lastPage(),
-                    'per_page' => $applications->perPage(),
-                    'total' => $applications->total(),
-                    'from' => $applications->firstItem(),
-                    'to' => $applications->lastItem(),
-                ],
-                'total' => $applications->total()
-            ]);
-
-        } catch (\Exception $e) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Error performing search: ' . $e->getMessage()
-            ]);
+        // Status filter
+        if ($status !== 'all') {
+            $query->where('coc_status', $status);
         }
-    }
 
+        // Search filter
+        if (!empty($search)) {
+            $query->whereHas('applicant', function ($q) use ($search) {
+                $q->where('first_name', 'like', "%{$search}%")
+                  ->orWhere('last_name', 'like', "%{$search}%")
+                  ->orWhere('email', 'like', "%{$search}%");
+            });
+        }
+
+        // Month filter
+        if (!empty($month)) {
+            $query->whereMonth('created_at', $month);
+        }
+
+        // Year filter  
+        if (!empty($year)) {
+            $query->whereYear('created_at', $year);
+        }
+
+        $applications = $query->orderByRaw("CASE 
+                WHEN coc_status = 'Admin Approval' THEN 1 
+                WHEN coc_status = 'Returned' THEN 2
+                ELSE 3 END ASC")
+            ->orderBy('created_at', 'desc')
+            ->paginate(10);
+
+        // Format data for AJAX response
+        $formattedApplications = [];
+        foreach ($applications as $coc) {
+            $formattedApplications[] = [
+                'id' => $coc->id,
+                'purpose' => $coc->purpose,
+                'coc_status' => $coc->coc_status,
+                'created_at' => $coc->created_at,
+                'classification' => $coc->classification,
+                'applicant' => [
+                    'id' => $coc->applicant->id,
+                    'first_name' => $coc->applicant->first_name,
+                    'last_name' => $coc->applicant->last_name,
+                    'email' => $coc->applicant->email,
+                    'tribe' => $coc->applicant->tribe,
+                    'contact' => $coc->applicant->contact,
+                    'address' => $coc->applicant->address,
+                ]
+            ];
+        }
+
+        return response()->json([
+            'success' => true,
+            'applicants' => $formattedApplications,
+            'pagination' => [
+                'current_page' => $applications->currentPage(),
+                'last_page' => $applications->lastPage(),
+                'per_page' => $applications->perPage(),
+                'total' => $applications->total(),
+                'from' => $applications->firstItem(),
+                'to' => $applications->lastItem(),
+            ],
+            'total' => $applications->total()
+        ]);
+
+    } catch (\Exception $e) {
+        return response()->json([
+            'success' => false,
+            'message' => 'Error performing search: ' . $e->getMessage()
+        ]);
+    }
+}
     // ✅ View Applicant Document
     public function viewDocument($id)
     {
