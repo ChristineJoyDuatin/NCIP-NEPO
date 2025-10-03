@@ -26,41 +26,25 @@ class ApplicantRegistration extends Model
         'leader',
         'password',
         'status',
-        'document_path',   
-        'updated_at',
-        'created_at',  
+        'document_path',
+        'ip_account_id', // 🔹 importante para sa relationship
     ];
-public function ipAccount()
-{
-    return $this->belongsTo(IpAccount::class, 'ip_account_id', 'id');
-}
 
-
-public function latestCocApplication()
-{
-    return $this->hasOneThrough(
-        CocApplication::class,
-        IpAccount::class,
-        'email',   
-        'user_id', 
-        'email',   
-        'id'       
-    )->latestOfMany();
-}
-
-public function cocApplications()
-{
-    return $this->hasManyThrough(
-        CocApplication::class,
-        IpAccount::class,
-        'email',
-        'user_id',
-        'email',
-        'id'
-    );
-}
-  public function ipAccount()
+    // 🔹 Relationship sa IP Account
+    public function ipAccount()
     {
         return $this->belongsTo(IpAccount::class, 'ip_account_id', 'id');
+    }
+
+    // 🔹 Latest COC Application ng user
+    public function latestCocApplication()
+    {
+        return $this->hasOne(CocApplication::class, 'user_id', 'ip_account_id')->latestOfMany();
+    }
+
+    // 🔹 All COC Applications ng user
+    public function cocApplications()
+    {
+        return $this->hasMany(CocApplication::class, 'user_id', 'ip_account_id');
     }
 }
