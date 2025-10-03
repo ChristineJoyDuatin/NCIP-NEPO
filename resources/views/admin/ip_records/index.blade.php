@@ -25,16 +25,15 @@
                 <div class="row g-3 mb-3">
                     <div class="col-lg-3 col-md-6">
                         <label class="form-label small fw-semibold text-dark">Search</label>
-                        <div class="search-container">
+                        <div class="position-relative">
                             <input type="text" name="search" id="searchInput" 
                                    placeholder="Name, address, or IP group" 
                                    value="{{ request('search') }}" 
                                    class="form-control form-control-sm" autocomplete="off">
-                            <button type="button" id="clearSearch" class="btn btn-sm text-muted" style="display: none;">
+                            <button type="button" id="clearSearch" class="btn btn-link btn-sm text-secondary position-absolute end-0 top-50 translate-middle-y pe-2" style="display: none; text-decoration: none;">
                                 <i class="fas fa-times"></i>
                             </button>
                         </div>
-                    </div>
                     </div>
                     <div class="col-lg-2 col-md-6">
                         <label class="form-label small fw-semibold text-dark">Municipality</label>
@@ -82,7 +81,7 @@
                     </div>
                 </div>
 
-
+                <!-- Action Buttons -->
                 <div class="d-flex flex-wrap gap-2 justify-content-between align-items-center">
                     <div class="d-flex flex-wrap gap-2">
                         <button type="submit" class="btn btn-success btn-sm">
@@ -91,7 +90,7 @@
                         <button type="button" id="resetFilters" class="btn btn-outline-success btn-sm">
                             <i class="fas fa-redo me-1"></i> Reset
                         </button>
-
+                        <!-- ✅ FIXED: Changed to button and added loading state -->
                         <button type="button" id="exportCsv" class="btn btn-success btn-sm">
                             <i class="fas fa-download me-1"></i> Export CSV
                         </button>
@@ -106,7 +105,7 @@
         </div>
     </div>
 
-
+    <!-- Loading Spinner -->
     <div id="loadingSpinner" class="text-center py-4" style="display: none;">
         <div class="spinner-border text-success" role="status">
             <span class="visually-hidden">Loading...</span>
@@ -114,13 +113,14 @@
         <p class="mt-2 text-muted">Searching records...</p>
     </div>
 
-
+    <!-- Results Count -->
     <div id="resultsCount" class="mb-3">
         @if($records->total() > 0)
             <p class="text-muted small">Showing {{ $records->firstItem() }} to {{ $records->lastItem() }} of {{ $records->total() }} records</p>
         @endif
     </div>
 
+    <!-- Table Container -->
     <div class="card border-0 shadow-sm">
         <div class="card-body p-0">
             <div id="tableContainer">
@@ -131,13 +131,13 @@
 </div>
 
 <style>
-
+/* Green Theme Variables */
 :root {
     --green-primary: #3E7B27;
     --green-hover: #2f5f1e;
 }
 
-
+/* Button Overrides */
 .btn-success {
     background-color: var(--green-primary);
     border-color: var(--green-primary);
@@ -163,64 +163,21 @@
     color: white;
 }
 
-
+/* Form Focus States */
 .form-control:focus,
 .form-select:focus {
     border-color: var(--green-primary);
     box-shadow: 0 0 0 0.2rem rgba(62, 123, 39, 0.25);
 }
 
-
+/* Text Colors */
 .text-success,
 .border-success {
     color: var(--green-primary) !important;
     border-color: var(--green-primary) !important;
 }
 
-
-.search-container {
-    position: relative;
-    display: block;
-    width: 100%;
-}
-
-.search-container .form-control {
-    padding-right: 35px; 
-    width: 100%;
-}
-
-#clearSearch {
-    position: absolute;
-    right: 8px;
-    top: 50%;
-    transform: translateY(-50%);
-    background: none;
-    border: none;
-    color: #6c757d;
-    cursor: pointer;
-    font-size: 14px;
-    width: 24px;
-    height: 24px;
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    transition: all 0.2s ease;
-    z-index: 5;
-    text-decoration: none !important;
-}
-
-#clearSearch:hover {
-    background: #f0f0f0;
-    color: #666;
-    text-decoration: none !important;
-}
-
-#clearSearch:focus {
-    outline: none;
-    box-shadow: none;
-}
-
+/* Table Styles */
 .ip-table {
     margin: 0;
     width: 100%;
@@ -253,11 +210,12 @@
     border-radius: 4px;
 }
 
-
+/* Loading State */
 .spinner-border.text-success {
     color: var(--green-primary) !important;
 }
 
+/* Export Button Loading State */
 .btn-loading {
     position: relative;
     pointer-events: none;
@@ -286,22 +244,6 @@
     to {
         transform: rotate(360deg);
     }
-}
-
-
-.position-relative {
-    position: relative !important;
-}
-
-
-.card-body .position-relative {
-    position: relative !important;
-    overflow: visible !important;
-}
-
-.col-lg-3 .position-relative {
-    position: relative;
-    overflow: visible;
 }
 </style>
 
