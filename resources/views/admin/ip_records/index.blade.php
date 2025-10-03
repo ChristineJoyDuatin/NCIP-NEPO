@@ -79,7 +79,7 @@
                 <!-- Second Row: Action Buttons -->
                 <div class="row g-2 align-items-center">
                     <div class="col-md-6">
-                        <div class="d-flex gap-2">
+                        <div class="d-flex gap-2 flex-wrap">
                             <button type="submit" class="btn btn-success btn-sm">
                                 <i class="fas fa-filter me-1"></i> Apply Filters
                             </button>
@@ -91,7 +91,7 @@
                             </a>
                         </div>
                     </div>
-                    <div class="col-md-6 text-end">
+                    <div class="col-md-6 text-md-end text-start mt-2 mt-md-0">
                         <a href="{{ route('ip_records.create') }}" class="btn btn-success btn-sm">
                             <i class="fas fa-plus me-1"></i> Add New Record
                         </a>
