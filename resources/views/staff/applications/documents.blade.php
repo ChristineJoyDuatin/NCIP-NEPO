@@ -84,23 +84,20 @@
                     <h6 class="doc-title">Birth Certificate</h6>
                     <p class="doc-subtitle">Official document</p>
                 </div>
-                
                 <div class="doc-status">
-                   @if($ipAccount && !empty($ipAccount->document_path))
-                        <a href="{{ asset('storage/' . $ipAccount->document_path) }}" target="_blank" class="action-btn view-btn">
-                            View
-                        </a>
-                        <a href="{{ asset('storage/' . $ipAccount->document_path) }}" download class="action-btn download-btn">
-                            Download
-                        </a>
+                    @if($ipAccount && !empty($ipAccount->document_path))
+                        <span class="status-badge uploaded">
+                            <i class="fas fa-check-circle"></i>
+                        </span>
                     @else
-                        <p>No certificate uploaded</p>
+                        <span class="status-badge missing">
+                            <i class="fas fa-times-circle"></i>
+                        </span>
                     @endif
-
                 </div>
             </div>
             
-   <div class="doc-actions">
+            <div class="doc-actions">
                 @if($ipAccount && !empty($ipAccount->document_path))
                     <a href="{{ asset('storage/' . $ipAccount->document_path) }}" target="_blank" class="action-btn view-btn">
                         <i class="fas fa-eye"></i>
@@ -118,9 +115,6 @@
                 @endif
             </div>
         </div>
-
-
-        
 
         {{-- Signature --}}
         <div class="doc-card">
