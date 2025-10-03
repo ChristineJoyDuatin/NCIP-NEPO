@@ -84,7 +84,7 @@ class CocApplication extends Model
     }
 public function applicantRegistration()
 {
-    return $this->hasOne(\App\Models\ApplicantRegistration::class, 'applicant_id', 'user_id');
+    return $this->hasOne(\App\Models\ApplicantRegistration::class, 'ip_account_id', 'user_id');
 }
 
 
