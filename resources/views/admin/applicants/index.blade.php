@@ -14,79 +14,6 @@
         </div>
     @endif
     
-    <!-- Clean Filters Section - GREEN THEME -->
-    <div class="card mb-4 border-0 shadow-sm bg-transparent">
-        <div class="card-body p-3 bg-white rounded shadow-sm">
-            <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
-                <!-- Left Side - Title and Search -->
-                <div class="d-flex flex-wrap align-items-center gap-3">
-                    <h6 class="mb-0 text-success fw-bold">
-                        <i class="fas fa-filter me-2"></i>Filter Records
-                    </h6>
-                    
-                    <!-- Search Input -->
-                    <div class="position-relative" style="min-width: 280px;">
-                        <input type="text" name="search" id="searchInput" 
-                               placeholder="Name, address, or IP group" 
-                               value="{{ request('search') }}" 
-                               class="form-control form-control-sm border-0 bg-light" autocomplete="off">
-                        <button type="button" id="clearSearch" class="btn btn-link btn-sm text-secondary position-absolute end-0 top-50 translate-middle-y pe-2" style="display: none; text-decoration: none;">
-                            <i class="fas fa-times"></i>
-                        </button>
-                    </div>
-                </div>
-
-                <!-- Right Side - Filters and Actions -->
-                <div class="d-flex flex-wrap align-items-center gap-2">
-                    <!-- Filter Dropdowns -->
-                    <form method="GET" action="{{ route('admin.applicants.index') }}" id="filterForm" class="d-flex flex-wrap align-items-center gap-2">
-                        <!-- Month Filter -->
-                        <select name="month" class="form-select form-select-sm border-0 bg-light" style="width: 140px;">
-                            <option value="">All Months</option>
-                            @foreach(range(1, 12) as $month)
-                                <option value="{{ $month }}" {{ request('month') == $month ? 'selected' : '' }}>
-                                    {{ DateTime::createFromFormat('!m', $month)->format('F') }}
-                                </option>
-                            @endforeach
-                        </select>
-
-                        <!-- Year Filter -->
-                        <select name="year" class="form-select form-select-sm border-0 bg-light" style="width: 120px;">
-                            <option value="">All Years</option>
-                            @php
-                                $currentYear = date('Y');
-                                $years = range($currentYear, $currentYear - 5);
-                            @endphp
-                            @foreach($years as $year)
-                                <option value="{{ $year }}" {{ request('year') == $year ? 'selected' : '' }}>
-                                    {{ $year }}
-                                </option>
-                            @endforeach
-                        </select>
-
-                        <!-- Action Buttons -->
-                        <div class="d-flex gap-2">
-                            <button type="submit" class="btn btn-success btn-sm">
-                                <i class="fas fa-filter me-1"></i> Apply
-                            </button>
-                            <button type="button" id="resetFilters" class="btn btn-outline-success btn-sm">
-                                <i class="fas fa-redo me-1"></i> Reset
-                            </button>
-                        </div>
-                    </form>
-
-                    <!-- Export Button Only (Removed Add New) -->
-                    <div class="d-flex gap-2">
-                        <button type="button" id="exportCsv" class="btn btn-success btn-sm">
-                            <i class="fas fa-download me-1"></i> Export CSV
-                        </button>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Navigation Tabs and Application/Account Buttons -->
     <div class="card border-0 shadow p-3 mb-4" style="min-width: 600px;">
         <div class="d-flex align-items-center gap-3 flex-wrap">
             <div class="position-relative" style="width: 280px;">
@@ -96,21 +23,21 @@
                     class="form-control form-control-sm rounded-3 ps-5"
                     placeholder="Search by name or email..."
                     value="{{ request('search') }}"
-                    style="height: 36px; background: url('data:image/svg+xml;utf8,<svg fill=\'%233E7B27\' xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 24 24\' width=\'16\' height=\'16\'><path d=\'M10 2a8 8 0 015.29 13.71l4.36 4.36-1.42 1.42-4.36-4.36A8 8 0 1110 2zm0 2a6 6 0 100 12 6 6 0 000-12z\'/></svg>') no-repeat 12px center; background-size: 16px 16px;"
+                    style="height: 36px; background: url('data:image/svg+xml;utf8,<svg fill=\'%230d6efd\' xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 24 24\' width=\'16\' height=\'16\'><path d=\'M10 2a8 8 0 015.29 13.71l4.36 4.36-1.42 1.42-4.36-4.36A8 8 0 1110 2zm0 2a6 6 0 100 12 6 6 0 000-12z\'/></svg>') no-repeat 12px center; background-size: 16px 16px;"
                 />
                 <div id="searchSpinner" class="position-absolute top-50 end-0 translate-middle-y me-2" style="display: none;">
-                    <div class="spinner-border spinner-border-sm text-success" role="status">
+                    <div class="spinner-border spinner-border-sm text-primary" role="status">
                         <span class="visually-hidden">Loading...</span>
                     </div>
                 </div>
             </div>
             <a href="{{ route('admin.applicants.index') }}" 
-               class="btn shadow-sm d-flex align-items-center justify-content-center px-4 py-3 text-decoration-none {{ request()->routeIs('admin.applicants.index') ? 'bg-success text-white' : 'bg-light text-dark' }}"
+               class="btn shadow-sm d-flex align-items-center justify-content-center px-4 py-3 text-decoration-none {{ request()->routeIs('admin.applicants.index') ? 'bg-primary text-white' : 'bg-light text-dark' }}"
                style="width: 140px; border-radius: 12px; font-weight: 600;">
                 Application
             </a>
             <a href="{{ route('admin.applicants.accounts') }}" 
-               class="btn shadow-sm d-flex align-items-center justify-content-center px-4 py-3 text-decoration-none {{ request()->routeIs('admin.applicants.accounts') ? 'bg-success text-white' : 'bg-light text-dark' }}"
+               class="btn shadow-sm d-flex align-items-center justify-content-center px-4 py-3 text-decoration-none {{ request()->routeIs('admin.applicants.accounts') ? 'bg-primary text-white' : 'bg-light text-dark' }}"
                style="width: 140px; border-radius: 12px; font-weight: 600;">
                 Account
             </a>
@@ -121,25 +48,25 @@
         <ul class="nav nav-tabs mb-0">
             <li class="nav-item">
                 <a class="nav-link {{ $status === 'all' ? 'active' : '' }}" 
-                   href="{{ route('admin.applicants.index', ['status' => 'all', 'month' => request('month'), 'year' => request('year')]) }}">
+                   href="{{ route('admin.applicants.index', ['status' => 'all']) }}">
                     All
                 </a>
             </li>
             <li class="nav-item">
                 <a class="nav-link {{ $status === 'Approved' ? 'active' : '' }}" 
-                   href="{{ route('admin.applicants.index', ['status' => 'Approved', 'month' => request('month'), 'year' => request('year')]) }}">
+                   href="{{ route('admin.applicants.index', ['status' => 'Approved']) }}">
                     Approved
                 </a>
             </li>
             <li class="nav-item">
                 <a class="nav-link {{ $status === 'Admin Approval' ? 'active' : '' }}" 
-                   href="{{ route('admin.applicants.index', ['status' => 'Admin Approval', 'month' => request('month'), 'year' => request('year')]) }}">
+                   href="{{ route('admin.applicants.index', ['status' => 'Admin Approval']) }}">
                     Admin Approval
                 </a>
             </li>
             <li class="nav-item">
                 <a class="nav-link {{ $status === 'Returned' ? 'active' : '' }}" 
-                   href="{{ route('admin.applicants.index', ['status' => 'Returned', 'month' => request('month'), 'year' => request('year')]) }}">
+                   href="{{ route('admin.applicants.index', ['status' => 'Returned']) }}">
                     Returned
                 </a>
             </li>
@@ -147,21 +74,21 @@
         
         <div class="d-flex align-items-center">
             <span class="text-muted me-2">Showing:</span>
-            <span id="applicantCount" class="badge bg-success fs-6">{{ $applications->total() }}</span>
+            <span id="applicantCount" class="badge bg-primary fs-6">{{ $applications->total() }}</span>
             <span class="text-muted ms-1">applicant(s)</span>
         </div>
     </div>
 
     <div class="table-responsive rounded-3 border shadow-sm">
         <table class="table table-hover align-middle mb-0">
-            <thead class="bg-success text-white">
+            <thead class="bg-dark text-white">
                 <tr>
                     <th class="text-start ps-4">Name</th>
                     <th class="text-center">Date of Application</th>
                     <th class="text-center">IP Group</th>
                     <th class="text-center">Endorsement</th>
-                    <th class="text-center">Purpose</th>
-                    <th class="text-center">Address</th>
+                    <th class="text-center">Purpose</th> {{-- NEW --}}
+                    <th class="text-center">Address</th> {{-- NEW --}}
                     <th class="text-center">COC Status</th>
                     <th class="text-center pe-4">Action</th>
                 </tr>
@@ -171,7 +98,7 @@
                     <tr class="applicant-row">
                         <td class="text-start ps-4">
                             <div class="d-flex align-items-center">
-                                <div class="rounded-circle bg-success text-white d-flex align-items-center justify-content-center me-3" style="width: 40px; height: 40px; font-weight: 600;">
+                                <div class="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center me-3" style="width: 40px; height: 40px; font-weight: 600;">
                                     {{ strtoupper(substr($coc->applicant->first_name, 0, 1)) }}{{ strtoupper(substr($coc->applicant->last_name, 0, 1)) }}
                                 </div>
                                 <div>
@@ -181,7 +108,7 @@
                             </div>
                         </td>
                         <td class="text-center">
-                            <div class="text-success fw-medium">{{ $coc->created_at?->format('M d, Y') ?? '-' }}</div>
+                            <div class="text-primary fw-medium">{{ $coc->created_at?->format('M d, Y') ?? '-' }}</div>
                         </td>
                         <td class="text-center">
                             <span class="badge bg-light text-dark border">{{ $coc->applicant->tribe ?? '-' }}</span>
@@ -238,7 +165,7 @@
                                 <span class="badge bg-secondary rounded-pill px-3 py-2">{{ $coc->coc_status }}</span>
                             @endif
                         </td>
-                        <td class="text-center pe-4">
+                                    <td class="text-center pe-4">
                             <div class="dropdown">
                                 <button class="btn btn-sm btn-light border rounded-circle" data-bs-toggle="dropdown">
                                     <i class="fas fa-ellipsis-v"></i>
@@ -265,7 +192,7 @@
                     </tr>
                 @empty
                     <tr>
-                        <td colspan="8" class="text-center text-muted py-4">
+                        <td colspan="6" class="text-center text-muted py-4">
                             <i class="fas fa-inbox fa-2x mb-3 d-block"></i>
                             No applications found.
                         </td>
@@ -372,7 +299,7 @@
     <div class="modal-dialog modal-dialog-centered modal-sm">
         <div class="modal-content">
             <div class="modal-body text-center py-4">
-                <div class="spinner-border text-success mb-3" role="status">
+                <div class="spinner-border text-primary mb-3" role="status">
                     <span class="visually-hidden">Loading...</span>
                 </div>
                 <p class="mb-0">Processing request...</p>
@@ -380,93 +307,6 @@
         </div>
     </div>
 </div>
-
-<style>
-/* Green Theme Variables */
-:root {
-    --green-primary: #3E7B27;
-    --green-hover: #2f5f1e;
-}
-
-/* Button Overrides */
-.btn-success {
-    background-color: var(--green-primary);
-    border-color: var(--green-primary);
-}
-
-.btn-success:hover,
-.btn-success:focus,
-.btn-success:active {
-    background-color: var(--green-hover);
-    border-color: var(--green-hover);
-}
-
-.btn-outline-success {
-    color: var(--green-primary);
-    border-color: var(--green-primary);
-}
-
-.btn-outline-success:hover,
-.btn-outline-success:focus,
-.btn-outline-success:active {
-    background-color: var(--green-primary);
-    border-color: var(--green-primary);
-    color: white;
-}
-
-/* Form Focus States */
-.form-control:focus,
-.form-select:focus {
-    border-color: var(--green-primary);
-    box-shadow: 0 0 0 0.2rem rgba(62, 123, 39, 0.25);
-}
-
-/* Text Colors */
-.text-success,
-.border-success {
-    color: var(--green-primary) !important;
-    border-color: var(--green-primary) !important;
-}
-
-/* Nav Tabs */
-.nav-tabs .nav-link.active {
-    color: var(--green-primary);
-    border-bottom: 2px solid var(--green-primary);
-    font-weight: 600;
-}
-
-.nav-tabs .nav-link {
-    color: #6c757d;
-}
-
-.nav-tabs .nav-link:hover {
-    color: var(--green-primary);
-}
-
-/* Badge */
-.badge.bg-success {
-    background-color: var(--green-primary) !important;
-}
-
-/* Loading State */
-.spinner-border.text-success {
-    color: var(--green-primary) !important;
-}
-
-/* Clean Filter Styles */
-.card-body.bg-light {
-    background-color: #f8f9fa !important;
-}
-
-.form-select-sm {
-    font-size: 0.875rem;
-}
-
-.bg-light.border-0 {
-    background-color: #f8f9fa !important;
-    border: none !important;
-}
-</style>
 
 <script>
 let currentApplicantId = null;
@@ -477,29 +317,16 @@ let searchTimeout = null;
 // AJAX Search Functionality
 document.addEventListener('DOMContentLoaded', function() {
     const searchInput = document.getElementById('searchInput');
-    const clearButton = document.getElementById('clearSearch');
-    const filterForm = document.getElementById('filterForm');
-    const resetButton = document.getElementById('resetFilters');
     const searchSpinner = document.getElementById('searchSpinner');
     
-    function toggleClearButton() {
-        if (searchInput.value.trim().length > 0) {
-            clearButton.style.display = 'block';
-        } else {
-            clearButton.style.display = 'none';
-        }
-    }
-
-    toggleClearButton();
-
     if (searchInput) {
         searchInput.addEventListener('input', function() {
-            toggleClearButton();
             clearTimeout(searchTimeout);
             const searchTerm = this.value.trim();
             
             if (searchTerm.length >= 2 || searchTerm.length === 0) {
                 searchSpinner.style.display = 'block';
+                
                 searchTimeout = setTimeout(() => {
                     performSearch(searchTerm);
                 }, 500);
@@ -517,41 +344,11 @@ document.addEventListener('DOMContentLoaded', function() {
             }
         });
     }
-
-    clearButton.addEventListener('click', function() {
-        searchInput.value = '';
-        toggleClearButton();
-        searchSpinner.style.display = 'block';
-        performSearch('');
-    });
-
-    resetButton.addEventListener('click', function() {
-        filterForm.reset();
-        toggleClearButton();
-        searchSpinner.style.display = 'block';
-        performSearch('');
-    });
-
-    // Add event listeners for month and year filters
-    document.querySelectorAll('select[name="month"], select[name="year"]').forEach(select => {
-        select.addEventListener('change', function() {
-            searchSpinner.style.display = 'block';
-            performSearch(document.getElementById('searchInput').value.trim());
-        });
-    });
-
-    filterForm.addEventListener('submit', function(e) {
-        e.preventDefault();
-        searchSpinner.style.display = 'block';
-        performSearch(document.getElementById('searchInput').value.trim());
-    });
 });
 
 function performSearch(searchTerm) {
     const token = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content');
     const status = '{{ $status }}';
-    const month = document.querySelector('select[name="month"]')?.value || '';
-    const year = document.querySelector('select[name="year"]')?.value || '';
     
     fetch('{{ route("admin.applicants.search") }}', {
         method: 'POST',
@@ -562,9 +359,7 @@ function performSearch(searchTerm) {
         },
         body: JSON.stringify({
             search: searchTerm,
-            status: status,
-            month: month,
-            year: year
+            status: status
         })
     })
     .then(response => {
@@ -598,7 +393,7 @@ function updateTable(applicants, pagination) {
     if (!applicants || applicants.length === 0) {
         tbody.innerHTML = `
             <tr>
-                <td colspan="8" class="text-center text-muted py-4">
+                <td colspan="6" class="text-center text-muted py-4">
                     <i class="fas fa-inbox fa-2x mb-3 d-block"></i>
                     No applications found.
                 </td>
@@ -628,6 +423,7 @@ function updateTable(applicants, pagination) {
                 `<span class="badge bg-info me-1">${cls}</span>`
             ).join('');
         } else if (coc.endorsement) {
+            // Fallback to endorsement if classification doesn't exist
             classificationBadges = `<span class="badge bg-info me-1">${coc.endorsement}</span>`;
         }
         
@@ -652,7 +448,7 @@ function updateTable(applicants, pagination) {
             <tr class="applicant-row">
                 <td class="text-start ps-4">
                     <div class="d-flex align-items-center">
-                        <div class="rounded-circle bg-success text-white d-flex align-items-center justify-content-center me-3" 
+                        <div class="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center me-3" 
                              style="width: 40px; height: 40px; font-weight: 600;">
                             ${initials}
                         </div>
@@ -663,7 +459,7 @@ function updateTable(applicants, pagination) {
                     </div>
                 </td>
                 <td class="text-center">
-                    <div class="text-success fw-medium">${dateFormatted}</div>
+                    <div class="text-primary fw-medium">${dateFormatted}</div>
                 </td>
                 <td class="text-center">
                     <span class="badge bg-light text-dark border">${tribe}</span>
@@ -729,13 +525,16 @@ function updatePaginationInfo(pagination) {
     if (paginationLinks && pagination.links) {
         paginationLinks.innerHTML = pagination.links;
     } else if (paginationLinks) {
+        // If no pagination data, hide pagination
         paginationLinks.innerHTML = '';
     }
 }
 
 function showError(message) {
+    // Simple error display - you can enhance this with a toast or alert
     console.error('Search Error:', message);
     
+    // Optional: Show a temporary alert
     const alertDiv = document.createElement('div');
     alertDiv.className = 'alert alert-danger alert-dismissible fade show position-fixed top-0 end-0 m-3';
     alertDiv.style.zIndex = '9999';
@@ -745,6 +544,7 @@ function showError(message) {
     `;
     document.body.appendChild(alertDiv);
     
+    // Auto remove after 5 seconds
     setTimeout(() => {
         if (alertDiv.parentNode) {
             alertDiv.remove();
@@ -752,13 +552,22 @@ function showError(message) {
     }, 5000);
 }
 
-// Rest of your existing functions remain the same...
+// Rest of your existing functions (showApproveModal, submitApproval, etc.) remain the same...
 function showApproveModal(applicantName, applicationId) {
     document.getElementById('approveApplicantName').textContent = applicantName;
     currentApplicationId = applicationId;
     actionType = 'approve';
     
     const modal = new bootstrap.Modal(document.getElementById('approveModal'));
+    modal.show();
+}
+
+function showDeclineModal(applicantName, applicantId) {
+    document.getElementById('declineApplicantName').textContent = applicantName;
+    currentApplicantId = applicantId;
+    actionType = 'decline';
+    
+    const modal = new bootstrap.Modal(document.getElementById('declineModal'));
     modal.show();
 }
 
@@ -835,6 +644,82 @@ function submitApproval() {
     });
 }
 
+function submitDecline() {
+    if (!currentApplicantId) return;
+    
+    const declineModal = bootstrap.Modal.getInstance(document.getElementById('declineModal'));
+    declineModal.hide();
+    
+    const loadingModal = new bootstrap.Modal(document.getElementById('loadingModal'));
+    loadingModal.show();
+    
+    const token = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || 
+                  document.querySelector('input[name="_token"]')?.value;
+    
+    if (!token) {
+        console.error('CSRF token not found');
+        loadingModal.hide();
+        showResultModal(false, 'CSRF token not found. Please refresh the page.', 'error');
+        return;
+    }
+    
+    const reason = document.getElementById('declineReason').value;
+    
+    const formData = new FormData();
+    formData.append('_token', token);
+    formData.append('reason', reason);
+    
+    fetch(`/admin/applicants/${currentApplicantId}/decline`, {
+        method: 'POST',
+        body: formData,
+        headers: {
+            'X-Requested-With': 'XMLHttpRequest',
+            'Accept': 'application/json'
+        }
+    })
+    .then(response => {
+        if (!response.ok) {
+            throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+        }
+        return response.json();
+    })
+    .then(data => {
+        const loadingModalEl = document.getElementById('loadingModal');
+        const loadingModalInstance = bootstrap.Modal.getInstance(loadingModalEl);
+        if (loadingModalInstance) {
+            loadingModalInstance.dispose();
+        }
+        loadingModalEl.style.display = 'none';
+        loadingModalEl.removeAttribute('aria-hidden');
+        document.body.classList.remove('modal-open');
+        
+        const backdrop = document.querySelector('.modal-backdrop');
+        if (backdrop) {
+            backdrop.remove();
+        }
+        
+        showResultModal(data.success, data.message, 'declined');
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        const loadingModalEl = document.getElementById('loadingModal');
+        const loadingModalInstance = bootstrap.Modal.getInstance(loadingModalEl);
+        if (loadingModalInstance) {
+            loadingModalInstance.dispose();
+        }
+        loadingModalEl.style.display = 'none';
+        loadingModalEl.removeAttribute('aria-hidden');
+        document.body.classList.remove('modal-open');
+        
+        const backdrop = document.querySelector('.modal-backdrop');
+        if (backdrop) {
+            backdrop.remove();
+        }
+        
+        showResultModal(false, 'An error occurred while processing the decline: ' + error.message, 'error');
+    });
+}
+
 function showResultModal(success, message, type) {
     const modal = document.getElementById('resultModal');
     const header = document.getElementById('resultModalHeader');
@@ -849,6 +734,11 @@ function showResultModal(success, message, type) {
             title.textContent = 'Application Approved';
             icon.innerHTML = '<i class="fas fa-check-circle text-success" style="font-size: 3rem;"></i>';
             btn.className = 'btn btn-success';
+        } else if (type === 'declined') {
+            header.className = 'modal-header bg-warning text-white';
+            title.textContent = 'Application Declined';
+            icon.innerHTML = '<i class="fas fa-exclamation-triangle text-warning" style="font-size: 3rem;"></i>';
+            btn.className = 'btn btn-warning';
         }
     } else {
         header.className = 'modal-header bg-danger text-white';
@@ -872,10 +762,15 @@ document.addEventListener('DOMContentLoaded', function() {
     currentApplicantId = null;
     currentApplicationId = null;
     actionType = null;
+    
+    const declineReason = document.getElementById('declineReason');
+    if (declineReason) {
+        declineReason.value = '';
+    }
 });
 </script>
 
-{{-- Add Font Awesome --}}
+{{-- Add Font Awesome if not already included --}}
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
 
 @endsection
