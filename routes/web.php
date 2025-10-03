@@ -136,25 +136,23 @@
             Route::delete('/', [ProfileController::class, 'destroy'])->name('profile.destroy');
         });
 
-        // 🗂 IP Records (Admin)
-        Route::prefix('admin/ip-records')->name('ip_records.')->group(function () {
-        Route::get('/', [IpRecordController::class, 'index'])->name('index');
-        Route::get('/create', [IpRecordController::class, 'create'])->name('create');
-        Route::post('/', [IpRecordController::class, 'store'])->name('store');
-        Route::get('/{id}', [IpRecordController::class, 'show'])->name('show');
-        Route::get('/{id}/edit', [IpRecordController::class, 'edit'])->name('edit');
-        Route::put('/{id}', [IpRecordController::class, 'update'])->name('update');
-        Route::delete('/{id}', [IpRecordController::class, 'destroy'])->name('destroy');
-        Route::get('/{id}/transaction', [IpRecordController::class, 'transaction'])->name('transaction');
-        Route::get('/download/export', [IpRecordController::class, 'download'])->name('download');
+       // 🗂 IP Records (Admin)
+Route::prefix('admin/ip-records')->name('ip_records.')->group(function () {
+    Route::get('/', [IpRecordController::class, 'index'])->name('index');
+    Route::get('/create', [IpRecordController::class, 'create'])->name('create');
+    Route::post('/', [IpRecordController::class, 'store'])->name('store');
+    Route::get('/{id}', [IpRecordController::class, 'show'])->name('show');
+    Route::get('/{id}/edit', [IpRecordController::class, 'edit'])->name('edit');
+    Route::put('/{id}', [IpRecordController::class, 'update'])->name('update');
+    Route::delete('/{id}', [IpRecordController::class, 'destroy'])->name('destroy');
+    Route::get('/{id}/transaction', [IpRecordController::class, 'transaction'])->name('transaction');
+    Route::get('/download/export', [IpRecordController::class, 'download'])->name('download');
 
-        // Certificate routes
-        Route::get('ip_records/{id}/certificate', [IpRecordController::class, 'showCertificate'])->name('ip_records.certificate');
-        Route::get('ip_records/{id}/certificate/pdf', [IpRecordController::class, 'printCertificate'])->name('ip_records.print_certificate_pdf');
-        Route::get('/{id}/certificate/form', [IpRecordController::class, 'formCertificate'])->name('form_certificate'); // ✅ new route
-        Route::get('/ip_records/{id}/form-certificate', [IpRecordController::class, 'formCertificate'])->name('ip_records.form_certificate');
-    });
-
+    // ✅ FIXED Certificate routes - remove duplicate and fix naming
+    Route::get('/{id}/certificate', [IpRecordController::class, 'showCertificate'])->name('certificate');
+    Route::get('/{id}/certificate/pdf', [IpRecordController::class, 'printCertificate'])->name('printCertificate');
+    Route::get('/{id}/form-certificate', [IpRecordController::class, 'formCertificate'])->name('formCertificate');
+});
 // 🗂 Admin Applicants
 Route::prefix('admin/applicants')->name('admin.applicants.')->group(function () {
 
