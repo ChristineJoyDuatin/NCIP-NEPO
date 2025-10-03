@@ -75,21 +75,48 @@
                         </div>
                     </form>
 
-                    <!-- Export and Add Buttons -->
+                    <!-- Export Button Only (Removed Add New) -->
                     <div class="d-flex gap-2">
                         <button type="button" id="exportCsv" class="btn btn-success btn-sm">
                             <i class="fas fa-download me-1"></i> Export CSV
                         </button>
-                        <a href="{{ route('admin.applicants.create') }}" class="btn btn-success btn-sm">
-                            <i class="fas fa-plus me-1"></i> Add New
-                        </a>
                     </div>
                 </div>
             </div>
         </div>
     </div>
 
-    <!-- Navigation Tabs and Count -->
+    <!-- Navigation Tabs and Application/Account Buttons -->
+    <div class="card border-0 shadow p-3 mb-4" style="min-width: 600px;">
+        <div class="d-flex align-items-center gap-3 flex-wrap">
+            <div class="position-relative" style="width: 280px;">
+                <input
+                    type="text"
+                    id="searchInput"
+                    class="form-control form-control-sm rounded-3 ps-5"
+                    placeholder="Search by name or email..."
+                    value="{{ request('search') }}"
+                    style="height: 36px; background: url('data:image/svg+xml;utf8,<svg fill=\'%233E7B27\' xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 24 24\' width=\'16\' height=\'16\'><path d=\'M10 2a8 8 0 015.29 13.71l4.36 4.36-1.42 1.42-4.36-4.36A8 8 0 1110 2zm0 2a6 6 0 100 12 6 6 0 000-12z\'/></svg>') no-repeat 12px center; background-size: 16px 16px;"
+                />
+                <div id="searchSpinner" class="position-absolute top-50 end-0 translate-middle-y me-2" style="display: none;">
+                    <div class="spinner-border spinner-border-sm text-success" role="status">
+                        <span class="visually-hidden">Loading...</span>
+                    </div>
+                </div>
+            </div>
+            <a href="{{ route('admin.applicants.index') }}" 
+               class="btn shadow-sm d-flex align-items-center justify-content-center px-4 py-3 text-decoration-none {{ request()->routeIs('admin.applicants.index') ? 'bg-success text-white' : 'bg-light text-dark' }}"
+               style="width: 140px; border-radius: 12px; font-weight: 600;">
+                Application
+            </a>
+            <a href="{{ route('admin.applicants.accounts') }}" 
+               class="btn shadow-sm d-flex align-items-center justify-content-center px-4 py-3 text-decoration-none {{ request()->routeIs('admin.applicants.accounts') ? 'bg-success text-white' : 'bg-light text-dark' }}"
+               style="width: 140px; border-radius: 12px; font-weight: 600;">
+                Account
+            </a>
+        </div>
+    </div>
+    
     <div class="d-flex justify-content-between align-items-center mb-3">
         <ul class="nav nav-tabs mb-0">
             <li class="nav-item">
@@ -453,6 +480,7 @@ document.addEventListener('DOMContentLoaded', function() {
     const clearButton = document.getElementById('clearSearch');
     const filterForm = document.getElementById('filterForm');
     const resetButton = document.getElementById('resetFilters');
+    const searchSpinner = document.getElementById('searchSpinner');
     
     function toggleClearButton() {
         if (searchInput.value.trim().length > 0) {
@@ -471,9 +499,12 @@ document.addEventListener('DOMContentLoaded', function() {
             const searchTerm = this.value.trim();
             
             if (searchTerm.length >= 2 || searchTerm.length === 0) {
+                searchSpinner.style.display = 'block';
                 searchTimeout = setTimeout(() => {
                     performSearch(searchTerm);
                 }, 500);
+            } else {
+                searchSpinner.style.display = 'none';
             }
         });
 
@@ -481,6 +512,7 @@ document.addEventListener('DOMContentLoaded', function() {
         searchInput.addEventListener('keypress', function(e) {
             if (e.key === 'Enter') {
                 clearTimeout(searchTimeout);
+                searchSpinner.style.display = 'block';
                 performSearch(this.value.trim());
             }
         });
@@ -489,24 +521,28 @@ document.addEventListener('DOMContentLoaded', function() {
     clearButton.addEventListener('click', function() {
         searchInput.value = '';
         toggleClearButton();
+        searchSpinner.style.display = 'block';
         performSearch('');
     });
 
     resetButton.addEventListener('click', function() {
         filterForm.reset();
         toggleClearButton();
+        searchSpinner.style.display = 'block';
         performSearch('');
     });
 
     // Add event listeners for month and year filters
     document.querySelectorAll('select[name="month"], select[name="year"]').forEach(select => {
         select.addEventListener('change', function() {
+            searchSpinner.style.display = 'block';
             performSearch(document.getElementById('searchInput').value.trim());
         });
     });
 
     filterForm.addEventListener('submit', function(e) {
         e.preventDefault();
+        searchSpinner.style.display = 'block';
         performSearch(document.getElementById('searchInput').value.trim());
     });
 });
@@ -538,6 +574,8 @@ function performSearch(searchTerm) {
         return response.json();
     })
     .then(data => {
+        document.getElementById('searchSpinner').style.display = 'none';
+        
         if (data.success) {
             updateTable(data.applicants, data.pagination);
             updateCount(data.total);
@@ -549,6 +587,7 @@ function performSearch(searchTerm) {
     })
     .catch(error => {
         console.error('Error during search:', error);
+        document.getElementById('searchSpinner').style.display = 'none';
         showError('Search error: ' + error.message);
     });
 }
