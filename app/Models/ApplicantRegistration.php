@@ -59,5 +59,8 @@ public function cocApplications()
         'id'
     );
 }
-
+  public function ipAccount()
+    {
+        return $this->belongsTo(IpAccount::class, 'ip_account_id', 'id');
+    }
 }
