@@ -222,90 +222,104 @@ private function ajaxSearch(Request $request)
     }
 
     // -------------------- Download CSV --------------------
-    public function download(Request $request)
-    {
-        $query = IpRecord::query();
+   // -------------------- Download CSV --------------------
+public function download(Request $request)
+{
+    $query = IpRecord::query();
 
-        if ($request->filled('search')) {
-            $search = $request->search;
-            $query->where(function ($q) use ($search) {
-                $q->where('first_name', 'like', '%' . $search . '%')
-                  ->orWhere('last_name', 'like', '%' . $search . '%')
-                  ->orWhereRaw("CONCAT(first_name, ' ', last_name) LIKE ?", ['%' . $search . '%']);
-            });
-        }
-
-        if ($request->filled('municipality')) {
-            $query->where('municipality', $request->municipality);
-        }
-
-        if ($request->filled('ip_group')) {
-            $query->where('ip_group', $request->ip_group);
-        }
-
-        // Date filters for download
-        if ($request->filled('month') && $request->filled('year')) {
-            $query->whereYear('census_date', $request->year)
-                  ->whereMonth('census_date', $request->month);
-        } elseif ($request->filled('year')) {
-            $query->whereYear('census_date', $request->year);
-        }
-
-        $records = $query->get();
-
-        $filename = "ip_records_export_" . date('Y-m-d') . ".csv";
-        $headers = [
-            "Content-type" => "text/csv",
-            "Content-Disposition" => "attachment; filename=$filename",
-            "Pragma" => "no-cache",
-            "Cache-Control" => "must-revalidate, post-check=0, pre-check=0",
-            "Expires" => "0"
-        ];
-
-        $callback = function () use ($records) {
-            $file = fopen('php://output', 'w');
-            
-            // Add BOM for UTF-8
-            fwrite($file, "\xEF\xBB\xBF");
-            
-            fputcsv($file, [
-                'First Name', 'Last Name', 'Sex', 'IP Group',
-                'Birth Date', 'Origin Province', 'Origin Municipality', 'Origin Barangay',
-                'Province', 'Municipality', 'Barangay', 'Census Date',
-                'Civil Status', 'Religion', 'NCIP Number', 'Occupation',
-                'Income', 'PWD', 'Educational Level', 'Degree'
-            ]);
-
-            foreach ($records as $row) {
-                fputcsv($file, [
-                    $row->first_name,
-                    $row->last_name,
-                    $row->sex,
-                    $row->ip_group,
-                    $row->birth_date,
-                    $row->origin_province,
-                    $row->origin_municipality,
-                    $row->origin_barangay,
-                    $row->province,
-                    $row->municipality,
-                    $row->barangay,
-                    $row->census_date,
-                    $row->civil_status,
-                    $row->religion,
-                    $row->ncip_number,
-                    $row->occupation,
-                    $row->income,
-                    $row->pwd,
-                    $row->educational_level,
-                    $row->degree
-                ]);
-            }
-
-            fclose($file);
-        };
-
-        return Response::stream($callback, 200, $headers);
+    if ($request->filled('search')) {
+        $search = $request->search;
+        $query->where(function ($q) use ($search) {
+            $q->where('first_name', 'like', '%' . $search . '%')
+              ->orWhere('last_name', 'like', '%' . $search . '%')
+              ->orWhereRaw("CONCAT(first_name, ' ', last_name) LIKE ?", ['%' . $search . '%']);
+        });
     }
+
+    if ($request->filled('municipality')) {
+        $query->where('municipality', $request->municipality);
+    }
+
+    if ($request->filled('ip_group')) {
+        $query->where('ip_group', $request->ip_group);
+    }
+
+    // ✅ FIXED Date filters for download
+    if ($request->filled('month') && $request->filled('year')) {
+        $month = $request->month;
+        $year = $request->year;
+        if ($month && $year) {
+            $query->whereYear('census_date', $year)
+                  ->whereMonth('census_date', $month);
+        }
+    } elseif ($request->filled('year')) {
+        $year = $request->year;
+        if ($year) {
+            $query->whereYear('census_date', $year);
+        }
+    } elseif ($request->filled('month')) {
+        $month = $request->month;
+        if ($month) {
+            $query->whereYear('census_date', date('Y'))
+                  ->whereMonth('census_date', $month);
+        }
+    }
+
+    $records = $query->get();
+
+    $filename = "ip_records_export_" . date('Y-m-d') . ".csv";
+    $headers = [
+        "Content-type" => "text/csv",
+        "Content-Disposition" => "attachment; filename=$filename",
+        "Pragma" => "no-cache",
+        "Cache-Control" => "must-revalidate, post-check=0, pre-check=0",
+        "Expires" => "0"
+    ];
+
+    $callback = function () use ($records) {
+        $file = fopen('php://output', 'w');
+        
+        // Add BOM for UTF-8
+        fwrite($file, "\xEF\xBB\xBF");
+        
+        fputcsv($file, [
+            'First Name', 'Last Name', 'Sex', 'IP Group',
+            'Birth Date', 'Origin Province', 'Origin Municipality', 'Origin Barangay',
+            'Province', 'Municipality', 'Barangay', 'Census Date',
+            'Civil Status', 'Religion', 'NCIP Number', 'Occupation',
+            'Income', 'PWD', 'Educational Level', 'Degree'
+        ]);
+
+        foreach ($records as $row) {
+            fputcsv($file, [
+                $row->first_name,
+                $row->last_name,
+                $row->sex,
+                $row->ip_group,
+                $row->birth_date,
+                $row->origin_province,
+                $row->origin_municipality,
+                $row->origin_barangay,
+                $row->province,
+                $row->municipality,
+                $row->barangay,
+                $row->census_date,
+                $row->civil_status,
+                $row->religion,
+                $row->ncip_number,
+                $row->occupation,
+                $row->income,
+                $row->pwd,
+                $row->educational_level,
+                $row->degree
+            ]);
+        }
+
+        fclose($file);
+    };
+
+    return Response::stream($callback, 200, $headers);
+}
 
     public function transaction($id)
     {
