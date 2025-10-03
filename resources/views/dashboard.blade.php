@@ -108,7 +108,7 @@
         </div>
 
         <div class="chart-container">
-            <h3>Ip Records chart</h3>
+            <h3>IP Applicant Monthly Record</h3>
             <canvas id="barChart"></canvas>
         </div>
     </div>
