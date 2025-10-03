@@ -13,7 +13,7 @@
     @endif
 
     <!-- Filters Section -->
-    <div class="card mb-4 filter-card">
+    <div class="card mb-4 filter-card shadow-sm">
         <div class="card-body">
             <form method="GET" action="{{ route('ip_records.index') }}" id="filterForm">
                 <!-- First Row: Search and Basic Filters -->
@@ -131,53 +131,39 @@
 .filter-card {
     border: 1px solid #3E7B27;
     border-radius: 8px;
+    overflow: hidden;
 }
 
 .filter-card .card-body {
     background-color: #f8fdf6;
 }
 
-/* Green Button Styling */
-.btn-success-custom {
-    background-color: #3E7B27 !important;
-    border-color: #3E7B27 !important;
-    color: #fff !important;
-    font-weight: 500;
+.card {
+    border: 1px solid #dee2e6;
 }
 
-.btn-success-custom:hover {
-    background-color: #2f5f1e !important;
-    border-color: #2f5f1e !important;
-    color: #fff !important;
+/* Override Bootstrap Success Color to Match Table */
+:root {
+    --bs-success: #3E7B27;
+    --bs-success-rgb: 62, 123, 39;
 }
 
-.btn-success-custom:focus,
-.btn-success-custom:active {
-    background-color: #2f5f1e !important;
-    border-color: #2f5f1e !important;
-    box-shadow: 0 0 0 0.2rem rgba(62, 123, 39, 0.25) !important;
+.btn-success {
+    --bs-btn-bg: #3E7B27;
+    --bs-btn-border-color: #3E7B27;
+    --bs-btn-hover-bg: #2f5f1e;
+    --bs-btn-hover-border-color: #2f5f1e;
+    --bs-btn-active-bg: #2f5f1e;
+    --bs-btn-active-border-color: #2f5f1e;
 }
 
-/* Outline Green Button */
-.btn-outline-success-custom {
-    border: 1px solid #3E7B27 !important;
-    color: #3E7B27 !important;
-    background-color: transparent !important;
-    font-weight: 500;
-}
-
-.btn-outline-success-custom:hover {
-    background-color: #3E7B27 !important;
-    border-color: #3E7B27 !important;
-    color: #fff !important;
-}
-
-.btn-outline-success-custom:focus,
-.btn-outline-success-custom:active {
-    background-color: #3E7B27 !important;
-    border-color: #3E7B27 !important;
-    color: #fff !important;
-    box-shadow: 0 0 0 0.2rem rgba(62, 123, 39, 0.25) !important;
+.btn-outline-success {
+    --bs-btn-color: #3E7B27;
+    --bs-btn-border-color: #3E7B27;
+    --bs-btn-hover-bg: #3E7B27;
+    --bs-btn-hover-border-color: #3E7B27;
+    --bs-btn-active-bg: #3E7B27;
+    --bs-btn-active-border-color: #3E7B27;
 }
 
 /* Form Control Focus */
