@@ -12,54 +12,54 @@
         </div>
     @endif
 
-    <!-- Filters Section -->
+    <!-- Compact Filters Section -->
     <div class="card mb-4 border-0 shadow-sm">
-        <div class="card-header bg-white border-bottom border-success py-3">
-            <h6 class="mb-0 text-success fw-bold">
-                <i class="fas fa-filter me-2"></i>Filter Records
-            </h6>
-        </div>
-        <div class="card-body bg-light">
-            <form method="GET" action="{{ route('ip_records.index') }}" id="filterForm">
-                <!-- Filter Inputs -->
-                <div class="row g-3 mb-3">
-                    <div class="col-lg-3 col-md-6">
-                        <label class="form-label small fw-semibold text-dark">Search</label>
-                        <div class="position-relative">
-                            <input type="text" name="search" id="searchInput" 
-                                   placeholder="Name, address, or IP group" 
-                                   value="{{ request('search') }}" 
-                                   class="form-control form-control-sm" autocomplete="off">
-                            <button type="button" id="clearSearch" class="btn btn-link btn-sm text-secondary position-absolute end-0 top-50 translate-middle-y pe-2" style="display: none; text-decoration: none;">
-                                <i class="fas fa-times"></i>
-                            </button>
-                        </div>
+        <div class="card-body bg-light p-3">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+                <!-- Left Side - Title and Search -->
+                <div class="d-flex flex-wrap align-items-center gap-3">
+                    <h6 class="mb-0 text-success fw-bold">
+                        <i class="fas fa-filter me-2"></i>Filter Records
+                    </h6>
+                    
+                    <!-- Search Input -->
+                    <div class="position-relative" style="min-width: 250px;">
+                        <input type="text" name="search" id="searchInput" 
+                               placeholder="Name, address, or IP group" 
+                               value="{{ request('search') }}" 
+                               class="form-control form-control-sm" autocomplete="off">
+                        <button type="button" id="clearSearch" class="btn btn-link btn-sm text-secondary position-absolute end-0 top-50 translate-middle-y pe-2" style="display: none; text-decoration: none;">
+                            <i class="fas fa-times"></i>
+                        </button>
                     </div>
-                    <div class="col-lg-2 col-md-6">
-                        <label class="form-label small fw-semibold text-dark">Municipality</label>
-                        <select name="municipality" class="form-select form-select-sm">
-                            <option value="">All</option>
+                </div>
+
+                <!-- Right Side - Filters and Actions -->
+                <div class="d-flex flex-wrap align-items-center gap-2">
+                    <!-- Filter Dropdowns -->
+                    <form method="GET" action="{{ route('ip_records.index') }}" id="filterForm" class="d-flex flex-wrap align-items-center gap-2">
+                        <!-- Municipality Filter -->
+                        <select name="municipality" class="form-select form-select-sm" style="width: 150px;">
+                            <option value="">All Municipalities</option>
                             @foreach($municipalities as $municipality)
                                 <option value="{{ $municipality }}" {{ request('municipality') == $municipality ? 'selected' : '' }}>
                                     {{ $municipality }}
                                 </option>
                             @endforeach
                         </select>
-                    </div>
-                    <div class="col-lg-2 col-md-4">
-                        <label class="form-label small fw-semibold text-dark">IP Group</label>
-                        <select name="ip_group" class="form-select form-select-sm">
-                            <option value="">All</option>
+
+                        <!-- IP Group Filter -->
+                        <select name="ip_group" class="form-select form-select-sm" style="width: 130px;">
+                            <option value="">All Groups</option>
                             @foreach($ipGroups as $group)
                                 <option value="{{ $group }}" {{ request('ip_group') == $group ? 'selected' : '' }}>
                                     {{ $group }}
                                 </option>
                             @endforeach
                         </select>
-                    </div>
-                    <div class="col-lg-2 col-md-4">
-                        <label class="form-label small fw-semibold text-dark">Month</label>
-                        <select name="month" class="form-select form-select-sm">
+
+                        <!-- Month Filter -->
+                        <select name="month" class="form-select form-select-sm" style="width: 140px;">
                             <option value="">All Months</option>
                             @foreach(range(1, 12) as $month)
                                 <option value="{{ $month }}" {{ request('month') == $month ? 'selected' : '' }}>
@@ -67,10 +67,9 @@
                                 </option>
                             @endforeach
                         </select>
-                    </div>
-                    <div class="col-lg-2 col-md-4">
-                        <label class="form-label small fw-semibold text-dark">Year</label>
-                        <select name="year" class="form-select form-select-sm">
+
+                        <!-- Year Filter -->
+                        <select name="year" class="form-select form-select-sm" style="width: 120px;">
                             <option value="">All Years</option>
                             @foreach($years as $year)
                                 <option value="{{ $year }}" {{ request('year') == $year ? 'selected' : '' }}>
@@ -78,30 +77,29 @@
                                 </option>
                             @endforeach
                         </select>
-                    </div>
-                </div>
 
-                <!-- Action Buttons -->
-                <div class="d-flex flex-wrap gap-2 justify-content-between align-items-center">
-                    <div class="d-flex flex-wrap gap-2">
-                        <button type="submit" class="btn btn-success btn-sm">
-                            <i class="fas fa-filter me-1"></i> Apply Filters
-                        </button>
-                        <button type="button" id="resetFilters" class="btn btn-outline-success btn-sm">
-                            <i class="fas fa-redo me-1"></i> Reset
-                        </button>
-                        <!-- ✅ FIXED: Changed to button and added loading state -->
+                        <!-- Action Buttons -->
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-success btn-sm">
+                                <i class="fas fa-filter me-1"></i> Apply
+                            </button>
+                            <button type="button" id="resetFilters" class="btn btn-outline-success btn-sm">
+                                <i class="fas fa-redo me-1"></i> Reset
+                            </button>
+                        </div>
+                    </form>
+
+                    <!-- Export and Add Buttons -->
+                    <div class="d-flex gap-2">
                         <button type="button" id="exportCsv" class="btn btn-success btn-sm">
                             <i class="fas fa-download me-1"></i> Export CSV
                         </button>
-                    </div>
-                    <div>
                         <a href="{{ route('ip_records.create') }}" class="btn btn-success btn-sm">
-                            <i class="fas fa-plus me-1"></i> Add New Record
+                            <i class="fas fa-plus me-1"></i> Add New
                         </a>
                     </div>
                 </div>
-            </form>
+            </div>
         </div>
     </div>
 
@@ -244,6 +242,15 @@
     to {
         transform: rotate(360deg);
     }
+}
+
+/* Compact Filter Styles */
+.card-body.bg-light {
+    background-color: #f8f9fa !important;
+}
+
+.form-select-sm {
+    font-size: 0.875rem;
 }
 </style>
 
