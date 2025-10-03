@@ -61,9 +61,9 @@
             Route::get('news', [NewsController::class, 'index'])->name('news.index');
             Route::get('news/create', [NewsController::class, 'create'])->name('news.create');
             Route::post('news', [NewsController::class, 'store'])->name('news.store');
-            Route::get('news/{id}/edit', [NewsController::class, 'edit'])->name('news.edit'); // ✅ ito kulang
-            Route::put('news/{id}', [NewsController::class, 'update'])->name('news.update'); // ✅ ito din
-            Route::delete('news/{id}', [NewsController::class, 'destroy'])->name('news.destroy'); // ✅ ito din
+            Route::get('news/{id}/edit', [NewsController::class, 'edit'])->name('news.edit'); 
+            Route::put('news/{id}', [NewsController::class, 'update'])->name('news.update');
+            Route::delete('news/{id}', [NewsController::class, 'destroy'])->name('news.destroy'); 
             
         });
 
@@ -209,21 +209,23 @@ Route::prefix('admin/applicants')->name('admin.applicants.')->group(function () 
             Route::post('/', [StaffAccountController::class, 'store'])->name('store');
             Route::get('/{account}', [StaffAccountController::class, 'show'])->name('show');
         });
-            // 👤 Staff Profile & Review
-        Route::prefix('staff')->name('staff.')->group(function () {
-            Route::get('/profile', [StaffController::class, 'profile'])->name('profile');
-            Route::get('/review', [StaffController::class, 'review'])->name('review');
+         // 👤 Staff Profile & Review
+    Route::prefix('staff')->name('staff.')->group(function () {
+        Route::get('/profile', [StaffController::class, 'profile'])->name('profile');
+        Route::get('/review', [StaffController::class, 'review'])->name('review');
 
-            // ✅ Show page with genealogy, documents, and applications tabs
-            Route::get('/review/{id}', [StaffController::class, 'show'])->name('review.show');
+        // ✅ Show page with genealogy, documents, and applications tabs
+        Route::get('/review/{id}', [StaffController::class, 'show'])->name('review.show');
 
-            Route::post('/review/{id}/approve', [StaffController::class, 'approve'])->name('review.approve');
-            Route::post('/review/{id}/return', [StaffController::class, 'return'])->name('review.return');
+        Route::post('/review/{id}/approve', [StaffController::class, 'approve'])->name('review.approve');
+        Route::post('/review/{id}/return', [StaffController::class, 'return'])->name('review.return');
 
-            // 📝 Review Decision (NEW)
-            Route::put('/review/{id}/decision', [StaffController::class, 'decision'])->name('review.decision');
-        });
-
+        // 📝 Review Decision (NEW)
+        Route::put('/review/{id}/decision', [StaffController::class, 'decision'])->name('review.decision');
+        
+        // 🆕 AJAX Routes for real-time updates
+        Route::get('/applications/lists', [StaffController::class, 'getApplicationLists'])->name('applications.get-lists');
+    });
 
     });
 
