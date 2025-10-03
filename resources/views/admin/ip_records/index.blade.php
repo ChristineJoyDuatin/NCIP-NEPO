@@ -24,7 +24,7 @@
                             <input type="text" name="search" id="searchInput" 
                                    placeholder="Name, address, or IP group" 
                                    value="{{ request('search') }}" 
-                                   class="form-control form-control-sm">
+                                   class="form-control form-control-sm" autocomplete="off">
                             <button type="button" id="clearSearch" class="btn btn-sm btn-link text-muted position-absolute end-0 top-50 translate-middle-y me-2" style="display: none;">
                                 <i class="fas fa-times"></i>
                             </button>
@@ -225,10 +225,7 @@ document.addEventListener('DOMContentLoaded', function() {
         loadingSpinner.style.display = 'block';
         tableContainer.style.opacity = '0.6';
         
-        // Add AJAX parameter
-        formData.append('ajax', '1');
-        
-        fetch('{{ route("ip_records.index") }}', {
+        fetch('{{ route("ip_records.index") }}?ajax=1', {
             method: 'GET',
             headers: {
                 'X-Requested-With': 'XMLHttpRequest',
@@ -280,9 +277,7 @@ document.addEventListener('DOMContentLoaded', function() {
         
         // Set new timeout for search (800ms delay)
         searchTimeout = setTimeout(() => {
-            if (query.length >= 2 || query.length === 0) {
-                performSearch();
-            }
+            performSearch();
         }, 800);
     });
 
