@@ -114,7 +114,7 @@
     </div>
 
     <!-- JS -->
-    <script>
+   <script>
     function toggleSidebar() {
         const sidebar = document.getElementById('sidebar');
         const main = document.getElementById('mainContent');
@@ -123,28 +123,42 @@
     }
 
     const ctx = document.getElementById('barChart').getContext('2d');
-    const chart = new Chart(ctx, {
-        type: 'bar',
-        data: {
-            labels: @json($chartLabels),   // ✅ Tribe names
-            datasets: [{
-                label: 'Number of Applications',
-                data: @json($chartData),   // ✅ Counts per tribe
-                backgroundColor: 'rgba(54, 162, 235, 0.5)',
-                borderColor: 'rgba(54, 162, 235, 1)',
-                borderWidth: 1
-            }]
-        },
-        options: {
-            responsive: true,
-            scales: {
-                y: {
-                    beginAtZero: true,
-                    precision: 0
+    
+    // Check kung may data
+    const chartLabels = @json($chartLabels);
+    const chartData = @json($chartData);
+    
+    if (chartLabels.length === 0 || chartData.length === 0) {
+        // Display message kung walang data
+        document.getElementById('barChart').parentElement.innerHTML = 
+            '<div class="no-data"><h3>IP Records Chart</h3><p>No data available</p></div>';
+    } else {
+        const chart = new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: chartLabels,
+                datasets: [{
+                    label: 'Number of Applications',
+                    data: chartData,
+                    backgroundColor: 'rgba(54, 162, 235, 0.5)',
+                    borderColor: 'rgba(54, 162, 235, 1)',
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        precision: 0,
+                        ticks: {
+                            stepSize: 1
+                        }
+                    }
                 }
             }
-        }
-    });
+        });
+    }
 </script>
 
 </body>
