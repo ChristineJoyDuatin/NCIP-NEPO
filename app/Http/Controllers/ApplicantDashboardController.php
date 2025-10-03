@@ -52,10 +52,14 @@ public function coc()
         return view('applicant.coc_application');
     }
 
-    // ✅ 2. Fully Approved → landing page muna bago makapag-start ulit
+    // ✅ 2. Fully Approved → landing page na may option na mag-reapply gamit old data
     if ($application->status === 'Approved' && $application->coc_status === 'Approved') {
         session()->forget(['coc_step1', 'coc_step2', 'coc_step3', 'coc_step4']);
-        return view('applicant.coc_application');
+        
+        // I-store ang last approved application data para magamit sa prefilling
+        session(['last_approved_application' => $application]);
+        
+        return view('applicant.coc_application', compact('application'));
     }
 
     // ✅ 3. Draft → ipakita ang landing page para ma-continue
@@ -65,7 +69,7 @@ public function coc()
 
     // ✅ 4. Returned → diretso sa unang returned step
     if ($application->status === 'Returned') {
-        $returnedSteps = $application->getReturnedSteps();  // dapat existing helper sa model
+        $returnedSteps = $application->getReturnedSteps();
         $firstStep = min($returnedSteps);
         return redirect()->route("applicant.coc.step{$firstStep}")
                          ->with('info', 'Please complete the returned sections.');
@@ -113,22 +117,39 @@ private function getBlockedMessage($application)
 public function showCocFormStep1()
 {
     $user = Auth::guard('applicant')->user();
+    
+    // Kunin muna ang session data, kung wala, try ang latest application
     $step1 = session('coc_step1', []);
-    $application = CocApplication::where('user_id', $user->id)->latest()->first();
+    
+    // Kung walang session data, check kung may existing draft application
+    if (empty($step1)) {
+        $application = CocApplication::where('user_id', $user->id)
+            ->whereIn('status', ['Draft', 'Returned'])
+            ->latest()
+            ->first();
+        
+        if ($application && $application->step1) {
+            $step1 = json_decode($application->step1, true);
+            session(['coc_step1' => $step1]);
+        }
+    } else {
+        $application = CocApplication::where('user_id', $user->id)->latest()->first();
+    }
+
     $remarks = $application ? json_decode($application->remarks, true) : [];
-    $stepRemarks = $remarks['index_form'] ?? null; // adjust key kung needed
+    $stepRemarks = $remarks['index_form'] ?? null;
 
     if (!$this->canAccessForms($application)) {
         return redirect()->route('applicant.dashboard')
             ->with('error', 'You cannot edit this application. Status: ' . ($application->status ?? 'N/A') . ' | Stage: ' . ($application->coc_status ?? 'N/A'));
     }
+    
     // ✅ check access
     if (!$this->canAccessStep($application, 1)) {
         return redirect()->route('applicant.dashboard')
             ->with('error', 'You can only access the returned step(s).');
     }
 
-    // kung pasado, tsaka lang mag-view
     return view('applicant.coc.step1', compact('user', 'step1', 'stepRemarks'));
 }
 
@@ -974,6 +995,52 @@ public function history(Request $request)
     $cocHistory = $query->paginate(10); // 10 items per page
 
     return view('applicant.history', compact('cocHistory'));
+}
+    
+// ----- Start New Application with Prefilled Data -----
+public function startNewApplicationWithOldData()
+{
+    $user = Auth::guard('applicant')->user();
+    
+    // Kunin ang last approved application mula sa session
+    $lastApplication = session('last_approved_application');
+    
+    if (!$lastApplication) {
+        return redirect()->route('applicant.coc')
+                         ->with('error', 'No previous application data found. Please start a new application.');
+    }
+
+    // Gumawa ng bagong application record
+    $newApplication = new CocApplication();
+    $newApplication->user_id = $user->id;
+    $newApplication->status = 'Draft';
+    $newApplication->coc_status = 'Draft';
+    
+    // Kopyahin ang data mula sa last application (maliban sa purpose)
+    $step1Data = json_decode($lastApplication->step1, true);
+    
+    // I-reset ang purpose field para palitan ng user
+    $step1Data['purpose'] = [];
+    $step1Data['purpose_others'] = '';
+    
+    $newApplication->step1 = json_encode($step1Data);
+    $newApplication->step2 = $lastApplication->step2;
+    $newApplication->step3 = $lastApplication->step3;
+    $newApplication->step4 = $lastApplication->step4;
+    
+    $newApplication->save();
+
+    // I-set ang session data para sa steps
+    session(['coc_step1' => $step1Data]);
+    session(['coc_step2' => json_decode($lastApplication->step2, true)]);
+    session(['coc_step3' => json_decode($lastApplication->step3, true)]);
+    session(['coc_step4' => json_decode($lastApplication->step4, true)]);
+
+    // Clear the session data
+    session()->forget('last_approved_application');
+
+    return redirect()->route('applicant.coc.step1')
+                     ->with('success', 'Previous application data has been prefilled. Please update the purpose and review other information.');
 }
 
 
