@@ -90,10 +90,9 @@
                         <button type="button" id="resetFilters" class="btn btn-outline-success btn-sm">
                             <i class="fas fa-redo me-1"></i> Reset
                         </button>
-                        <!-- ✅ FIXED: Changed to button and added loading state -->
-                        <button type="button" id="exportCsv" class="btn btn-success btn-sm">
+                        <a href="{{ route('ip_records.download', request()->query()) }}" class="btn btn-success btn-sm">
                             <i class="fas fa-download me-1"></i> Export CSV
-                        </button>
+                        </a>
                     </div>
                     <div>
                         <a href="{{ route('ip_records.create') }}" class="btn btn-success btn-sm">
@@ -214,37 +213,6 @@
 .spinner-border.text-success {
     color: var(--green-primary) !important;
 }
-
-/* Export Button Loading State */
-.btn-loading {
-    position: relative;
-    pointer-events: none;
-}
-
-.btn-loading .btn-text {
-    visibility: hidden;
-}
-
-.btn-loading::after {
-    content: "";
-    position: absolute;
-    width: 16px;
-    height: 16px;
-    top: 50%;
-    left: 50%;
-    margin-left: -8px;
-    margin-top: -8px;
-    border: 2px solid #ffffff;
-    border-radius: 50%;
-    border-right-color: transparent;
-    animation: spinner 0.75s linear infinite;
-}
-
-@keyframes spinner {
-    to {
-        transform: rotate(360deg);
-    }
-}
 </style>
 
 <script>
@@ -255,7 +223,6 @@ document.addEventListener('DOMContentLoaded', function() {
     const tableContainer = document.getElementById('tableContainer');
     const loadingSpinner = document.getElementById('loadingSpinner');
     const resetButton = document.getElementById('resetFilters');
-    const exportCsvButton = document.getElementById('exportCsv');
     
     let searchTimeout;
 
@@ -329,37 +296,6 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     }
 
-    // ✅ FIXED: Export CSV with current filters
-    function exportToCSV() {
-        const formData = new FormData(filterForm);
-        const params = new URLSearchParams(formData);
-        
-        // Show loading state on export button
-        const originalText = exportCsvButton.innerHTML;
-        exportCsvButton.innerHTML = '<i class="fas fa-spinner fa-spin me-1"></i> Exporting...';
-        exportCsvButton.disabled = true;
-        
-        // Create download URL with current filters
-        const downloadUrl = '{{ route("ip_records.download") }}?' + params.toString();
-        
-        console.log('Exporting with filters:', params.toString());
-        
-        // Create temporary link to trigger download
-        const link = document.createElement('a');
-        link.href = downloadUrl;
-        link.target = '_blank';
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
-        
-        // Restore button state after a short delay
-        setTimeout(() => {
-            exportCsvButton.innerHTML = originalText;
-            exportCsvButton.disabled = false;
-        }, 2000);
-    }
-
-    // Event Listeners
     searchInput.addEventListener('input', function() {
         toggleClearButton();
         clearTimeout(searchTimeout);
@@ -379,9 +315,6 @@ document.addEventListener('DOMContentLoaded', function() {
         toggleClearButton();
         performSearch();
     });
-
-    // ✅ FIXED: Add event listener for export button
-    exportCsvButton.addEventListener('click', exportToCSV);
 
     document.querySelectorAll('select[name="municipality"], select[name="ip_group"], select[name="month"], select[name="year"]').forEach(select => {
         select.addEventListener('change', function() {
