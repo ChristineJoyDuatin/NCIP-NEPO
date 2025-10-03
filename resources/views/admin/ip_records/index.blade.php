@@ -13,13 +13,13 @@
     @endif
 
     <!-- Filters Section -->
-    <div class="card mb-4">
+    <div class="card mb-4 filter-card">
         <div class="card-body">
             <form method="GET" action="{{ route('ip_records.index') }}" id="filterForm">
                 <!-- First Row: Search and Basic Filters -->
                 <div class="row g-3 mb-3">
                     <div class="col-md-3">
-                        <label class="form-label small fw-bold">Search</label>
+                        <label class="form-label small fw-bold text-success">Search</label>
                         <div class="search-container position-relative">
                             <input type="text" name="search" id="searchInput" 
                                    placeholder="Name, address, or IP group" 
@@ -31,7 +31,7 @@
                         </div>
                     </div>
                     <div class="col-md-2">
-                        <label class="form-label small fw-bold">Municipality</label>
+                        <label class="form-label small fw-bold text-success">Municipality</label>
                         <select name="municipality" class="form-select form-select-sm">
                             <option value="">All</option>
                             @foreach($municipalities as $municipality)
@@ -42,7 +42,7 @@
                         </select>
                     </div>
                     <div class="col-md-2">
-                        <label class="form-label small fw-bold">IP Group</label>
+                        <label class="form-label small fw-bold text-success">IP Group</label>
                         <select name="ip_group" class="form-select form-select-sm">
                             <option value="">All</option>
                             @foreach($ipGroups as $group)
@@ -53,7 +53,7 @@
                         </select>
                     </div>
                     <div class="col-md-2">
-                        <label class="form-label small fw-bold">Month</label>
+                        <label class="form-label small fw-bold text-success">Month</label>
                         <select name="month" class="form-select form-select-sm">
                             <option value="">All Months</option>
                             @foreach(range(1, 12) as $month)
@@ -64,7 +64,7 @@
                         </select>
                     </div>
                     <div class="col-md-2">
-                        <label class="form-label small fw-bold">Year</label>
+                        <label class="form-label small fw-bold text-success">Year</label>
                         <select name="year" class="form-select form-select-sm">
                             <option value="">All Years</option>
                             @foreach($years as $year)
@@ -80,19 +80,19 @@
                 <div class="row g-2 align-items-center">
                     <div class="col-md-6">
                         <div class="d-flex gap-2">
-                            <button type="submit" class="btn btn-primary btn-sm">
+                            <button type="submit" class="btn btn-success-custom btn-sm">
                                 <i class="fas fa-filter me-1"></i> Apply Filters
                             </button>
-                            <button type="button" id="resetFilters" class="btn btn-outline-secondary btn-sm">
+                            <button type="button" id="resetFilters" class="btn btn-outline-success-custom btn-sm">
                                 <i class="fas fa-redo me-1"></i> Reset
                             </button>
-                            <a href="{{ route('ip_records.download', request()->query()) }}" class="btn btn-success btn-sm">
+                            <a href="{{ route('ip_records.download', request()->query()) }}" class="btn btn-success-custom btn-sm">
                                 <i class="fas fa-download me-1"></i> Export CSV
                             </a>
                         </div>
                     </div>
                     <div class="col-md-6 text-end">
-                        <a href="{{ route('ip_records.create') }}" class="btn btn-primary btn-sm">
+                        <a href="{{ route('ip_records.create') }}" class="btn btn-success-custom btn-sm">
                             <i class="fas fa-plus me-1"></i> Add New Record
                         </a>
                     </div>
@@ -103,7 +103,7 @@
 
     <!-- Loading Spinner -->
     <div id="loadingSpinner" class="text-center py-4" style="display: none;">
-        <div class="spinner-border text-primary" role="status">
+        <div class="spinner-border text-success" role="status">
             <span class="visually-hidden">Loading...</span>
         </div>
         <p class="mt-2 text-muted">Searching records...</p>
@@ -127,6 +127,71 @@
 </div>
 
 <style>
+/* Filter Card Styling */
+.filter-card {
+    border: 1px solid #3E7B27;
+    border-radius: 8px;
+}
+
+.filter-card .card-body {
+    background-color: #f8fdf6;
+}
+
+/* Green Button Styling */
+.btn-success-custom {
+    background-color: #3E7B27;
+    border-color: #3E7B27;
+    color: #fff;
+    font-weight: 500;
+}
+
+.btn-success-custom:hover {
+    background-color: #2f5f1e;
+    border-color: #2f5f1e;
+    color: #fff;
+}
+
+.btn-success-custom:focus,
+.btn-success-custom:active {
+    background-color: #2f5f1e;
+    border-color: #2f5f1e;
+    box-shadow: 0 0 0 0.2rem rgba(62, 123, 39, 0.25);
+}
+
+/* Outline Green Button */
+.btn-outline-success-custom {
+    border: 1px solid #3E7B27;
+    color: #3E7B27;
+    background-color: transparent;
+    font-weight: 500;
+}
+
+.btn-outline-success-custom:hover {
+    background-color: #3E7B27;
+    border-color: #3E7B27;
+    color: #fff;
+}
+
+.btn-outline-success-custom:focus,
+.btn-outline-success-custom:active {
+    background-color: #3E7B27;
+    border-color: #3E7B27;
+    color: #fff;
+    box-shadow: 0 0 0 0.2rem rgba(62, 123, 39, 0.25);
+}
+
+/* Form Control Focus */
+.form-control:focus,
+.form-select:focus {
+    border-color: #3E7B27;
+    box-shadow: 0 0 0 0.2rem rgba(62, 123, 39, 0.15);
+}
+
+/* Label Color */
+.text-success {
+    color: #3E7B27 !important;
+}
+
 .search-container {
     position: relative;
 }
