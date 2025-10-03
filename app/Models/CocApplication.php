@@ -82,10 +82,17 @@ class CocApplication extends Model
         $steps = $this->getReturnedSteps();
         return !empty($steps) ? min($steps) : null;
     }
-public function applicantRegistration()
-{
-    return $this->hasOne(\App\Models\ApplicantRegistration::class, 'ip_account_id', 'user_id');
-}
+ // 🔹 Relationship sa IP Account (applicant user)
+    public function applicant()
+    {
+        return $this->belongsTo(IpAccount::class, 'user_id', 'id');
+    }
+
+    // 🔹 Relationship sa Applicant Registration
+    public function applicantRegistration()
+    {
+        return $this->hasOne(ApplicantRegistration::class, 'ip_account_id', 'user_id');
+    }
 
 
 
