@@ -229,39 +229,39 @@ Route::prefix('admin/applicants')->name('admin.applicants.')->group(function () 
 
     });
 
-    // 🔹 Applicant Routes (Multi-step COC Form + Resubmit)
-    Route::prefix('applicant')->name('applicant.')->middleware('auth:applicant')->group(function () {
-        Route::get('/dashboard', [ApplicantDashboardController::class, 'dashboard'])->name('dashboard');
-        Route::get('/profile', [ApplicantDashboardController::class, 'profile'])->name('profile');
+   // 🔹 Applicant Routes (Multi-step COC Form + Resubmit)
+Route::prefix('applicant')->name('applicant.')->middleware('auth:applicant')->group(function () {
+    Route::get('/dashboard', [ApplicantDashboardController::class, 'dashboard'])->name('dashboard');
+    Route::get('/profile', [ApplicantDashboardController::class, 'profile'])->name('profile');
     Route::get('/history', [ApplicantDashboardController::class, 'history'])->name('history');
-        // COC Multi-step Form
-        Route::prefix('coc')->name('coc.')->group(function () {
-            Route::get('/', [ApplicantDashboardController::class, 'coc'])->name('index');
 
-            // ✅ Alias para sa route('applicant.coc.application')
-            Route::get('/application', [ApplicantDashboardController::class, 'coc'])->name('application');
-            // Alias para gumana yung route('applicant.coc')
-            Route::get('/coc', [ApplicantDashboardController::class, 'coc'])->name('coc');
-            // Sa routes file
-            Route::get('/coc/start-with-old-data', [ApplicantDashboardController::class, 'startNewApplicationWithOldData'])
-                ->name('applicant.coc.start-new-with-old-data');
-
-            Route::get('/form/step1', [ApplicantDashboardController::class, 'showCocFormStep1'])->name('step1');
-            Route::post('/form/step1', [ApplicantDashboardController::class, 'saveCocStep1'])->name('step1.store');
-            Route::get('/form/step2', [ApplicantDashboardController::class, 'showCocFormStep2'])->name('step2');
-            Route::post('/form/step2', [ApplicantDashboardController::class, 'saveCocStep2'])->name('step2.store');
-            Route::get('/form/step3/{id?}', [ApplicantDashboardController::class, 'showCocFormStep3'])->name('step3');
-            Route::post('/form/step3/{id?}', [ApplicantDashboardController::class, 'saveCocStep3'])->name('step3.store');
-            Route::get('/form/step4/{id?}', [ApplicantDashboardController::class, 'showCocFormStep4'])->name('step4');
-            Route::post('/form/step4/{id?}', [ApplicantDashboardController::class, 'saveCocStep4'])->name('step4.store');
-            Route::get('/form/step5/{id?}', [ApplicantDashboardController::class, 'showCocFormStep5'])->name('step5');
-            Route::post('/form/step5/{id?}', [ApplicantDashboardController::class, 'saveCocStep5'])->name('step5.store');
-            Route::get('/preview/{id}', [ApplicantDashboardController::class, 'previewCoc'])->name('preview');
-            Route::post('/submit/{id}', [ApplicantDashboardController::class, 'submitCoc'])->name('submit');
-        });
+    // COC Multi-step Form - FIXED STRUCTURE
+    Route::prefix('coc')->name('coc.')->group(function () {
+        Route::get('/', [ApplicantDashboardController::class, 'coc'])->name('index');
         
+        // ✅ Alias para sa route('applicant.coc.application')
+        Route::get('/application', [ApplicantDashboardController::class, 'coc'])->name('application');
+        
+        // ✅ REAPPLICATION ROUTE - TAMA NA ANG PATH
+        Route::get('/start-with-old-data', [ApplicantDashboardController::class, 'startNewApplicationWithOldData'])
+            ->name('start-new-with-old-data');
 
-        // Track Status
+        // Multi-step form routes
+        Route::get('/form/step1', [ApplicantDashboardController::class, 'showCocFormStep1'])->name('step1');
+        Route::post('/form/step1', [ApplicantDashboardController::class, 'saveCocStep1'])->name('step1.store');
+        Route::get('/form/step2', [ApplicantDashboardController::class, 'showCocFormStep2'])->name('step2');
+        Route::post('/form/step2', [ApplicantDashboardController::class, 'saveCocStep2'])->name('step2.store');
+        Route::get('/form/step3/{id?}', [ApplicantDashboardController::class, 'showCocFormStep3'])->name('step3');
+        Route::post('/form/step3/{id?}', [ApplicantDashboardController::class, 'saveCocStep3'])->name('step3.store');
+        Route::get('/form/step4/{id?}', [ApplicantDashboardController::class, 'showCocFormStep4'])->name('step4');
+        Route::post('/form/step4/{id?}', [ApplicantDashboardController::class, 'saveCocStep4'])->name('step4.store');
+        Route::get('/form/step5/{id?}', [ApplicantDashboardController::class, 'showCocFormStep5'])->name('step5');
+        Route::post('/form/step5/{id?}', [ApplicantDashboardController::class, 'saveCocStep5'])->name('step5.store');
+        Route::get('/preview/{id}', [ApplicantDashboardController::class, 'previewCoc'])->name('preview');
+        Route::post('/submit/{id}', [ApplicantDashboardController::class, 'submitCoc'])->name('submit');
+    });
+
+    // Track Status
     Route::get('/track-status', [ApplicantDashboardController::class, 'trackStatus'])->name('track-status');
 
     // ✅ Resubmit
@@ -270,13 +270,7 @@ Route::prefix('admin/applicants')->name('admin.applicants.')->group(function () 
         Route::post('/{application}', [ApplicantDashboardController::class, 'submitResubmit'])->name('post');
         Route::get('/step/{step}/{application}', [ApplicantDashboardController::class, 'resubmitToStep'])->name('step');
     });
-
-    // ✅ Alias para gumana yung route('applicant.coc.resubmit')
-    Route::post('/applicant/coc/resubmit/{application}', [ApplicantDashboardController::class, 'submitResubmit'])
-        ->name('applicant.coc.resubmit');
-
-    });
-
+});
     // 🚪 Logout for all guards
     Route::post('/logout', function () {
         if (Auth::guard('applicant')->check()) {
