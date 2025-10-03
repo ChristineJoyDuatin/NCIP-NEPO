@@ -12,175 +12,191 @@
         </div>
     @endif
 
-    <!-- Filters / Search / Download / Add New -->
-    <div class="filters mb-4 d-flex flex-wrap justify-content-between align-items-center gap-2 w-100">
-        <!-- Left: Search, Filters, Download -->
-        <form method="GET" action="{{ route('ip_records.index') }}" id="filterForm" class="d-flex flex-wrap align-items-center gap-2 flex-grow-1">
-            <div class="search-container" style="position: relative; min-width: 180px; flex: 1;">
-                <input type="text" name="search" id="searchInput" placeholder="Search by name, address, or IP group" value="{{ request('search') }}" class="form-control" autocomplete="off">
-                <button type="button" id="clearSearch" class="search-clear-btn" style="display: none;">
-                    <i class="fas fa-times"></i>
-                </button>
-                <div id="searchSuggestions" class="search-suggestions"></div>
-            </div>
+    <!-- Filters Section -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <form method="GET" action="{{ route('ip_records.index') }}" id="filterForm">
+                <!-- First Row: Search and Basic Filters -->
+                <div class="row g-3 mb-3">
+                    <div class="col-md-3">
+                        <label class="form-label small fw-bold">Search</label>
+                        <div class="search-container position-relative">
+                            <input type="text" name="search" id="searchInput" 
+                                   placeholder="Name, address, or IP group" 
+                                   value="{{ request('search') }}" 
+                                   class="form-control form-control-sm">
+                            <button type="button" id="clearSearch" class="btn btn-sm btn-link text-muted position-absolute end-0 top-50 translate-middle-y me-2" style="display: none;">
+                                <i class="fas fa-times"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label small fw-bold">Municipality</label>
+                        <select name="municipality" class="form-select form-select-sm">
+                            <option value="">All</option>
+                            @foreach($municipalities as $municipality)
+                                <option value="{{ $municipality }}" {{ request('municipality') == $municipality ? 'selected' : '' }}>
+                                    {{ $municipality }}
+                                </option>
+                            @endforeach
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label small fw-bold">IP Group</label>
+                        <select name="ip_group" class="form-select form-select-sm">
+                            <option value="">All</option>
+                            @foreach($ipGroups as $group)
+                                <option value="{{ $group }}" {{ request('ip_group') == $group ? 'selected' : '' }}>
+                                    {{ $group }}
+                                </option>
+                            @endforeach
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label small fw-bold">Month</label>
+                        <select name="month" class="form-select form-select-sm">
+                            <option value="">All Months</option>
+                            @foreach(range(1, 12) as $month)
+                                <option value="{{ $month }}" {{ request('month') == $month ? 'selected' : '' }}>
+                                    {{ DateTime::createFromFormat('!m', $month)->format('F') }}
+                                </option>
+                            @endforeach
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label small fw-bold">Year</label>
+                        <select name="year" class="form-select form-select-sm">
+                            <option value="">All Years</option>
+                            @foreach($years as $year)
+                                <option value="{{ $year }}" {{ request('year') == $year ? 'selected' : '' }}>
+                                    {{ $year }}
+                                </option>
+                            @endforeach
+                        </select>
+                    </div>
+                </div>
 
-            <select name="municipality" class="form-select" style="min-width: 160px; flex: 1;">
-                <option value="">All Municipalities</option>
-                @foreach($municipalities as $municipality)
-                    <option value="{{ $municipality }}" {{ request('municipality') == $municipality ? 'selected' : '' }}>
-                        {{ $municipality }}
-                    </option>
-                @endforeach
-            </select>
-
-            <select name="ip_group" class="form-select" style="min-width: 160px; flex: 1;">
-                <option value="">All IP Groups</option>
-                @foreach($ipGroups as $group)
-                    <option value="{{ $group }}" {{ request('ip_group') == $group ? 'selected' : '' }}>
-                        {{ $group }}
-                    </option>
-                @endforeach
-            </select>
-
-            <!-- Month Filter -->
-            <select name="month" class="form-select" style="min-width: 140px; flex: 1;">
-                <option value="">All Months</option>
-                @foreach(range(1, 12) as $month)
-                    <option value="{{ $month }}" {{ request('month') == $month ? 'selected' : '' }}>
-                        {{ DateTime::createFromFormat('!m', $month)->format('F') }}
-                    </option>
-                @endforeach
-            </select>
-
-            <!-- Year Filter -->
-            <select name="year" class="form-select" style="min-width: 120px; flex: 1;">
-                <option value="">All Years</option>
-                @foreach($years as $year)
-                    <option value="{{ $year }}" {{ request('year') == $year ? 'selected' : '' }}>
-                        {{ $year }}
-                    </option>
-                @endforeach
-            </select>
-
-            <button type="submit" class="btn btn-primary">
-                <i class="fas fa-filter me-1"></i> Filter
-            </button>
-
-            <button type="button" id="resetFilters" class="btn btn-outline-secondary">
-                <i class="fas fa-redo me-1"></i> Reset
-            </button>
-
-            <button type="submit" formaction="{{ route('ip_records.download') }}" class="btn btn-success">
-                <i class="fas fa-download me-1"></i> Download
-            </button>
-        </form>
-
-        <!-- Right: Add New -->
-        <a href="{{ route('ip_records.create') }}" class="btn btn-primary add-btn">
-            <i class="fas fa-plus me-1"></i> Add New
-        </a>
+                <!-- Second Row: Action Buttons -->
+                <div class="row g-2 align-items-center">
+                    <div class="col-md-6">
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-primary btn-sm">
+                                <i class="fas fa-filter me-1"></i> Apply Filters
+                            </button>
+                            <button type="button" id="resetFilters" class="btn btn-outline-secondary btn-sm">
+                                <i class="fas fa-redo me-1"></i> Reset
+                            </button>
+                            <button type="submit" formaction="{{ route('ip_records.download') }}" class="btn btn-success btn-sm">
+                                <i class="fas fa-download me-1"></i> Export CSV
+                            </button>
+                        </div>
+                    </div>
+                    <div class="col-md-6 text-end">
+                        <a href="{{ route('ip_records.create') }}" class="btn btn-primary btn-sm">
+                            <i class="fas fa-plus me-1"></i> Add New Record
+                        </a>
+                    </div>
+                </div>
+            </form>
+        </div>
     </div>
 
     <!-- Loading Spinner -->
-    <div id="loadingSpinner" class="text-center" style="display: none;">
+    <div id="loadingSpinner" class="text-center py-4" style="display: none;">
         <div class="spinner-border text-primary" role="status">
             <span class="visually-hidden">Loading...</span>
         </div>
-        <p class="mt-2">Searching records...</p>
+        <p class="mt-2 text-muted">Searching records...</p>
+    </div>
+
+    <!-- Results Count -->
+    <div id="resultsCount" class="mb-3">
+        @if($records->total() > 0)
+            <p class="text-muted small">Showing {{ $records->firstItem() }} to {{ $records->lastItem() }} of {{ $records->total() }} records</p>
+        @endif
     </div>
 
     <!-- Table Container -->
-    <div id="tableContainer">
-        @include('admin.ip_records.partials.table')
+    <div class="card">
+        <div class="card-body p-0">
+            <div id="tableContainer">
+                @include('admin.ip_records.partials.table')
+            </div>
+        </div>
     </div>
 </div>
 
 <style>
-.search-suggestions {
-    position: absolute;
-    top: 100%;
-    left: 0;
-    right: 0;
-    background: white;
-    border: 1px solid #ddd;
-    border-top: none;
-    border-radius: 0 0 4px 4px;
-    max-height: 200px;
-    overflow-y: auto;
-    z-index: 1000;
-    display: none;
-    box-shadow: 0 2px 5px rgba(0,0,0,0.1);
-}
-
-.search-suggestion-item {
-    padding: 8px 12px;
-    cursor: pointer;
-    border-bottom: 1px solid #f0f0f0;
-    font-size: 14px;
-}
-
-.search-suggestion-item:hover {
-    background-color: #f8f9fa;
-}
-
-.search-suggestion-item:last-child {
-    border-bottom: none;
+.search-container {
+    position: relative;
 }
 
 .search-clear-btn {
-    position: absolute;
-    right: 8px;
-    top: 50%;
-    transform: translateY(-50%);
     background: none;
     border: none;
-    color: #999;
-    cursor: pointer;
-    font-size: 14px;
-    width: 24px;
-    height: 24px;
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    transition: all 0.2s ease;
+    padding: 0;
+    width: 20px;
+    height: 20px;
 }
 
 .search-clear-btn:hover {
-    background: #f0f0f0;
-    color: #666;
+    background: #f8f9fa;
+    border-radius: 50%;
 }
 
-.suggestion-name {
-    font-weight: 500;
-    color: #333;
+/* Table styling */
+.ip-table {
+    margin: 0;
+    width: 100%;
 }
 
-.suggestion-details {
-    font-size: 12px;
-    color: #666;
-    margin-top: 2px;
-}
-
-/* IP Table Styling */
 .ip-table thead th {
     background-color: #3E7B27;
     color: #fff;
     font-weight: 600;
-    padding: 10px;
+    padding: 12px 8px;
     border: none;
+    font-size: 0.875rem;
 }
 
-.ip-table tbody{
-   border: 0.5px solid #e5e5e5;
+.ip-table tbody td {
+    padding: 10px 8px;
+    vertical-align: middle;
+    font-size: 0.875rem;
 }
 
+.ip-table .btn-action-dots {
+    border: none;
+    background: none;
+    color: #6c757d;
+    padding: 4px 8px;
+}
+
+.ip-table .btn-action-dots:hover {
+    background: #f8f9fa;
+    border-radius: 4px;
+}
+
+/* Responsive design */
+@media (max-width: 768px) {
+    .card-body .row {
+        margin-bottom: 0.5rem;
+    }
+    
+    .card-body .col-md-3,
+    .card-body .col-md-2 {
+        margin-bottom: 0.5rem;
+    }
+    
+    .d-flex.gap-2 {
+        flex-wrap: wrap;
+    }
+}
 </style>
 
 <script>
 document.addEventListener('DOMContentLoaded', function() {
     const searchInput = document.getElementById('searchInput');
-    const suggestionsContainer = document.getElementById('searchSuggestions');
     const clearButton = document.getElementById('clearSearch');
     const filterForm = document.getElementById('filterForm');
     const tableContainer = document.getElementById('tableContainer');
@@ -188,12 +204,11 @@ document.addEventListener('DOMContentLoaded', function() {
     const resetButton = document.getElementById('resetFilters');
     
     let searchTimeout;
-    let currentSearchTerm = '';
 
     // Show/hide clear button based on input content
     function toggleClearButton() {
         if (searchInput.value.trim().length > 0) {
-            clearButton.style.display = 'flex';
+            clearButton.style.display = 'block';
         } else {
             clearButton.style.display = 'none';
         }
@@ -208,32 +223,54 @@ document.addEventListener('DOMContentLoaded', function() {
         
         // Show loading spinner
         loadingSpinner.style.display = 'block';
-        tableContainer.style.opacity = '0.5';
+        tableContainer.style.opacity = '0.6';
+        
+        // Add AJAX parameter
+        formData.append('ajax', '1');
         
         fetch('{{ route("ip_records.index") }}', {
             method: 'GET',
             headers: {
                 'X-Requested-With': 'XMLHttpRequest',
+                'Accept': 'text/html',
             },
             body: new URLSearchParams(formData)
         })
-        .then(response => response.text())
+        .then(response => {
+            if (!response.ok) {
+                throw new Error('Network response was not ok');
+            }
+            return response.text();
+        })
         .then(html => {
             tableContainer.innerHTML = html;
             loadingSpinner.style.display = 'none';
             tableContainer.style.opacity = '1';
+            
+            // Update results count
+            updateResultsCount();
         })
         .catch(error => {
             console.error('Error:', error);
             loadingSpinner.style.display = 'none';
             tableContainer.style.opacity = '1';
+            tableContainer.innerHTML = '<div class="alert alert-danger">Error loading results. Please try again.</div>';
         });
+    }
+
+    // Update results count
+    function updateResultsCount() {
+        const rows = tableContainer.querySelectorAll('tbody tr');
+        const resultText = rows.length > 0 ? 
+            `Showing ${rows.length} record(s)` : 
+            'No records found';
+        
+        document.getElementById('resultsCount').innerHTML = `<p class="text-muted small">${resultText}</p>`;
     }
 
     // Real-time search with debouncing
     searchInput.addEventListener('input', function() {
         const query = this.value.trim();
-        currentSearchTerm = query;
         
         // Update clear button visibility
         toggleClearButton();
@@ -241,45 +278,25 @@ document.addEventListener('DOMContentLoaded', function() {
         // Clear previous timeout
         clearTimeout(searchTimeout);
         
-        // Set new timeout for search (500ms delay)
+        // Set new timeout for search (800ms delay)
         searchTimeout = setTimeout(() => {
             if (query.length >= 2 || query.length === 0) {
                 performSearch();
             }
-        }, 500);
-        
-        // Show/hide suggestions for short queries
-        if (query.length < 2) {
-            hideSuggestions();
-        }
+        }, 800);
     });
 
     // Clear button click handler
     clearButton.addEventListener('click', function() {
         searchInput.value = '';
-        currentSearchTerm = '';
-        hideSuggestions();
         toggleClearButton();
-        performSearch(); // Refresh results
-    });
-
-    // Enter key handler
-    searchInput.addEventListener('keydown', function(e) {
-        if (e.key === 'Enter') {
-            e.preventDefault();
-            hideSuggestions();
-            performSearch();
-        }
-        if (e.key === 'Escape') {
-            hideSuggestions();
-        }
+        performSearch();
     });
 
     // Reset filters
     resetButton.addEventListener('click', function() {
         // Clear all form inputs
         filterForm.reset();
-        currentSearchTerm = '';
         toggleClearButton();
         performSearch();
     });
@@ -291,17 +308,11 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     });
 
-    // Hide suggestions when clicking outside
-    document.addEventListener('click', function(e) {
-        if (!e.target.closest('.search-container')) {
-            hideSuggestions();
-        }
+    // Form submit handler
+    filterForm.addEventListener('submit', function(e) {
+        e.preventDefault();
+        performSearch();
     });
-
-    function hideSuggestions() {
-        suggestionsContainer.style.display = 'none';
-        suggestionsContainer.innerHTML = '';
-    }
 
     // Handle pagination clicks (for AJAX pagination)
     document.addEventListener('click', function(e) {
@@ -310,7 +321,7 @@ document.addEventListener('DOMContentLoaded', function() {
             const url = e.target.closest('a').href;
             
             loadingSpinner.style.display = 'block';
-            tableContainer.style.opacity = '0.5';
+            tableContainer.style.opacity = '0.6';
             
             fetch(url + '&ajax=1', {
                 headers: {
@@ -322,6 +333,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 tableContainer.innerHTML = html;
                 loadingSpinner.style.display = 'none';
                 tableContainer.style.opacity = '1';
+                updateResultsCount();
             })
             .catch(error => {
                 console.error('Error:', error);
@@ -330,6 +342,9 @@ document.addEventListener('DOMContentLoaded', function() {
             });
         }
     });
+
+    // Initial results count
+    updateResultsCount();
 });
 </script>
 @endsection
