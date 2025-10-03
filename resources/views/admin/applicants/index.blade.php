@@ -140,9 +140,20 @@
                             @endif
                         </td>
 
+                        @php
+                            $step1 = json_decode($coc->step1, true);
+                        @endphp
+                        
                         <td class="text-center">
-                            {{ $coc->applicant->address ?? '-' }}
+                            @if(!empty($step1))
+                                {{ ucwords(strtolower($step1['province_name'] ?? '')) }},
+                                {{ ucwords(strtolower($step1['municipality_name'] ?? '')) }},
+                                {{ ucwords(strtolower($step1['barangay_name'] ?? '')) }}
+                            @else
+                                {{ $coc->applicant->address ?? '-' }}
+                            @endif
                         </td>
+
                         <td class="text-center">
                             @if($coc->coc_status === 'Approved')
                                 <span class="badge bg-success rounded-pill px-3 py-2">Approved</span>
