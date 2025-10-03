@@ -200,6 +200,20 @@
     color: #666;
     margin-top: 2px;
 }
+
+/* IP Table Styling */
+.ip-table thead th {
+    background-color: #3E7B27;
+    color: #fff;
+    font-weight: 600;
+    padding: 10px;
+    border: none;
+}
+
+.ip-table tbody{
+   border: 0.5px solid #e5e5e5;
+}
+
 </style>
 
 <script>
