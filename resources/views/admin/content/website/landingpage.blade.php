@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>National Commission on Indigenous Peoples - Landing page</title>
+    <title>National Commission on Indigenous Peoples</title>
     <link rel="icon" href="{{ asset('images/ncip_logo.jpg') }}" type="image/jpeg">
     <link rel="icon" href="{{ asset('images/favicon.png') }}" type="image/png">
     <!-- Replace your current favicon lines with this: -->
