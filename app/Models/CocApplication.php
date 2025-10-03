@@ -2,11 +2,11 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\SoftDeletes; // ✅ import SoftDeletes
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 class CocApplication extends Model
 {
-    use SoftDeletes; // ✅ enable SoftDeletes
+    use SoftDeletes;
 
     protected $fillable = [
         'user_id',
@@ -26,7 +26,7 @@ class CocApplication extends Model
         'genealogy_status',
         'documents_status',
         'submitted_at',
-        'coc_status', 
+        'coc_status',
     ];
 
     protected $casts = [
@@ -41,11 +41,16 @@ class CocApplication extends Model
         'coc_status' => 'string',
     ];
 
-    // 🔹 Relationships
-
+    // 🔹 Relationship sa IP Account (user)
     public function applicant()
     {
         return $this->belongsTo(IpAccount::class, 'user_id', 'id');
+    }
+
+    // 🔹 Relationship sa Applicant Registration
+    public function applicantRegistration()
+    {
+        return $this->hasOne(ApplicantRegistration::class, 'ip_account_id', 'user_id');
     }
 
     // 🔹 Returned sections/steps
@@ -82,18 +87,4 @@ class CocApplication extends Model
         $steps = $this->getReturnedSteps();
         return !empty($steps) ? min($steps) : null;
     }
- // 🔹 Relationship sa IP Account (applicant user)
-    public function applicant()
-    {
-        return $this->belongsTo(IpAccount::class, 'user_id', 'id');
-    }
-
-    // 🔹 Relationship sa Applicant Registration
-    public function applicantRegistration()
-    {
-        return $this->hasOne(ApplicantRegistration::class, 'ip_account_id', 'user_id');
-    }
-
-
-
 }
