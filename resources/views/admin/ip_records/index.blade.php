@@ -258,7 +258,6 @@ document.addEventListener('DOMContentLoaded', function() {
                 <div class="alert alert-danger m-3">
                     <i class="fas fa-exclamation-triangle me-2"></i>
                     Error loading results. Please try refreshing the page.
-                    <br><small>${error.message}</small>
                 </div>
             `;
         });
