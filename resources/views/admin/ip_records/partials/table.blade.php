@@ -42,9 +42,15 @@
                                     </a>
                                 </li>
                                 <li>
-                                    <a href="{{ route('ip_records.formCertificate', $record->id) }}" class="dropdown-item">
-                                        <i class="fas fa-certificate me-2"></i>Generate COC
-                                    </a>
+                                    @if(Route::has('ip_records.formCertificate'))
+                                        <a href="{{ route('ip_records.formCertificate', $record->id) }}" class="dropdown-item">
+                                            <i class="fas fa-certificate me-2"></i>Generate COC
+                                        </a>
+                                    @else
+                                        <a href="{{ route('ip_records.printCertificate', $record->id) }}" class="dropdown-item">
+                                            <i class="fas fa-certificate me-2"></i>Generate COC
+                                        </a>
+                                    @endif
                                 </li>
                                 <li><hr class="dropdown-divider"></li>
                                 <li>
