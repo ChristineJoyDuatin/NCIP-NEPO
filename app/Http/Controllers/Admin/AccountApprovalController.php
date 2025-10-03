@@ -412,15 +412,23 @@ public function search(Request $request)
         $query->where('coc_status', $status);
     }
 
-    // ✅ Search by full name OR email OR first name OR last name
+    // ✅ Expanded Search: name, email, address, purpose
     if (!empty($search)) {
-        $query->whereHas('applicant', function ($q) use ($search) {
-            $q->where(function($query) use ($search) {
-                $query->whereRaw("CONCAT(first_name, ' ', last_name) LIKE ?", ["%{$search}%"])
-                      ->orWhere('first_name', 'LIKE', "%{$search}%")
-                      ->orWhere('last_name', 'LIKE', "%{$search}%")
-                      ->orWhere('email', 'LIKE', "%{$search}%");
-            });
+        $query->where(function($q) use ($search) {
+            // Search by applicant name and email
+            $q->whereHas('applicant', function ($query) use ($search) {
+                $query->where(function($q2) use ($search) {
+                    $q2->whereRaw("CONCAT(first_name, ' ', last_name) LIKE ?", ["%{$search}%"])
+                        ->orWhere('first_name', 'LIKE', "%{$search}%")
+                        ->orWhere('last_name', 'LIKE', "%{$search}%")
+                        ->orWhere('email', 'LIKE', "%{$search}%");
+                });
+            })
+            // Search by address from step1 data
+            ->orWhere('step1', 'LIKE', "%{$search}%")
+            // Search by purpose from step1 data
+            ->orWhere('step1', 'LIKE', "%\"purpose\":\"%{$search}%\"%")
+            ->orWhere('step1', 'LIKE', "%\"purpose_others\":\"%{$search}%\"%");
         });
     }
 
@@ -430,8 +438,31 @@ public function search(Request $request)
         ->orderBy('created_at', 'desc')
         ->paginate(10);
 
-    // ✅ Format JSON response with proper data structure
+    // ✅ Format JSON response with proper data including address and purpose
     $formatted = $applications->map(function ($app) {
+        $step1 = $app->step1 ? json_decode($app->step1, true) : [];
+        
+        // Extract address from step1
+        $address = '';
+        if (!empty($step1)) {
+            $address = implode(', ', array_filter([
+                ucwords(strtolower($step1['barangay_name'] ?? '')),
+                ucwords(strtolower($step1['municipality_name'] ?? '')),
+                ucwords(strtolower($step1['province_name'] ?? ''))
+            ]));
+        }
+        
+        // Extract purpose from step1
+        $purpose = '';
+        if (!empty($step1['purpose'])) {
+            $purpose = is_array($step1['purpose']) 
+                ? implode(', ', $step1['purpose'])
+                : $step1['purpose'];
+        }
+        if (!empty($step1['purpose_others'])) {
+            $purpose .= ($purpose ? ', ' : '') . $step1['purpose_others'];
+        }
+
         return [
             'id' => $app->id,
             'applicant_id' => $app->applicant->id,
@@ -443,6 +474,9 @@ public function search(Request $request)
             'coc_status' => $app->coc_status,
             'classification' => $app->classification ?? [],
             'created_at' => $app->created_at->format('Y-m-d H:i:s'),
+            'address' => $address ?: ($app->applicant->address ?? '-'),
+            'purpose' => $purpose ?: '-',
+            'step1' => $step1 // Include full step1 data for detailed processing
         ];
     });
 
