@@ -242,7 +242,9 @@ Route::prefix('admin/applicants')->name('admin.applicants.')->group(function () 
             Route::get('/application', [ApplicantDashboardController::class, 'coc'])->name('application');
             // Alias para gumana yung route('applicant.coc')
             Route::get('/coc', [ApplicantDashboardController::class, 'coc'])->name('coc');
-
+            // Sa routes file
+            Route::get('/coc/start-with-old-data', [ApplicantDashboardController::class, 'startNewApplicationWithOldData'])
+                ->name('applicant.coc.start-new-with-old-data');
 
             Route::get('/form/step1', [ApplicantDashboardController::class, 'showCocFormStep1'])->name('step1');
             Route::post('/form/step1', [ApplicantDashboardController::class, 'saveCocStep1'])->name('step1.store');
