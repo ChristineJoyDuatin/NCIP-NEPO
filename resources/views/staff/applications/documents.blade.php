@@ -100,24 +100,7 @@
                 </div>
             </div>
 
-            <div class="doc-actions">
-                @if($ipAccount && !empty($ipAccount->document_path))
-                    <a href="{{ asset('storage/' . $ipAccount->document_path) }}" target="_blank" class="action-btn view-btn">
-                        <i class="fas fa-eye"></i>
-                        <span>View</span>
-                    </a>
-                    <a href="{{ asset('storage/' . $ipAccount->document_path) }}" download class="action-btn download-btn">
-                        <i class="fas fa-download"></i>
-                        <span>Download</span>
-                    </a>
-                @else
-                    <div class="empty-state">
-                        <i class="fas fa-file-alt text-muted"></i>
-                        <span class="text-muted">No certificate uploaded</span>
-                    </div>
-                @endif
-            </div>
-        </div>
+        
 
         {{-- Signature --}}
         <div class="doc-card">
