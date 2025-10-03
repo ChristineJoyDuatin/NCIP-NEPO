@@ -80,19 +80,19 @@
                 <div class="row g-2 align-items-center">
                     <div class="col-md-6">
                         <div class="d-flex gap-2">
-                            <button type="submit" class="btn btn-success-custom btn-sm">
+                            <button type="submit" class="btn btn-success btn-sm">
                                 <i class="fas fa-filter me-1"></i> Apply Filters
                             </button>
-                            <button type="button" id="resetFilters" class="btn btn-outline-success-custom btn-sm">
+                            <button type="button" id="resetFilters" class="btn btn-outline-success btn-sm">
                                 <i class="fas fa-redo me-1"></i> Reset
                             </button>
-                            <a href="{{ route('ip_records.download', request()->query()) }}" class="btn btn-success-custom btn-sm">
+                            <a href="{{ route('ip_records.download', request()->query()) }}" class="btn btn-success btn-sm">
                                 <i class="fas fa-download me-1"></i> Export CSV
                             </a>
                         </div>
                     </div>
                     <div class="col-md-6 text-end">
-                        <a href="{{ route('ip_records.create') }}" class="btn btn-success-custom btn-sm">
+                        <a href="{{ route('ip_records.create') }}" class="btn btn-success btn-sm">
                             <i class="fas fa-plus me-1"></i> Add New Record
                         </a>
                     </div>
@@ -139,45 +139,45 @@
 
 /* Green Button Styling */
 .btn-success-custom {
-    background-color: #3E7B27;
-    border-color: #3E7B27;
-    color: #fff;
+    background-color: #3E7B27 !important;
+    border-color: #3E7B27 !important;
+    color: #fff !important;
     font-weight: 500;
 }
 
 .btn-success-custom:hover {
-    background-color: #2f5f1e;
-    border-color: #2f5f1e;
-    color: #fff;
+    background-color: #2f5f1e !important;
+    border-color: #2f5f1e !important;
+    color: #fff !important;
 }
 
 .btn-success-custom:focus,
 .btn-success-custom:active {
-    background-color: #2f5f1e;
-    border-color: #2f5f1e;
-    box-shadow: 0 0 0 0.2rem rgba(62, 123, 39, 0.25);
+    background-color: #2f5f1e !important;
+    border-color: #2f5f1e !important;
+    box-shadow: 0 0 0 0.2rem rgba(62, 123, 39, 0.25) !important;
 }
 
 /* Outline Green Button */
 .btn-outline-success-custom {
-    border: 1px solid #3E7B27;
-    color: #3E7B27;
-    background-color: transparent;
+    border: 1px solid #3E7B27 !important;
+    color: #3E7B27 !important;
+    background-color: transparent !important;
     font-weight: 500;
 }
 
 .btn-outline-success-custom:hover {
-    background-color: #3E7B27;
-    border-color: #3E7B27;
-    color: #fff;
+    background-color: #3E7B27 !important;
+    border-color: #3E7B27 !important;
+    color: #fff !important;
 }
 
 .btn-outline-success-custom:focus,
 .btn-outline-success-custom:active {
-    background-color: #3E7B27;
-    border-color: #3E7B27;
-    color: #fff;
-    box-shadow: 0 0 0 0.2rem rgba(62, 123, 39, 0.25);
+    background-color: #3E7B27 !important;
+    border-color: #3E7B27 !important;
+    color: #fff !important;
+    box-shadow: 0 0 0 0.2rem rgba(62, 123, 39, 0.25) !important;
 }
 
 /* Form Control Focus */
