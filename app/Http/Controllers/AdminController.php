@@ -75,8 +75,9 @@ class AdminController extends Controller
             $search = $request->input('search', '');
             
             $query = CocApplication::with(['applicant' => function($q) {
-                $q->select('id', 'first_name', 'last_name', 'email', 'tribe', 'contact');
+                $q->select('id', 'first_name', 'last_name', 'email', 'tribe', 'contact', 'address');
             }]);
+
 
             // Status filter
             if ($status !== 'all') {
@@ -104,17 +105,21 @@ class AdminController extends Controller
             foreach ($applications as $coc) {
                 $formattedApplications[] = [
                     'id' => $coc->id,
+                    'purpose' => $coc->purpose,
+                    'coc_status' => $coc->coc_status,
+                    'created_at' => $coc->created_at,
+                    'classification' => $coc->classification,
                     'applicant' => [
                         'id' => $coc->applicant->id,
                         'first_name' => $coc->applicant->first_name,
                         'last_name' => $coc->applicant->last_name,
                         'email' => $coc->applicant->email,
                         'tribe' => $coc->applicant->tribe,
-                    ],
-                    'coc_status' => $coc->coc_status,
-                    'classification' => $coc->classification ?? [],
-                    'created_at' => $coc->created_at,
+                        'contact' => $coc->applicant->contact,
+                        'address' => $coc->applicant->address,
+                    ]
                 ];
+
             }
 
             return response()->json([
