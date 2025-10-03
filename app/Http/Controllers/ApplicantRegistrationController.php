@@ -72,6 +72,9 @@ class ApplicantRegistrationController extends Controller
 
     return redirect()->back()->with('success', 'Application declined successfully.');
 }
-
+    public function ipAccount()
+    {
+        return $this->belongsTo(IpAccount::class, 'ip_account_id', 'id');
+    }
 }
 
