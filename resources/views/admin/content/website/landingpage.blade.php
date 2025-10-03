@@ -6,6 +6,14 @@
     <title>National Commission on Indigenous Peoples - Landing page</title>
     <link rel="icon" href="{{ asset('images/ncip_logo.jpg') }}" type="image/jpeg">
     <link rel="icon" href="{{ asset('images/favicon.png') }}" type="image/png">
+     <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "Organization",
+      "url": "{{ url('/') }}",
+      "logo": "{{ asset('images/ncip_logo.jpg') }}"
+    }
+    </script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;500;600&display=swap"rel="stylesheet"/>
     <link rel="stylesheet" href="{{ asset('css/landing.css') }}">
