@@ -268,6 +268,9 @@ public function saveCocStep2(Request $request)
         'issuance_date'  => 'nullable|string|max:255',
         'area'           => 'nullable|string|max:255',
         'location'       => 'nullable|string|max:255',
+
+        'applicant_name' => 'required|string|max:255',
+        'date_accomplishment' => 'required|date',
     ]);
 
     // Save to session
