@@ -239,25 +239,30 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     }
 
-   function updateResultsCount() {
-    const rows = tableContainer.querySelectorAll('tbody tr');
-    const hasNoRecordsMessage = tableContainer.querySelector('td.text-center') !== null;
-    const hasRecords = rows.length > 0 && !hasNoRecordsMessage;
-    
-    console.log('📊 Results count - Rows:', rows.length, 'Has records:', hasRecords);
-    
-    if (hasRecords) {
-        // Get the actual count from the pagination info if available
-        const paginationInfo = tableContainer.querySelector('.pagination-container .text-muted');
-        if (paginationInfo) {
-            document.getElementById('resultsCount').innerHTML = `<p class="text-muted small">${paginationInfo.textContent}</p>`;
+    function updateResultsCount() {
+        // Check if there's a "no records" message in the table
+        const noRecordsElement = tableContainer.querySelector('td.text-center');
+        const hasNoRecords = noRecordsElement && noRecordsElement.textContent.includes('No records found');
+        
+        // Check if there are actual data rows (not the "no records" row)
+        const dataRows = tableContainer.querySelectorAll('tbody tr');
+        const hasDataRows = dataRows.length > 0 && !hasNoRecords;
+        
+        console.log('📊 Debug - No records element:', !!noRecordsElement, 'Has no records:', hasNoRecords, 'Data rows:', dataRows.length, 'Has data rows:', hasDataRows);
+        
+        if (hasDataRows) {
+            // Get count from pagination info
+            const paginationInfo = tableContainer.querySelector('.pagination-container .text-muted');
+            if (paginationInfo) {
+                document.getElementById('resultsCount').innerHTML = `<p class="text-muted small">${paginationInfo.textContent}</p>`;
+            } else {
+                // Fallback: count the actual data rows
+                document.getElementById('resultsCount').innerHTML = `<p class="text-muted small">Showing ${dataRows.length} record(s)</p>`;
+            }
         } else {
-            document.getElementById('resultsCount').innerHTML = `<p class="text-muted small">Showing ${rows.length} record(s)</p>`;
+            document.getElementById('resultsCount').innerHTML = '<p class="text-muted small">No records found</p>';
         }
-    } else {
-        document.getElementById('resultsCount').innerHTML = '<p class="text-muted small">No records found</p>';
     }
-}
 
     searchInput.addEventListener('input', function() {
         const query = this.value.trim();
