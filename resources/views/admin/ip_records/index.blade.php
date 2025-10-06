@@ -11,10 +11,6 @@
         </div>
     @endif
 
-   <div class="header">
-       <h2><i class="fas fa-folder-open me-2" style="color:#3E7B27;"></i>IP Records Management</h2>
-    </div>
-
     <div class="card mb-4 border-0 shadow-sm">
         <div class="card-header bg-white border-bottom border-success py-3">
             <h6 class="mb-0 text-success fw-bold">
@@ -111,11 +107,11 @@
         <p class="mt-2 text-muted">Searching records...</p>
     </div>
 
-    {{-- <div id="resultsCount" class="mb-3">
+    <div id="resultsCount" class="mb-3">
         @if($records->total() > 0)
             <p class="text-muted small">Showing {{ $records->firstItem() }} to {{ $records->lastItem() }} of {{ $records->total() }} records</p>
         @endif
-    </div> --}}
+    </div>
 
     <div class="card border-0 shadow-sm">
         <div class="card-body p-0">
@@ -133,15 +129,6 @@
     --green-hover: #2f5f1e;
 }
 
-.header {
-    margin-bottom: 32px;
-}
-.header h2 {
-    font-size: 28px;
-    font-weight: 600;
-    color: #222;
-    margin: 0;
-}
 
 .btn-success {
     background-color: var(--green-primary);
@@ -185,7 +172,6 @@
 .ip-table {
     margin: 0;
     width: 100%;
-    /* border: 1px solid #e5e5e5; */
 }
 
 .ip-table thead th {
@@ -212,7 +198,7 @@
 
 .ip-table .btn-action-dots:hover {
     background: #f8f9fa;
-    border-radius: 5px;
+    border-radius: 4px;
 }
 
 
