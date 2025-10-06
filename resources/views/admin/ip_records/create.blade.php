@@ -1,16 +1,17 @@
 @extends('layouts.admin')
 
 @section('title', 'Add New Record Indigenous People')
+<link rel="stylesheet" href="{{ asset('css/adminIPrecords.css') }}">
 
 @section('content')
-<div class="form-container">
+<div class="form-containerIP">
     <h2 class="form-title">Add New Record Indigenous People</h2>
     <p class="form-subtitle">Add a new Indigenous People (IP) record. Please ensure all info is accurate. Records cannot be edited after submission.</p>
 
     <form action="{{ route('ip_records.store') }}" method="POST" enctype="multipart/form-data">
         @csrf
 
-        <h4>Personal Information</h4>
+       <h4 class="ip-records">Personal Information</h4>
         <div class="form-grid">
             <div class="form-group">
                 <label for="first_name">First Name</label>
@@ -22,7 +23,11 @@
             </div>
             <div class="form-group">
                 <label for="sex">Sex</label>
-                <input type="text" name="sex" placeholder="Male/Female" required>
+                <select name="sex" id="sex" required>
+                    <option disabled selected>Select Sex</option>
+                    <option value="Male">Male</option>
+                    <option value="Female">Female</option>
+                </select>
             </div>
             <div class="form-group">
                 <label for="ip_group">IP Group</label>
@@ -53,7 +58,7 @@
             </div>
         </div>
 
-        <h4>Present Address</h4>
+        <h4 class="ip-records">Present Address</h4>
         <div class="form-grid">
             <div class="form-group">
                 <label for="province">Province</label>
@@ -120,12 +125,11 @@
         </div>
 
         <div class="form-buttons">
-            <button type="submit" class="btn btn-success">Save</button>
-            <a href="{{ route('ip_records.index') }}" class="btn btn-primary">Cancel</a>
+            <button type="submit" class="buttonIp btn-saveIP">Save</button>
+            <a href="{{ route('ip_records.index') }}" class="btn btn-cancelIp">Cancel</a>
         </div>
     </form>
 </div>
-
 {{-- JS Address loading remains unchanged --}}
 <script>
 const provinceSelect = document.getElementById('origin_province');
