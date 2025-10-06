@@ -1,106 +1,310 @@
 @extends('layouts.admin')
 
-@section('title', 'Account Details')
+@section('title', 'View Account Details')
 
 @section('content')
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+<style>
+:root {
+    --primary-green: #3E7B27;
+    --primary-green-hover: #2f5f1e;
+    --primary-green-light: #f0f7ed;
+}
+
+.page-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 24px;
+    gap: 16px;
+}
+
+.page-title h4 {
+    font-size: 24px;
+    font-weight: 600;
+    color: #222;
+    margin: 0 0 4px 0;
+}
+
+.page-title p {
+    color:#333;
+    font-size: 15px;
+    margin: 0;
+}
+
+.action-buttons {
+    display: flex;
+    flex-direction: column; 
+    gap: 10px;
+    align-items: flex-end; 
+}
+
+.btn-back,
+.btn-edit {
+    padding: 8px 16px;
+    border-radius: 8px;
+    color: white;
+    border: none;
+    font-size: 14px;
+    font-weight: 500;
+    text-decoration: none;
+    text-align: center;
+    transition: all 0.2s ease;
+    width: 100px; 
+}
+
+.btn-back {
+    background: #555;
+    color: #fff;
+}
+
+.btn-back:hover {
+    background: #222;
+    color: #fff;
+}
+
+.btn-edit {
+    background: var(--primary-green);
+}
+
+.btn-edit:hover {
+    background: var(--primary-green-hover);
+}
+
+/* Cards */
+.profile-card, .details-card {
+    background: white;
+    border-radius: 10px;
+    padding: 32px;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+    border: 1px solid #e5e5e5;
+}
+
+.profile-card {
+    text-align: center;
+}
+
+.profile-image {
+    width: 140px;
+    height: 140px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 4px solid var(--primary-green-light);
+    margin: 0 auto 20px;
+}
+
+.profile-placeholder {
+    width: 140px;
+    height: 140px;
+    border-radius: 50%;
+    background: var(--primary-green-light);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 20px;
+    border: 4px solid var(--primary-green-light);
+}
+
+.profile-placeholder i {
+    font-size: 56px;
+    color: var(--primary-green);
+}
+
+.profile-name {
+    font-size: 22px;
+    font-weight: 600;
+    color: #222;
+    margin-bottom: 16px;
+}
+
+.badge-group {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    margin-bottom: 24px;
+}
+
+.role-badge {
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+    background: var(--primary-green-light);
+    color: var(--primary-green);
+}
+
+.status-badge {
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.status-active {
+    background: #d4edda;
+    color: #155724;
+}
+
+.status-inactive {
+    background: #f8d7da;
+    color: #721c24;
+}
+
+.info-section {
+    border-top: 2px solid #f0f0f0;
+    padding-top: 24px;
+    margin-top: 24px;
+    text-align: left;
+}
+
+.info-item {
+    margin-bottom: 20px;
+}
+
+.info-item:last-child {
+    margin-bottom: 0;
+}
+
+.info-label {
+    font-size: 13px;
+    font-weight: 600;
+    color: #222;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 6px;
+    display: block;
+}
+
+.info-value {
+    font-size: 13px;
+    color: #222;
+    font-weight: 500;
+}
+
+.section-title {
+    font-size: 18px;
+    font-weight: 600;
+    color: #222;
+    margin-bottom: 24px;
+    padding-bottom: 12px;
+    border-bottom: 2px solid #f0f0f0;
+}
+
+.detail-row {
+    margin-bottom: 24px;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .page-header {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .action-buttons {
+        align-items: flex-start; 
+        width: 100%;
+    }
+
+    .btn-back,
+    .btn-edit {
+        width: 100%;
+    }
+}
+</style>
+
 <div class="main">
-    <div class="container-fluid">
-        <!-- Header -->
-        <div class="d-flex justify-content-between align-items-center mb-4">
-            <div>
-                <h4 class="mb-1">Account Details</h4>
-                <p class="text-muted small mb-0">View employee account information</p>
-            </div>
-            <div class="d-flex gap-2">
-                <a href="{{ route('admin.accounts.index') }}" class="btn btn-outline-secondary btn-sm">
-                    <i class="fas fa-arrow-left"></i> Back
-                </a>
-                <a href="{{ route('admin.accounts.edit', $account->id) }}" class="btn btn-primary btn-sm">
-                    <i class="fas fa-edit"></i> Edit
-                </a>
-            </div>
-        </div>
+    <div class="row">
+        {{-- Profile Card --}}
+        <div class="col-lg-4 col-md-5 mb-4">
+            <div class="profile-card">
+                @if($account->profile_picture)
+                    <img src="{{ asset('storage/' . $account->profile_picture) }}" 
+                         alt="Profile" 
+                         class="profile-image">
+                @else
+                    <div class="profile-placeholder">
+                        <i class="fas fa-user"></i>
+                    </div>
+                @endif
 
-        <!-- Main Content -->
-        <div class="row">
-            <!-- Profile Card -->
-            <div class="col-lg-4 col-md-5 mb-4">
-                <div class="card shadow-sm h-100">
-                    <div class="card-body text-center p-4">
-                        @if($account->profile_picture)
-                            <img src="{{ asset('storage/' . $account->profile_picture) }}" 
-                                 alt="Profile" 
-                                 class="rounded-circle mb-3" 
-                                 style="width: 130px; height: 130px; object-fit: cover; border: 4px solid #f8f9fa;">
-                        @else
-                            <div class="rounded-circle bg-light d-flex align-items-center justify-content-center mx-auto mb-3"
-                                 style="width: 130px; height: 130px; border: 4px solid #f8f9fa;">
-                                <i class="fas fa-user text-secondary" style="font-size: 3rem;"></i>
-                            </div>
-                        @endif
+                <h5 class="profile-name">{{ $account->name }}</h5>
+                
+                <div class="badge-group">
+                    <span class="role-badge">
+                        {{ ucfirst($account->role) }}
+                    </span>
+                    <span class="status-badge {{ $account->status == 'active' ? 'status-active' : 'status-inactive' }}">
+                        {{ ucfirst($account->status) }}
+                    </span>
+                </div>
 
-                        <h5 class="mb-2 fw-bold">{{ $account->name }}</h5>
-                        
-                        <div class="d-flex justify-content-center gap-2 mb-3">
-                            <span class="badge bg-{{ $account->role == 'admin' ? 'primary' : 'secondary' }} px-3 py-2">
-                                {{ ucfirst($account->role) }}
-                            </span>
-                            <span class="badge bg-{{ $account->status == 'active' ? 'success' : 'danger' }} px-3 py-2">
-                                {{ ucfirst($account->status) }}
-                            </span>
-                        </div>
-
-                        <div class="border-top pt-3 mt-3">
-                            <div class="text-start">
-                                <small class="text-muted d-block mb-2 text-uppercase" style="font-size: 0.7rem; font-weight: 600; letter-spacing: 0.5px;">Account ID</small>
-                                <p class="mb-3">#{{ $account->id }}</p>
-                                
-                                <small class="text-muted d-block mb-2 text-uppercase" style="font-size: 0.7rem; font-weight: 600; letter-spacing: 0.5px;">Member Since</small>
-                                <p class="mb-0">{{ $account->created_at->format('M d, Y') }}</p>
-                            </div>
-                        </div>
+                <div class="info-section">
+                    <div class="info-item">
+                        <span class="info-label">Account ID</span>
+                        <div class="info-value">#{{ $account->id }}</div>
+                    </div>
+                    
+                    <div class="info-item">
+                        <span class="info-label">Member Since</span>
+                        <div class="info-value">{{ $account->created_at->format('M d, Y') }}</div>
                     </div>
                 </div>
             </div>
+        </div>
 
-            <!-- Details Card -->
-            <div class="col-lg-8 col-md-7">
-                <div class="card shadow-sm mb-4">
-                    <div class="card-body p-4">
-                        <h6 class="fw-bold mb-3 pb-2 border-bottom">Personal Information</h6>
-                        
-                        <div class="row mb-3">
-                            <div class="col-sm-6 mb-3">
-                                <small class="text-muted d-block mb-1 text-uppercase" style="font-size: 0.7rem; font-weight: 600; letter-spacing: 0.5px;">First Name</small>
-                                <p class="mb-0">{{ $account->first_name }}</p>
-                            </div>
-                            <div class="col-sm-6 mb-3">
-                                <small class="text-muted d-block mb-1 text-uppercase" style="font-size: 0.7rem; font-weight: 600; letter-spacing: 0.5px;">Last Name</small>
-                                <p class="mb-0">{{ $account->last_name }}</p>
-                            </div>
-                        </div>
+        {{-- Details Card --}}
+        <div class="col-lg-8 col-md-7">
+            <div class="page-header">
+                <div class="page-title">
+                    <h4><i class="fas fa-user-circle me-2" style="color: var(--primary-green);"></i>Account Details</h4>
+                    <p>View employee account information</p>
+                </div>
+                <div class="action-buttons">
+                    <a href="{{ route('admin.accounts.index') }}" class="btn-back">
+                        <i class="fas fa-arrow-left me-1"></i> Back
+                    </a>
+                    <a href="{{ route('admin.accounts.edit', $account->id) }}" class="btn-edit">
+                        <i class="fas fa-edit me-1"></i> Edit
+                    </a>
+                </div>
+            </div>
 
-                        <div class="row mb-3">
-                            <div class="col-sm-6 mb-3">
-                                <small class="text-muted d-block mb-1 text-uppercase" style="font-size: 0.7rem; font-weight: 600; letter-spacing: 0.5px;">Email Address</small>
-                                <p class="mb-0">{{ $account->email }}</p>
-                            </div>
-                            <div class="col-sm-6 mb-3">
-                                <small class="text-muted d-block mb-1 text-uppercase" style="font-size: 0.7rem; font-weight: 600; letter-spacing: 0.5px;">Phone Number</small>
-                                <p class="mb-0">{{ $account->contact ?? 'Not provided' }}</p>
-                            </div>
-                        </div>
+            <div class="details-card">
+                <h6 class="section-title">Personal Information</h6>
+                
+                <div class="row detail-row">
+                    <div class="col-sm-6 mb-3">
+                        <span class="info-label">First Name</span>
+                        <div class="info-value">{{ $account->first_name }}</div>
+                    </div>
+                    <div class="col-sm-6 mb-3">
+                        <span class="info-label">Last Name</span>
+                        <div class="info-value">{{ $account->last_name }}</div>
+                    </div>
+                </div>
 
-                        <div class="row">
-                            <div class="col-12">
-                                <small class="text-muted d-block mb-1 text-uppercase" style="font-size: 0.7rem; font-weight: 600; letter-spacing: 0.5px;">Address</small>
-                                <p class="mb-0">{{ $account->address ?? 'Not provided' }}</p>
-                            </div>
-                        </div>
+                <div class="row detail-row">
+                    <div class="col-sm-6 mb-3">
+                        <span class="info-label">Email Address</span>
+                        <div class="info-value">{{ $account->email }}</div>
+                    </div>
+                    <div class="col-sm-6 mb-3">
+                        <span class="info-label">Phone Number</span>
+                        <div class="info-value">{{ $account->contact ?? 'Not provided' }}</div>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-12">
+                        <span class="info-label">Address</span>
+                        <div class="info-value">{{ $account->address ?? 'Not provided' }}</div>
                     </div>
                 </div>
             </div>
         </div>
     </div>
 </div>
+
 @endsection
