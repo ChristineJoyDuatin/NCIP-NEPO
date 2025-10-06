@@ -1,166 +1,262 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <title>Admin Dashboard</title>
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="icon" href="{{ asset('images/ncip_logo.jpg') }}" type="image/jpeg">
-    <link rel="icon" href="{{ asset('images/favicon.png') }}" type="image/png">
-    <link rel="stylesheet" href="{{ asset('css/admin.css') }}">
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
-</head>
-<body>
-    <!-- Hamburger Button -->
-    <div class="hamburger" onclick="toggleSidebar()">
-        <i class="fas fa-bars"></i>
+@extends('layouts.admin')
+
+@section('title', 'Dashboard')
+
+@section('content')
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+ <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;500;600&display=swap" rel="stylesheet"/>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+:root {
+    --primary-green: #3E7B27;
+    --primary-green-hover: #2f5f1e;
+    --primary-green-light: #f0f7ed;
+}
+* 
+{
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: "Poppins", sans-serif;
+}
+
+.dashboard-header {
+    margin-bottom: 32px;
+}
+
+.dashboard-header h2 {
+    font-size: 28px;
+    font-weight: 600;
+    color: #222;
+    margin: 0;
+}
+
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 20px;
+    margin-bottom: 32px;
+}
+
+.stat-card {
+    background: white;
+    border-radius: 10px;
+    padding: 30px;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+    position: relative;
+    overflow: hidden;
+    transition: all 0.3s ease;
+    border: 1px solid #e5e5e5;
+}
+
+.stat-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 4px 20px rgba(0,0,0,0.12);
+}
+
+.stat-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: linear-gradient(90deg, var(--primary-green) 0%, var(--primary-green-hover) 100%);
+}
+
+.stat-card h3 {
+    font-size: 14px;
+    font-weight: 600;
+    color: #222;
+    margin: 0 0 12px 0;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.stat-card .stat-value {
+    font-size: 36px;
+    font-weight: 700;
+    color: var(--primary-green);
+    margin: 0;
+    line-height: 1;
+}
+
+.stat-card .stat-icon {
+    position: absolute;
+    right: 24px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 30px;
+    color: var(--primary-green-light);
+    color: #3E7B27;
+}
+
+.chart-wrapper {
+    background: white;
+    border-radius: 10px;
+    padding: 24px;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+}
+
+.chart-wrapper h3 {
+    font-size: 20px;
+    font-weight: 600;
+    color: #222;
+    margin: 0 0 24px 0;
+}
+
+.chart-container {
+    position: relative;
+    height: 400px;
+}
+
+.no-data {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 400px;
+    color: #6c757d;
+}
+
+.no-data i {
+    font-size: 64px;
+    opacity: 0.3;
+    margin-bottom: 16px;
+    
+}
+
+.no-data p {
+    font-size: 16px;
+    margin: 0;
+}
+
+@media (max-width: 768px) {
+    .stats-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .chart-container {
+        height: 300px;
+    }
+}
+</style>
+
+<div class="main">
+    <div class="dashboard-header">
+        <h2><i class="fas fa-chart-line me-2" style="color: var(--primary-green);"></i>Dashboard Overview</h2>
     </div>
 
-    <!-- Sidebar -->
-     <div class="sidebar" id="sidebar">
-        <div class="logo">
-            <img src="{{ asset('images/ncip logo.png') }}" alt="NCIP Logo">
-            <h4>Central Luzon,<br>Nueva Ecija</h4>
+    {{-- Statistics Cards --}}
+    <div class="stats-grid">
+        <div class="stat-card">
+            <h3>Total Users</h3>
+            <p class="stat-value">{{ $totalUsers }}</p>
+            <i class="fas fa-users stat-icon"></i>
         </div>
 
-        <ul class="nav">
-            <li class="{{ request()->routeIs('admin.dashboard') ? 'active' : '' }}">
-                <a href="{{ route('admin.dashboard') }}">
-                    <i class="fas fa-chart-pie"></i> Dashboard
-                </a>
-            </li>
+        <div class="stat-card">
+            <h3>Total IP Records</h3>
+            <p class="stat-value">{{ $totalIpRecords }}</p>
+            <i class="fas fa-folder stat-icon"></i>
+        </div>
 
-            <li class="{{ request()->routeIs('ip_records.index') ? 'active' : '' }}">
-                <a href="{{ route('ip_records.index') }}">
-                    <i class="fas fa-folder-open"></i> IP Record
-                </a>
-            </li>
+        <div class="stat-card">
+            <h3>Total COC Issued</h3>
+            <p class="stat-value">{{ $totalCOC }}</p>
+            <i class="fas fa-certificate stat-icon"></i>
+        </div>
 
-            <li class="{{ request()->routeIs('admin.applicants.*') ? 'active' : '' }}">
-               <a href="{{ route('admin.applicants.index') }}">
-                    <i class="fas fa-users"></i> Applicant
-                </a>
-            </li>
-
-                  <li class="{{ request()->routeIs('admin.news.*') ? 'active' : '' }}">
-                <a href="{{ route('admin.news.index') }}">
-                    <i class="fas fa-file-alt"></i> Content
-                </a>
-            </li>
-            
-
-
-            <li class="{{ request()->routeIs('admin.accounts.*') ? 'active' : '' }}">
-                <a href="{{ route('admin.accounts.index') }}">
-                    <i class="fas fa-user-shield"></i> Accounts
-                </a>
-            </li>
-            <li class="{{ request()->routeIs('admin.archive.ip_records') ? 'active' : '' }}">
-                <a href="{{ route('admin.archive.ip_records') }}">
-                    <i class="fas fa-archive"></i> Archive
-                </a>
-            </li>
-        <!-- Logout at bottom -->
-        <div class="logout">
-            <form method="POST" action="{{ route('logout') }}">
-                @csrf
-                <button type="submit"><i class="fas fa-sign-out-alt"></i> Log Out</button>
-            </form>
+        <div class="stat-card">
+            <h3>Total Pending</h3>
+            <p class="stat-value">{{ $totalPending }}</p>
+            <i class="fas fa-clock stat-icon"></i>
         </div>
     </div>
 
-    <!-- Main Content -->
-    <div class="main" id="mainContent">
-        <!-- Wrapped Topbar -->
-        <div class="topbar-wrapper">
-            <div class="topbar">
-                <h2>Dashboard</h2>
-                <div class="profile">
-                    <img src="{{ asset('images/adminprofile.png') }}" alt="Admin">
-                    <div>
-                        <strong>Admin User</strong><br>
-                        <span>Admin</span>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <div class="cards">
-            <div class="card">
-                <h3>Total User</h3>
-                <p>{{ $totalUsers }}</p>
-                <i class="fas fa-user"></i>
-            </div>
-            <div class="card">
-                <h3>Total IP Records</h3>
-                <p>{{ $totalIpRecords }}</p>
-                <i class="fas fa-folder"></i>
-            </div>
-            <div class="card">
-                <h3>Total COC Issued</h3>
-                <p>{{ $totalCOC }}</p>
-                <i class="fas fa-certificate"></i>
-            </div>
-            <div class="card">
-                <h3>Total Pending</h3>
-                <p>{{ $totalPending }}</p>
-                <i class="fas fa-clock"></i>
-            </div>
-        </div>
-
-        <div class="chart-container">
-            <h3>IP Applicant Monthly Record</h3>
+    {{-- Chart Section --}}
+    <div class="chart-wrapper">
+        <h3>IP Applicant Monthly Record</h3>
+        <div class="chart-container" id="chartArea">
             <canvas id="barChart"></canvas>
         </div>
     </div>
+</div>
 
-    <!-- JS -->
-   <script>
-    function toggleSidebar() {
-        const sidebar = document.getElementById('sidebar');
-        const main = document.getElementById('mainContent');
-        sidebar.classList.toggle('active');
-        main.classList.toggle('shifted');
-    }
+<script>
+const chartLabels = @json($chartLabels);
+const chartData = @json($chartData);
 
+if (chartLabels.length === 0 || chartData.length === 0) {
+    document.getElementById('chartArea').innerHTML = `
+        <div class="no-data">
+            <i class="fas fa-chart-bar"></i>
+            <p>No data available</p>
+        </div>
+    `;
+} else {
     const ctx = document.getElementById('barChart').getContext('2d');
-    
-    // Check kung may data
-    const chartLabels = @json($chartLabels);
-    const chartData = @json($chartData);
-    
-    if (chartLabels.length === 0 || chartData.length === 0) {
-        // Display message kung walang data
-        document.getElementById('barChart').parentElement.innerHTML = 
-            '<div class="no-data"><h3>IP Records Chart</h3><p>No data available</p></div>';
-    } else {
-        const chart = new Chart(ctx, {
-            type: 'bar',
-            data: {
-                labels: chartLabels,
-                datasets: [{
-                    label: 'Number of Applications',
-                    data: chartData,
-                    backgroundColor: 'rgba(54, 162, 235, 0.5)',
-                    borderColor: 'rgba(54, 162, 235, 1)',
-                    borderWidth: 1
-                }]
+    new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels: chartLabels,
+            datasets: [{
+                label: 'Number of Applications',
+                data: chartData,
+                backgroundColor: 'rgba(62, 123, 39, 0.6)',
+                borderColor: 'rgba(62, 123, 39, 1)',
+                borderWidth: 2,
+                borderRadius: 8,
+                barThickness: 40
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    display: true,
+                    position: 'top',
+                    labels: {
+                        font: {
+                            size: 14,
+                            weight: '600'
+                        },
+                        color: '#222',
+                        padding: 16
+                    }
+                }
             },
-            options: {
-                responsive: true,
-                scales: {
-                    y: {
-                        beginAtZero: true,
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    ticks: {
+                        stepSize: 1,
                         precision: 0,
-                        ticks: {
-                            stepSize: 1
-                        }
+                        font: {
+                            size: 12
+                        },
+                        color: '#6c757d'
+                    },
+                    grid: {
+                        color: 'rgba(0, 0, 0, 0.05)'
+                    }
+                },
+                x: {
+                    ticks: {
+                        font: {
+                            size: 12
+                        },
+                        color: '#6c757d'
+                    },
+                    grid: {
+                        display: false
                     }
                 }
             }
-        });
-    }
+        }
+    });
+}
 </script>
 
-</body>
-</html>
+@endsection
