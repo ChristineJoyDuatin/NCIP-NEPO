@@ -14,59 +14,61 @@ use Illuminate\Support\Facades\Http;
 class AdminController extends Controller
 {
   public function index()
-    {
-        $totalUsers = IpAccount::count();
-        $totalIpRecords = IpRecord::count();
-        $totalCOC = CocApplication::where('coc_status', 'Approved')->count();
-        $totalPending = CocApplication::where('coc_status', 'Pending')->count();
+{
+    $totalUsers = IpAccount::count();
+    $totalIpRecords = IpRecord::count();
+    $totalCOC = CocApplication::where('coc_status', 'Approved')->count();
+    
+    // ✅ CHANGED: Count "Admin Approval" instead of "Pending"
+    $totalPending = CocApplication::where('coc_status', 'Admin Approval')->count();
 
-        // ✅ FIXED: Group applications by tribe (case-insensitive) from ip_accounts
-        $monthlyApplications = CocApplication::with('applicant')
-            ->whereHas('applicant')
-            ->get()
-            ->groupBy(function($app) {
-                // Gamitin ang tribe mula sa applicant (ip_accounts) at gawing case-insensitive
-                return strtolower(trim($app->applicant->tribe ?? 'Unknown'));
-            })
-            ->map(function($group, $tribe) {
-                return [
-                    'tribe' => $tribe,
-                    'count' => $group->count()
-                ];
-            })
-            ->sortByDesc('count'); // I-sort by count descending
+    // ✅ FIXED: Group applications by tribe (case-insensitive) from ip_accounts
+    $monthlyApplications = CocApplication::with('applicant')
+        ->whereHas('applicant')
+        ->get()
+        ->groupBy(function($app) {
+            // Gamitin ang tribe mula sa applicant (ip_accounts) at gawing case-insensitive
+            return strtolower(trim($app->applicant->tribe ?? 'Unknown'));
+        })
+        ->map(function($group, $tribe) {
+            return [
+                'tribe' => $tribe,
+                'count' => $group->count()
+            ];
+        })
+        ->sortByDesc('count'); // I-sort by count descending
 
-        // Convert into labels + data para sa chart
-        $chartLabels = $monthlyApplications->pluck('tribe')->map(function($tribe) {
-            // Capitalize first letter of each word for display
-            return ucwords($tribe);
-        });
-        $chartData = $monthlyApplications->pluck('count');
+    // Convert into labels + data para sa chart
+    $chartLabels = $monthlyApplications->pluck('tribe')->map(function($tribe) {
+        // Capitalize first letter of each word for display
+        return ucwords($tribe);
+    });
+    $chartData = $monthlyApplications->pluck('count');
 
-        // Applications for applicants table (wag isama walang applicant)
-        $applications = CocApplication::with('applicant')
-            ->whereHas('applicant')
-            ->orderByRaw("
-                CASE 
-                    WHEN coc_status = 'Admin Approval' THEN 1
-                    WHEN coc_status = 'Returned' THEN 2
-                    ELSE 3
-                END
-            ")
-            ->orderBy('created_at', 'desc')
-            ->take(10)
-            ->get();
+    // Applications for applicants table (wag isama walang applicant)
+    $applications = CocApplication::with('applicant')
+        ->whereHas('applicant')
+        ->orderByRaw("
+            CASE 
+                WHEN coc_status = 'Admin Approval' THEN 1
+                WHEN coc_status = 'Returned' THEN 2
+                ELSE 3
+            END
+        ")
+        ->orderBy('created_at', 'desc')
+        ->take(10)
+        ->get();
 
-        return view('dashboard', compact(
-            'totalUsers',
-            'totalIpRecords',
-            'totalCOC',
-            'totalPending',
-            'chartLabels',
-            'chartData',
-            'applications'
-        ));
-    }
+    return view('dashboard', compact(
+        'totalUsers',
+        'totalIpRecords',
+        'totalCOC',
+        'totalPending',
+        'chartLabels',
+        'chartData',
+        'applications'
+    ));
+}
 
 
 
