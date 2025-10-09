@@ -57,14 +57,13 @@
     background: #dc3545;
     color: white;
     border: none;
-    padding: 12px 24px;
+    padding: 10px 24px;
     border-radius: 8px;
-    font-size: 15px;
+    font-size: 14px;
     font-weight: 600;
     transition: all 0.2s ease;
     display: inline-block;
     text-decoration: none;
-    width: 100%;
     text-align: center;
 }
 
@@ -122,7 +121,7 @@
         <div class="resubmit-container">
             <a href="{{ route('applicant.coc.resubmit.step', ['step' => $step, 'application' => $application->id]) }}" 
                class="btn-resubmit">
-                Resubmit Application
+                Resubmit
             </a>
         </div>
     </div>
