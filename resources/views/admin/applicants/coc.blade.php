@@ -107,7 +107,6 @@
                         National Commission on Indigenous Peoples
                     </p>
                     
-                    <div class="text-yellow-700 text-xl my-3">❋ ❋ ❋</div>
                     
                     <h1 class="certificate-title text-4xl font-bold uppercase tracking-wider mb-2" 
                         style="font-family: Georgia, serif; color: #3E7B27; letter-spacing: 4px;">
@@ -135,8 +134,6 @@
                         set forth by the National Commission on Indigenous Peoples.
                     </p>
 
-                    <div class="text-yellow-700 text-xl my-4">❋</div>
-
                     <div class="text-center mt-6 text-sm text-gray-600" style="font-family: Georgia, serif;">
                         <strong>Date Issued:</strong> {{ $coc->updated_at->format('F d, Y') }}
                     </div>
@@ -154,7 +151,8 @@
                 </div>
             </div>
         </div>
-
+        <div>
+        </div>
         <!-- Action Buttons -->
         <div class="action-buttons flex gap-4 justify-center mt-16 mb-12">
             <button onclick="window.location.href='{{ route('admin.applicants.transaction', $coc->applicant->id) }}'" 
