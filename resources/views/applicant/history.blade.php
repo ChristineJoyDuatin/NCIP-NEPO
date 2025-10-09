@@ -212,7 +212,7 @@
                                         {{ $coc->status }}
                                     </span>
                                 </td>
-                                <td>{{ $coc->updated_at->format('M d, Y h:i A') }}</td>
+                                <td>{{ $coc->updated_at->format('M d, Y') }}</td>
                             </tr>
                             @endforeach
                         </tbody>
