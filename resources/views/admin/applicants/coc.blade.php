@@ -156,18 +156,16 @@
         </div>
 
         <!-- Action Buttons -->
-        <div class="action-buttons flex gap-3 justify-center mt-6 mb-8">
-            <a href="{{ route('admin.applicants.transaction', $coc->applicant->id) }}" 
-               class="inline-flex items-center gap-2 px-6 py-2.5 bg-white border-2 rounded-lg font-semibold text-sm transition-all duration-300 hover:shadow-md hover:-translate-y-0.5"
-               style="border-color: #3E7B27; color: #3E7B27;"
-               onmouseover="this.style.background='#3E7B27'; this.style.color='white';"
-               onmouseout="this.style.background='white'; this.style.color='#3E7B27';">
+        <div class="action-buttons flex gap-4 justify-center mt-10 mb-10">
+            <button onclick="window.location.href='{{ route('admin.applicants.transaction', $coc->applicant->id) }}'" 
+                    class="inline-flex items-center gap-2 px-8 py-3 text-white border-none rounded-lg font-semibold shadow-md transition-all duration-300 hover:shadow-lg hover:-translate-y-1"
+                    style="background: #6c757d;">
                 <i class="fas fa-arrow-left"></i>
                 <span>Back to History</span>
-            </a>
+            </button>
             
             <button onclick="window.print()" 
-                    class="inline-flex items-center gap-2 px-6 py-2.5 text-white border-none rounded-lg font-semibold text-sm transition-all duration-300 hover:shadow-md hover:-translate-y-0.5"
+                    class="inline-flex items-center gap-2 px-8 py-3 text-white border-none rounded-lg font-semibold shadow-md transition-all duration-300 hover:shadow-lg hover:-translate-y-1"
                     style="background: linear-gradient(135deg, #3E7B27 0%, #2f5f1e 100%);">
                 <i class="fas fa-print"></i>
                 <span>Print Certificate</span>
