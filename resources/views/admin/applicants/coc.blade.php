@@ -83,14 +83,15 @@
 </style>
 
 @section('content')
-<div class="container mx-auto mt-12 px-4">
-    @if($coc->coc_status == 'Approved')
-        <!-- Certificate Container -->
-        <div class="certificate-container max-w-4xl mx-auto my-10 p-5 rounded-2xl shadow-2xl" 
-             style="background: linear-gradient(135deg, #3E7B27 0%, #2f5f1e 100%);">
-            
-            <!-- Certificate Paper -->
-            <div class="certificate-border bg-white px-16 py-20 rounded-xl relative min-h-[600px] flex flex-col justify-center">
+<div class="main">
+    <div class="container-fluid px-4 py-5">
+        @if($coc->coc_status == 'Approved')
+            <!-- Certificate Container -->
+            <div class="certificate-container max-w-4xl mx-auto my-10 p-5 rounded-2xl shadow-2xl" 
+                 style="background: linear-gradient(135deg, #3E7B27 0%, #2f5f1e 100%);">
+                
+                <!-- Certificate Paper -->
+                <div class="certificate-border bg-white px-12 py-16 rounded-xl relative min-h-[600px] flex flex-col justify-center">
                 <div class="certificate-watermark">NCIP</div>
                 
                 <!-- Header -->
@@ -108,7 +109,7 @@
                     
                     <div class="text-yellow-700 text-2xl my-5">❋ ❋ ❋</div>
                     
-                    <h1 class="certificate-title text-6xl font-bold uppercase tracking-wider mb-3" 
+                    <h1 class="certificate-title text-5xl font-bold uppercase tracking-wider mb-3" 
                         style="font-family: Georgia, serif; color: #3E7B27; letter-spacing: 4px;">
                         Certificate
                     </h1>
@@ -123,7 +124,7 @@
                         This is to certify that
                     </p>
                     
-                    <div class="certificate-name text-6xl font-bold capitalize my-10 py-8 border-t-4 border-b-4 border-yellow-600"
+                    <div class="certificate-name text-5xl font-bold capitalize my-8 py-6 border-t-4 border-b-4 border-yellow-600"
                          style="color: #3E7B27;">
                         {{ $coc->applicant->first_name }} {{ $coc->applicant->last_name }}
                     </div>
@@ -172,9 +173,9 @@
                 <span>Print Certificate</span>
             </button>
         </div>
-    @else
-        <!-- Alert for Non-Approved -->
-        <div class="max-w-2xl mx-auto my-24">
+        @else
+            <!-- Alert for Non-Approved -->
+            <div class="max-w-2xl mx-auto my-24">
             <div class="rounded-2xl p-12 shadow-xl text-center border-2"
                  style="background: linear-gradient(135deg, #f0f7ed 0%, #d4edda 100%); border-color: #3E7B27;">
                 <h4 class="text-3xl font-bold mb-4" style="color: #3E7B27;">
@@ -199,4 +200,4 @@
         </div>
     @endif
 </div>
-@endsect
+@endsection
