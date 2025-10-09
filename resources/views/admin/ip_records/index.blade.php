@@ -95,6 +95,7 @@
     display: inline-flex;
     align-items: center;
     gap: 6px;
+    text-decoration: none;
 }
 
 .btn-green:hover {
@@ -102,6 +103,7 @@
     color: white;
     transform: translateY(-1px);
     box-shadow: 0 2px 8px rgba(62, 123, 39, 0.3);
+    text-decoration: none;
 }
 
 .btn-green-outline {
@@ -116,6 +118,7 @@
     display: inline-flex;
     align-items: center;
     gap: 6px;
+    text-decoration: none;
 }
 
 .btn-green-outline:hover {
@@ -123,6 +126,7 @@
     color: white;
     transform: translateY(-1px);
     box-shadow: 0 2px 8px rgba(62, 123, 39, 0.3);
+    text-decoration: none;
 }
 
 .filter-actions {
