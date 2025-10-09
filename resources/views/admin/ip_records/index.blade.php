@@ -3,171 +3,186 @@
 @section('title', 'IP Records')
 
 @section('content')
-<div class="main">
-    @if(session('success'))
-        <div class="alert alert-success alert-dismissible fade show" role="alert">
-            <i class="fas fa-check-circle me-2"></i> {{ session('success') }}
-            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-        </div>
-    @endif
-
-    <div class="card mb-4 border-0 shadow-sm">
-        <div class="card-header bg-white border-bottom border-success py-3">
-            <h6 class="mb-0 text-success fw-bold">
-                <i class="fas fa-filter me-2"></i>Filter Records
-            </h6>
-        </div>
-        <div class="card-body bg-light">
-            <form method="GET" action="{{ route('ip_records.index') }}" id="filterForm">
-                <div class="row g-3 mb-3">
-                    <div class="col-lg-3 col-md-6">
-                        <label class="form-label small fw-semibold text-dark">Search</label>
-                        <div class="position-relative">
-                            <input type="text" name="search" id="searchInput" 
-                                   placeholder="Name, address, or IP group" 
-                                   value="{{ request('search') }}" 
-                                   class="form-control form-control-sm" autocomplete="off">
-                            <button type="button" id="clearSearch" class="btn btn-link btn-sm text-secondary position-absolute end-0 top-50 translate-middle-y pe-2" style="display: none; text-decoration: none;">
-                                <i class="fas fa-times"></i>
-                            </button>
-                        </div>
-                    </div>
-                    <div class="col-lg-2 col-md-6">
-                        <label class="form-label small fw-semibold text-dark">Municipality</label>
-                        <select name="municipality" class="form-select form-select-sm">
-                            <option value="">All</option>
-                            @foreach($municipalities as $municipality)
-                                <option value="{{ $municipality }}" {{ request('municipality') == $municipality ? 'selected' : '' }}>
-                                    {{ $municipality }}
-                                </option>
-                            @endforeach
-                        </select>
-                    </div>
-                    <div class="col-lg-2 col-md-4">
-                        <label class="form-label small fw-semibold text-dark">IP Group</label>
-                        <select name="ip_group" class="form-select form-select-sm">
-                            <option value="">All</option>
-                            @foreach($ipGroups as $group)
-                                <option value="{{ $group }}" {{ request('ip_group') == $group ? 'selected' : '' }}>
-                                    {{ $group }}
-                                </option>
-                            @endforeach
-                        </select>
-                    </div>
-                    <div class="col-lg-2 col-md-4">
-                        <label class="form-label small fw-semibold text-dark">Month</label>
-                        <select name="month" class="form-select form-select-sm">
-                            <option value="">All Months</option>
-                            @foreach(range(1, 12) as $month)
-                                <option value="{{ $month }}" {{ request('month') == $month ? 'selected' : '' }}>
-                                    {{ DateTime::createFromFormat('!m', $month)->format('F') }}
-                                </option>
-                            @endforeach
-                        </select>
-                    </div>
-                    <div class="col-lg-2 col-md-4">
-                        <label class="form-label small fw-semibold text-dark">Year</label>
-                        <select name="year" class="form-select form-select-sm">
-                            <option value="">All Years</option>
-                            @foreach($years as $year)
-                                <option value="{{ $year }}" {{ request('year') == $year ? 'selected' : '' }}>
-                                    {{ $year }}
-                                </option>
-                            @endforeach
-                        </select>
-                    </div>
-                </div>
-
-                <div class="d-flex flex-wrap gap-2 justify-content-between align-items-center">
-                    <div class="d-flex flex-wrap gap-2">
-                        <button type="submit" class="btn btn-success btn-sm">
-                            <i class="fas fa-filter me-1"></i> Apply Filters
-                        </button>
-                        <button type="button" id="resetFilters" class="btn btn-outline-success btn-sm">
-                            <i class="fas fa-redo me-1"></i> Reset
-                        </button>
-                        <button type="button" id="exportCsv" class="btn btn-success btn-sm">
-                            <i class="fas fa-download me-1"></i> Export CSV
-                        </button>
-                    </div>
-                    <div>
-                        <a href="{{ route('ip_records.create') }}" class="btn btn-success btn-sm">
-                            <i class="fas fa-plus me-1"></i> Add New Record
-                        </a>
-                    </div>
-                </div>
-            </form>
-        </div>
-    </div>
-
-    <div id="loadingSpinner" class="text-center py-4" style="display: none;">
-        <div class="spinner-border text-success" role="status">
-            <span class="visually-hidden">Loading...</span>
-        </div>
-        <p class="mt-2 text-muted">Searching records...</p>
-    </div>
-
-    <div id="resultsCount" class="mb-3">
-        @if($records->total() > 0)
-            <p class="text-muted small">Showing {{ $records->firstItem() }} to {{ $records->lastItem() }} of {{ $records->total() }} records</p>
-        @endif
-    </div>
-
-    <div class="card border-0 shadow-sm">
-        <div class="card-body p-0">
-            <div id="tableContainer">
-                @include('admin.ip_records.partials.table')
-            </div>
-        </div>
-    </div>
-</div>
-
 <style>
-
 :root {
-    --green-primary: #3E7B27;
-    --green-hover: #2f5f1e;
+    --primary-green: #3E7B27;
+    --primary-green-hover: #2f5f1e;
+    --primary-green-light: #f0f7ed;
 }
 
-
-.btn-success {
-    background-color: var(--green-primary);
-    border-color: var(--green-primary);
+.filter-card {
+    background: #fff;
+    border-radius: 12px;
+    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+    margin-bottom: 24px;
+    overflow: hidden;
 }
 
-.btn-success:hover,
-.btn-success:focus,
-.btn-success:active {
-    background-color: var(--green-hover);
-    border-color: var(--green-hover);
+.filter-header {
+    background: linear-gradient(135deg, var(--primary-green) 0%, var(--primary-green-hover) 100%);
+    padding: 16px 20px;
+    border-bottom: none;
 }
 
-.btn-outline-success {
-    color: var(--green-primary);
-    border-color: var(--green-primary);
-}
-
-.btn-outline-success:hover,
-.btn-outline-success:focus,
-.btn-outline-success:active {
-    background-color: var(--green-primary);
-    border-color: var(--green-primary);
+.filter-header h6 {
     color: white;
+    margin: 0;
+    font-size: 16px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.filter-body {
+    padding: 24px;
+    background: #f8f9fa;
+}
+
+.form-label {
+    font-size: 13px;
+    font-weight: 600;
+    color: #333;
+    margin-bottom: 6px;
+}
+
+.form-control,
+.form-select {
+    border: 2px solid #e5e5e5;
+    border-radius: 6px;
+    padding: 8px 12px;
+    font-size: 14px;
+    transition: all 0.3s ease;
 }
 
 .form-control:focus,
 .form-select:focus {
-    border-color: var(--green-primary);
-    box-shadow: 0 0 0 0.2rem rgba(62, 123, 39, 0.25);
+    border-color: var(--primary-green);
+    box-shadow: 0 0 0 3px rgba(62, 123, 39, 0.1);
+    outline: none;
 }
 
-
-.text-success,
-.border-success {
-    color: var(--green-primary) !important;
-    border-color: var(--green-primary) !important;
+.search-wrapper {
+    position: relative;
 }
 
+.clear-search-btn {
+    position: absolute;
+    right: 8px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: none;
+    border: none;
+    color: #6c757d;
+    padding: 4px 8px;
+    cursor: pointer;
+    transition: color 0.2s;
+}
+
+.clear-search-btn:hover {
+    color: var(--primary-green);
+}
+
+.btn-green {
+    background: var(--primary-green);
+    color: white;
+    border: none;
+    padding: 8px 20px;
+    border-radius: 6px;
+    font-size: 14px;
+    font-weight: 600;
+    transition: all 0.2s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.btn-green:hover {
+    background: var(--primary-green-hover);
+    color: white;
+    transform: translateY(-1px);
+    box-shadow: 0 2px 8px rgba(62, 123, 39, 0.3);
+}
+
+.btn-green-outline {
+    background: white;
+    color: var(--primary-green);
+    border: 2px solid var(--primary-green);
+    padding: 8px 20px;
+    border-radius: 6px;
+    font-size: 14px;
+    font-weight: 600;
+    transition: all 0.2s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.btn-green-outline:hover {
+    background: var(--primary-green);
+    color: white;
+    transform: translateY(-1px);
+    box-shadow: 0 2px 8px rgba(62, 123, 39, 0.3);
+}
+
+.filter-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.action-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.alert-success {
+    background: var(--primary-green-light);
+    border: 2px solid var(--primary-green);
+    border-radius: 10px;
+    color: var(--primary-green);
+    padding: 16px;
+    margin-bottom: 24px;
+}
+
+.alert-success .btn-close {
+    filter: brightness(0) saturate(100%) invert(27%) sepia(45%) saturate(1036%) hue-rotate(72deg);
+}
+
+.loading-spinner {
+    text-align: center;
+    padding: 40px 20px;
+}
+
+.spinner-border {
+    width: 3rem;
+    height: 3rem;
+    border-width: 0.3em;
+}
+
+.spinner-border.text-success {
+    color: var(--primary-green) !important;
+}
+
+.results-count {
+    margin-bottom: 16px;
+}
+
+.results-count p {
+    color: #6c757d;
+    font-size: 14px;
+    margin: 0;
+}
+
+.table-card {
+    background: white;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+}
 
 .ip-table {
     margin: 0;
@@ -175,18 +190,27 @@
 }
 
 .ip-table thead th {
-    background-color: var(--green-primary);
+    background-color: var(--primary-green);
     color: #fff;
     font-weight: 600;
-    padding: 12px 8px;
+    padding: 16px 12px;
     border: none;
-    font-size: 0.875rem;
+    font-size: 14px;
 }
 
 .ip-table tbody td {
-    padding: 10px 8px;
+    padding: 16px 12px;
     vertical-align: middle;
-    font-size: 0.875rem;
+    font-size: 14px;
+    border-bottom: 1px solid #f0f0f0;
+}
+
+.ip-table tbody tr {
+    transition: background 0.2s ease;
+}
+
+.ip-table tbody tr:hover {
+    background: #f8fdf5;
 }
 
 .ip-table .btn-action-dots {
@@ -201,41 +225,165 @@
     border-radius: 4px;
 }
 
-
-.spinner-border.text-success {
-    color: var(--green-primary) !important;
-}
-
-.btn-loading {
-    position: relative;
-    pointer-events: none;
-}
-
-.btn-loading .btn-text {
-    visibility: hidden;
-}
-
-.btn-loading::after {
-    content: "";
-    position: absolute;
-    width: 16px;
-    height: 16px;
-    top: 50%;
-    left: 50%;
-    margin-left: -8px;
-    margin-top: -8px;
-    border: 2px solid #ffffff;
-    border-radius: 50%;
-    border-right-color: transparent;
-    animation: spinner 0.75s linear infinite;
-}
-
-@keyframes spinner {
-    to {
-        transform: rotate(360deg);
+@media (max-width: 768px) {
+    .filter-actions {
+        flex-direction: column;
+        align-items: stretch;
+    }
+    
+    .action-group {
+        width: 100%;
+    }
+    
+    .btn-green,
+    .btn-green-outline {
+        width: 100%;
+        justify-content: center;
     }
 }
 </style>
+
+<div class="main">
+    @if(session('success'))
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="fas fa-check-circle me-2"></i> {{ session('success') }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    @endif
+
+    <!-- Filter Card -->
+    <div class="filter-card">
+        <div class="filter-header">
+            <h6>
+                <i class="fas fa-filter"></i>
+                Filter Records
+            </h6>
+        </div>
+        <div class="filter-body">
+            <form method="GET" action="{{ route('ip_records.index') }}" id="filterForm">
+                <div class="row g-3 mb-3">
+                    <!-- Search -->
+                    <div class="col-lg-3 col-md-6">
+                        <label class="form-label">Search</label>
+                        <div class="search-wrapper">
+                            <input type="text" 
+                                   name="search" 
+                                   id="searchInput" 
+                                   placeholder="Name, address, or IP group" 
+                                   value="{{ request('search') }}" 
+                                   class="form-control" 
+                                   autocomplete="off">
+                            <button type="button" 
+                                    id="clearSearch" 
+                                    class="clear-search-btn" 
+                                    style="display: {{ request('search') ? 'block' : 'none' }};">
+                                <i class="fas fa-times"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Municipality -->
+                    <div class="col-lg-2 col-md-6">
+                        <label class="form-label">Municipality</label>
+                        <select name="municipality" class="form-select">
+                            <option value="">All</option>
+                            @foreach($municipalities as $municipality)
+                                <option value="{{ $municipality }}" {{ request('municipality') == $municipality ? 'selected' : '' }}>
+                                    {{ $municipality }}
+                                </option>
+                            @endforeach
+                        </select>
+                    </div>
+
+                    <!-- IP Group -->
+                    <div class="col-lg-2 col-md-4">
+                        <label class="form-label">IP Group</label>
+                        <select name="ip_group" class="form-select">
+                            <option value="">All</option>
+                            @foreach($ipGroups as $group)
+                                <option value="{{ $group }}" {{ request('ip_group') == $group ? 'selected' : '' }}>
+                                    {{ $group }}
+                                </option>
+                            @endforeach
+                        </select>
+                    </div>
+
+                    <!-- Month -->
+                    <div class="col-lg-2 col-md-4">
+                        <label class="form-label">Month</label>
+                        <select name="month" class="form-select">
+                            <option value="">All Months</option>
+                            @foreach(range(1, 12) as $month)
+                                <option value="{{ $month }}" {{ request('month') == $month ? 'selected' : '' }}>
+                                    {{ DateTime::createFromFormat('!m', $month)->format('F') }}
+                                </option>
+                            @endforeach
+                        </select>
+                    </div>
+
+                    <!-- Year -->
+                    <div class="col-lg-2 col-md-4">
+                        <label class="form-label">Year</label>
+                        <select name="year" class="form-select">
+                            <option value="">All Years</option>
+                            @foreach($years as $year)
+                                <option value="{{ $year }}" {{ request('year') == $year ? 'selected' : '' }}>
+                                    {{ $year }}
+                                </option>
+                            @endforeach
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="filter-actions">
+                    <div class="action-group">
+                        <button type="submit" class="btn-green">
+                            <i class="fas fa-filter"></i>
+                            Apply Filters
+                        </button>
+                        <button type="button" id="resetFilters" class="btn-green-outline">
+                            <i class="fas fa-redo"></i>
+                            Reset
+                        </button>
+                        <button type="button" id="exportCsv" class="btn-green">
+                            <i class="fas fa-download"></i>
+                            Export CSV
+                        </button>
+                    </div>
+                    <div class="action-group">
+                        <a href="{{ route('ip_records.create') }}" class="btn-green">
+                            <i class="fas fa-plus"></i>
+                            Add New Record
+                        </a>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Loading Spinner -->
+    <div id="loadingSpinner" class="loading-spinner" style="display: none;">
+        <div class="spinner-border text-success" role="status">
+            <span class="visually-hidden">Loading...</span>
+        </div>
+        <p class="mt-3 text-muted">Searching records...</p>
+    </div>
+
+    <!-- Results Count -->
+    <div id="resultsCount" class="results-count">
+        @if($records->total() > 0)
+            <p>Showing {{ $records->firstItem() }} to {{ $records->lastItem() }} of {{ $records->total() }} records</p>
+        @endif
+    </div>
+
+    <!-- Table Card -->
+    <div class="table-card">
+        <div id="tableContainer">
+            @include('admin.ip_records.partials.table')
+        </div>
+    </div>
+</div>
 
 <script>
 document.addEventListener('DOMContentLoaded', function() {
@@ -310,26 +458,23 @@ document.addEventListener('DOMContentLoaded', function() {
         if (hasDataRows) {
             const paginationInfo = tableContainer.querySelector('.pagination-container .text-muted');
             if (paginationInfo) {
-                document.getElementById('resultsCount').innerHTML = `<p class="text-muted small">${paginationInfo.textContent}</p>`;
+                document.getElementById('resultsCount').innerHTML = `<p>${paginationInfo.textContent}</p>`;
             } else {
-                document.getElementById('resultsCount').innerHTML = `<p class="text-muted small">Showing ${dataRows.length} record(s)</p>`;
+                document.getElementById('resultsCount').innerHTML = `<p>Showing ${dataRows.length} record(s)</p>`;
             }
         } else {
-            document.getElementById('resultsCount').innerHTML = '<p class="text-muted small">No records found</p>';
+            document.getElementById('resultsCount').innerHTML = '<p>No records found</p>';
         }
     }
-
 
     function exportToCSV() {
         const formData = new FormData(filterForm);
         const params = new URLSearchParams(formData);
         
-        // Show loading state on export button
         const originalText = exportCsvButton.innerHTML;
         exportCsvButton.innerHTML = '<i class="fas fa-spinner fa-spin me-1"></i> Exporting...';
         exportCsvButton.disabled = true;
         
-
         const downloadUrl = '{{ route("ip_records.download") }}?' + params.toString();
         
         console.log('Exporting with filters:', params.toString());
@@ -341,13 +486,11 @@ document.addEventListener('DOMContentLoaded', function() {
         link.click();
         document.body.removeChild(link);
         
-
         setTimeout(() => {
             exportCsvButton.innerHTML = originalText;
             exportCsvButton.disabled = false;
         }, 2000);
     }
-
 
     searchInput.addEventListener('input', function() {
         toggleClearButton();
@@ -368,7 +511,6 @@ document.addEventListener('DOMContentLoaded', function() {
         toggleClearButton();
         performSearch();
     });
-
    
     exportCsvButton.addEventListener('click', exportToCSV);
 
