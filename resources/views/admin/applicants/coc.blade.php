@@ -156,7 +156,7 @@
         </div>
 
         <!-- Action Buttons -->
-        <div class="action-buttons flex gap-4 justify-center mt-10 mb-10">
+        <div class="action-buttons flex gap-4 justify-center mt-16 mb-12">
             <button onclick="window.location.href='{{ route('admin.applicants.transaction', $coc->applicant->id) }}'" 
                     class="inline-flex items-center gap-2 px-8 py-3 text-white border-none rounded-lg font-semibold shadow-md transition-all duration-300 hover:shadow-lg hover:-translate-y-1"
                     style="background: #6c757d;">
