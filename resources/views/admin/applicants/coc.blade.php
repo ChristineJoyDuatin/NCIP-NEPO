@@ -25,8 +25,8 @@
     .certificate-seal::after {
         content: '';
         position: absolute;
-        width: 110px;
-        height: 110px;
+        width: 100px;
+        height: 100px;
         border: 2px solid #f0f7ed;
         border-radius: 50%;
         top: 50%;
@@ -124,8 +124,8 @@
                         This is to certify that
                     </p>
                     
-                    <div class="certificate-name text-5xl font-bold capitalize my-6 py-5 border-t-4 border-b-4 border-yellow-600"
-                         style="color: #3E7B27;">
+                    <div class="certificate-name font-bold capitalize my-6 py-5 border-t-4 border-b-4 border-yellow-600"
+                         style="color: #3E7B27; font-size: 3.5rem; line-height: 1.2;">
                         {{ $coc->applicant->first_name }} {{ $coc->applicant->last_name }}
                     </div>
                     
