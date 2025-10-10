@@ -240,25 +240,6 @@ document.getElementById('searchInput').addEventListener('keyup', function() {
             }
             
             res.data.forEach((app, index) => {
-                let step1 = {};
-                try {
-                    step1 = typeof app.step1 === 'string' ? JSON.parse(app.step1) : app.step1;
-                } catch (e) {}
-                
-                let ipGroup = step1?.ip_group ?? 'N/A';
-                let purposes = Array.isArray(step1?.purpose) ? step1.purpose.join(', ') : step1?.purpose ?? 'N/A';
-                if (step1?.purpose_others) purposes = step1.purpose_others;
-                
-                let approvedDate = 'N/A';
-                if (app.approved_at) {
-                    const date = new Date(app.approved_at);
-                    approvedDate = date.toLocaleDateString('en-US', { 
-                        year: 'numeric', 
-                        month: 'short', 
-                        day: 'numeric' 
-                    });
-                }
-                
                 tbody.innerHTML += `
                     <tr>
                         <td>
@@ -266,15 +247,15 @@ document.getElementById('searchInput').addEventListener('keyup', function() {
                                 ${index + 1}
                             </span>
                         </td>
-                        <td class="fw-semibold">${app.applicant?.name ?? 'N/A'}</td>
+                        <td class="fw-semibold">${app.applicant}</td>
                         <td>
-                            <span class="badge-ip">${ipGroup}</span>
+                            <span class="badge-ip">${app.ip_group}</span>
                         </td>
-                        <td>${purposes}</td>
-                        <td>${app.approved_by_user?.name ?? 'N/A'}</td>
+                        <td>${app.purpose}</td>
+                        <td>${app.approved_by}</td>
                         <td>
                             <div style="color: var(--primary-green); font-weight: 500;">
-                                ${approvedDate}
+                                ${app.approved_at}
                             </div>
                         </td>
                     </tr>
