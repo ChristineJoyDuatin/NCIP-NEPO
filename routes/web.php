@@ -135,6 +135,11 @@
             Route::patch('/', [ProfileController::class, 'update'])->name('profile.update');
             Route::delete('/', [ProfileController::class, 'destroy'])->name('profile.destroy');
         });
+    // 🧾 Admin Audit Trail
+Route::prefix('admin/audit-trail')->name('admin.audit_trail.')->group(function () {
+    Route::get('/', [\App\Http\Controllers\Admin\AuditTrailController::class, 'index'])
+        ->name('index');
+});
 
        // 🗂 IP Records (Admin)
 Route::prefix('admin/ip-records')->name('ip_records.')->group(function () {
