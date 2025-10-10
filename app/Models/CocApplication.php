@@ -105,8 +105,9 @@ class CocApplication extends Model
     }
   public function ipRecord()
 {
-    return $this->belongsTo(IpRecord::class, 'user_id', 'ip_account_id');
+    return $this->hasOne(IpRecord::class, 'user_id', 'user_id');
 }
+
 
 
 }
