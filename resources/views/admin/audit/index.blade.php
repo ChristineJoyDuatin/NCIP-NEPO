@@ -196,7 +196,7 @@
                         <td>{{ $app->approvedBy->name ?? 'N/A' }}</td>
                         <td>
                             <div style="color: var(--primary-green); font-weight: 500;">
-                                {{ $app->approved_at ? \Carbon\Carbon::parse($app->approved_at)->format('M d, Y') : 'N/A' }}
+                                {{ $app->approved_at ? date('M d, Y', strtotime($app->approved_at)) : 'N/A' }}
                             </div>
                         </td>
                     </tr>
