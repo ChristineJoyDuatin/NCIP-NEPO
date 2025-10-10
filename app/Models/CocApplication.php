@@ -1,4 +1,5 @@
 <?php
+
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
@@ -27,8 +28,9 @@ class CocApplication extends Model
         'documents_status',
         'submitted_at',
         'coc_status',
-        'approved_by',    
-        'approved_at', 
+        'approved_by',
+        'approved_at',
+        'classification',
     ];
 
     protected $casts = [
@@ -43,19 +45,31 @@ class CocApplication extends Model
         'coc_status' => 'string',
     ];
 
-    // 🔹 Relationship sa IP Account (user)
+    // 🔹 Relationship: applicant (IP Account)
     public function applicant()
     {
         return $this->belongsTo(IpAccount::class, 'user_id', 'id');
     }
 
-    // 🔹 Relationship sa Applicant Registration
+    // 🔹 Relationship: applicant registration
     public function applicantRegistration()
     {
         return $this->hasOne(ApplicantRegistration::class, 'ip_account_id', 'user_id');
     }
 
-    // 🔹 Returned sections/steps
+    // 🔹 Relationship: staff/admin who approved
+    public function approvedBy()
+    {
+        return $this->belongsTo(User::class, 'approved_by', 'id');
+    }
+
+    // 🔹 Helper: Purpose (if saved in step1 or step2)
+    public function getPurposeAttribute()
+    {
+        return $this->step1['purpose'] ?? $this->step2['purpose'] ?? null;
+    }
+
+    // 🔹 Returned Section Logic
     public function getReturnedSections(): array
     {
         $sections = [];
@@ -73,7 +87,7 @@ class CocApplication extends Model
     public function getReturnedSteps(): array
     {
         $map = [
-            'index'     => [1, 2],
+            'index' => [1, 2],
             'genealogy' => [3, 4],
             'documents' => [5],
         ];
@@ -89,8 +103,4 @@ class CocApplication extends Model
         $steps = $this->getReturnedSteps();
         return !empty($steps) ? min($steps) : null;
     }
-    public function approvedBy()
-{
-    return $this->belongsTo(User::class, 'approved_by');
-}
 }
