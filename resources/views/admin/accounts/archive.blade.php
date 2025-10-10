@@ -159,6 +159,12 @@
     background: #dc3545;
     border: none;
 }
+
+/* ✅ Green text for specific columns */
+.text-green {
+    color: var(--primary-green);
+    font-weight: 600;
+}
 </style>
 
 <div class="main">
@@ -209,18 +215,12 @@
                         @forelse($records ?? [] as $record)
                             <tr>
                                 <td>
-                                    <div class="fw-semibold">{{ $record->first_name }} {{ $record->last_name }}</div>
+                                    <div class="text-green">{{ $record->first_name }} {{ $record->last_name }}</div>
                                 </td>
-                                <td>{{ $record->barangay }}, {{ $record->municipality }}, {{ $record->province }}</td>
-                                <td>
-                                    <span class="badge" style="background: var(--primary-green-light); color: var(--primary-green); padding: 6px 12px; border-radius: 6px;">
-                                        {{ $record->ip_group }}
-                                    </span>
-                                </td>
-                                <td>
-                                    <div style="color: var(--primary-green); font-weight: 500;">
-                                        {{ $record->deleted_at ? $record->deleted_at->format('M d, Y') : '' }}
-                                    </div>
+                                <td class="text-green">{{ $record->barangay }}, {{ $record->municipality }}, {{ $record->province }}</td>
+                                <td class="text-green">{{ $record->ip_group }}</td>
+                                <td class="text-green">
+                                    {{ $record->deleted_at ? $record->deleted_at->format('M d, Y') : '' }}
                                 </td>
                                 <td class="text-center">
                                     <form action="{{ route('admin.archive.ip_records.restore', $record->id) }}" method="POST" class="d-inline">
@@ -266,18 +266,12 @@
                         @forelse($staffAdminAccounts ?? [] as $account)
                             <tr>
                                 <td>
-                                    <div class="fw-semibold">{{ $account->first_name }} {{ $account->last_name }}</div>
+                                    <div class="text-green">{{ $account->first_name }} {{ $account->last_name }}</div>
                                 </td>
-                                <td>{{ $account->email }}</td>
-                                <td>
-                                    <span class="badge" style="background: var(--primary-green-light); color: var(--primary-green); padding: 6px 12px; border-radius: 6px;">
-                                        {{ ucfirst($account->role) }}
-                                    </span>
-                                </td>
-                                <td>
-                                    <div style="color: var(--primary-green); font-weight: 500;">
-                                        {{ $account->deleted_at ? $account->deleted_at->format('M d, Y') : '' }}
-                                    </div>
+                                <td class="text-green">{{ $account->email }}</td>
+                                <td class="text-green">{{ ucfirst($account->role) }}</td>
+                                <td class="text-green">
+                                    {{ $account->deleted_at ? $account->deleted_at->format('M d, Y') : '' }}
                                 </td>
                                 <td class="text-center">
                                     <form action="{{ route('admin.archive.accounts.restore', ['type' => $account->role, 'id' => $account->id]) }}" method="POST">
@@ -323,18 +317,12 @@
                         @forelse($ipAccounts ?? [] as $account)
                             <tr>
                                 <td>
-                                    <div class="fw-semibold">{{ $account->first_name }} {{ $account->last_name }}</div>
+                                    <div class="text-green">{{ $account->first_name }} {{ $account->last_name }}</div>
                                 </td>
-                                <td>{{ $account->email }}</td>
-                                <td>
-                                    <span class="badge" style="background: var(--primary-green-light); color: var(--primary-green); padding: 6px 12px; border-radius: 6px;">
-                                        {{ $account->tribe ?? 'N/A' }}
-                                    </span>
-                                </td>
-                                <td>
-                                    <div style="color: var(--primary-green); font-weight: 500;">
-                                        {{ $account->deleted_at ? $account->deleted_at->format('M d, Y') : '' }}
-                                    </div>
+                                <td class="text-green">{{ $account->email }}</td>
+                                <td class="text-green">{{ $account->tribe ?? 'N/A' }}</td>
+                                <td class="text-green">
+                                    {{ $account->deleted_at ? $account->deleted_at->format('M d, Y') : '' }}
                                 </td>
                                 <td class="text-center">
                                     <form action="{{ route('admin.archive.accounts.restore', ['type' => 'applicant', 'id' => $account->id]) }}" method="POST">
