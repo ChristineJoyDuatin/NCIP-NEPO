@@ -45,7 +45,7 @@
                     <td>{{ ucfirst($ipGroup) }}</td>
                     <td>{{ $purposeText }}</td>
                     <td>{{ $app->approvedBy->name ?? 'N/A' }}</td>
-                    <td>{{ $app->approved_at ? \Carbon\Carbon::parse($app->approved_at)->format('F d, Y h:i A') : 'N/A' }}</td>
+                    <td>{{ $app->approved_at ? \Carbon\Carbon::parse($app->approved_at)->format('F d, Y ') : 'N/A' }}</td>
                 </tr>
             @endforeach
         </tbody>
