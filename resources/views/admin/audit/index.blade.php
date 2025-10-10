@@ -27,7 +27,12 @@
                     <td>{{ $app->applicantRegistration->ip_group ?? 'N/A' }}</td>
                     <td>{{ $app->step1['purpose'] ?? 'N/A' }}</td>
                     <td>{{ $app->approvedBy->name ?? 'N/A' }}</td>
-                    <td>{{ $app->approved_at ? $app->approved_at->format('F d, Y h:i A') : 'N/A' }}</td>
+                    <td>
+                        {{ $app->approved_at 
+                            ? \Carbon\Carbon::parse($app->approved_at)->format('F d, Y h:i A') 
+                            : 'N/A' }}
+                    </td>
+
                 </tr>
             @empty
                 <tr>
