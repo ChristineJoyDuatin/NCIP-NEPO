@@ -73,9 +73,9 @@
           </a>
         </li>
           <li>
-          <a href="{{ route('admin.audit_trail.index') }}" 
-             class="{{ request()->routeIs('admin.audit_trail.*') ? 'active' : '' }}" 
-             data-title="Audit Trail">
+          <a href="{{ route('admin.audit.trail') }}" 
+           class="{{ request()->routeIs('admin.audit.trail') ? 'active' : '' }}" 
+           data-title="Audit Trail">
             <i class="fas fa-clipboard-list"></i><span>Audit Trail</span>
           </a>
         </li>
