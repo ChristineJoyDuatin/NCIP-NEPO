@@ -139,10 +139,10 @@
     // 🧾 Admin Audit Trail
 // 🧾 Admin Audit Trail
 Route::prefix('admin')->name('admin.')->middleware('auth')->group(function () {
-    // Audit Log (COC Logs)
-    Route::get('/audit-log', [App\Http\Controllers\Admin\AuditController::class, 'index'])->name('audit.index');
-    Route::get('/audit-log/search', [App\Http\Controllers\Admin\AuditController::class, 'search'])->name('audit.search');
+    Route::get('/audit-trail', [App\Http\Controllers\Admin\AuditController::class, 'index'])->name('audit.trail');
+    Route::get('/audit-trail/search', [App\Http\Controllers\Admin\AuditController::class, 'search'])->name('audit.trail.search');
 });
+
 
 
        // 🗂 IP Records (Admin)
