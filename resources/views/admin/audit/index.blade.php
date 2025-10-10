@@ -57,7 +57,7 @@
 document.getElementById('searchInput').addEventListener('keyup', function() {
     let query = this.value;
 
-    fetch(`{{ route('admin.audit.search') }}?query=${encodeURIComponent(query)}`)
+    fetch(`{{ route('admin.audit.trail.search') }}?query=${encodeURIComponent(query)}`)
         .then(response => response.json())
         .then(res => {
             let tbody = document.getElementById('auditBody');
