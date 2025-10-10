@@ -72,6 +72,13 @@
             <i class="fas fa-user-shield"></i><span>Accounts</span>
           </a>
         </li>
+          <li>
+          <a href="{{ route('admin.audit_trail.index') }}" 
+             class="{{ request()->routeIs('admin.audit_trail.*') ? 'active' : '' }}" 
+             data-title="Audit Trail">
+            <i class="fas fa-clipboard-list"></i><span>Audit Trail</span>
+          </a>
+        </li>
         <li>
           <a href="{{ route('admin.archive.ip_records') }}" 
              class="{{ request()->routeIs('admin.archive.*') ? 'active' : '' }}" 
