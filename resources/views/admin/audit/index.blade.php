@@ -76,6 +76,7 @@
     padding: 16px 12px;
     font-size: 14px;
     border: none;
+    background: var(--primary-green) !important;
 }
 
 .custom-table tbody tr {
