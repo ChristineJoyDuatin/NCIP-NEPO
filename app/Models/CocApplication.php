@@ -27,6 +27,8 @@ class CocApplication extends Model
         'documents_status',
         'submitted_at',
         'coc_status',
+        'approved_by',    
+        'approved_at', 
     ];
 
     protected $casts = [
@@ -87,4 +89,8 @@ class CocApplication extends Model
         $steps = $this->getReturnedSteps();
         return !empty($steps) ? min($steps) : null;
     }
+    public function approvedBy()
+{
+    return $this->belongsTo(User::class, 'approved_by');
+}
 }
