@@ -18,6 +18,7 @@
     use App\Http\Controllers\NewsController;
     use App\Http\Controllers\Auth\PasswordResetLinkController;
     use App\Http\Controllers\Auth\NewPasswordController;
+    use App\Http\Controllers\Admin\AuditController;
 
 
     // 🌐 Public Landing Page
