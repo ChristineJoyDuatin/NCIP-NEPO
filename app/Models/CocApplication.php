@@ -103,4 +103,10 @@ class CocApplication extends Model
         $steps = $this->getReturnedSteps();
         return !empty($steps) ? min($steps) : null;
     }
+  public function ipRecord()
+{
+    return $this->belongsTo(IpRecord::class, 'user_id', 'ip_account_id');
+}
+
+
 }
