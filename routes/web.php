@@ -128,7 +128,7 @@
         Route::get('/admin/dashboard', [AdminController::class, 'index'])->name('admin.dashboard');
         Route::get('/staff/dashboard', [StaffController::class, 'index'])->name('staff.dashboard');
         Route::get('/ip/dashboard', [IPController::class, 'index'])->name('ip.dashboard');
-
+        Route::get('/admin/audit', [AdminController::class, 'auditLog'])->name('admin.audit');
         // 👤 Profile
         Route::prefix('profile')->group(function () {
             Route::get('/', [ProfileController::class, 'edit'])->name('profile.edit');
