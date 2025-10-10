@@ -24,8 +24,19 @@
                 <tr>
                     <td>{{ $index + 1 }}</td>
                     <td>{{ $app->applicant->name ?? 'N/A' }}</td>
-                    <td>{{ $app->applicantRegistration->ip_group ?? 'N/A' }}</td>
-                    <td>{{ $app->step1['purpose'] ?? 'N/A' }}</td>
+                    <td>{{ $app->applicant->ip_group ?? 'N/A' }}</td>
+                    <td>
+                        @php
+                            $purposeList = $app->step1['purpose'] ?? [];
+                            if (is_string($purposeList)) {
+                                $purposeList = json_decode($purposeList, true) ?? [];
+                            }
+                            $purposeText = is_array($purposeList) ? implode(', ', $purposeList) : $purposeList;
+                            $purposeOthers = $app->step1['purpose_others'] ?? null;
+                        @endphp
+                    
+                        {{ $purposeOthers ? $purposeOthers : ($purposeText ?: 'N/A') }}
+                    </td>
                     <td>{{ $app->approvedBy->name ?? 'N/A' }}</td>
                     <td>
                         {{ $app->approved_at 
