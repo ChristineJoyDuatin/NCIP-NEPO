@@ -1,5 +1,6 @@
 
-@extends('admin.layout')
+@extends('layouts.admin')
+
 
 @section('title', 'COC Audit Log')
 
