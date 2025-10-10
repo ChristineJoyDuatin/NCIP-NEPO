@@ -18,24 +18,42 @@ class AuditController extends Controller
         return view('admin.audit.index', compact('applications'));
     }
 
-    public function search(Request $request)
-    {
-        $keyword = $request->input('query');
+   public function search(Request $request)
+{
+    $query = $request->query('query');
 
-        $applications = CocApplication::with(['applicant', 'approvedBy'])
-            ->where('status', 'Approved')
-            ->when($keyword, function ($query, $keyword) {
-                $query->whereHas('applicant', function ($q) use ($keyword) {
-                    $q->where('name', 'like', "%{$keyword}%");
-                })
-                ->orWhere('step1', 'like', "%{$keyword}%")
-                ->orWhereHas('approvedBy', function ($q) use ($keyword) {
-                    $q->where('name', 'like', "%{$keyword}%");
-                });
+    $applications = \App\Models\CocApplication::with(['applicant', 'approvedBy'])
+        ->where('status', 'Approved')
+        ->when($query, function ($q) use ($query) {
+            $q->whereHas('applicant', function ($sub) use ($query) {
+                $sub->where('first_name', 'like', "%$query%")
+                    ->orWhere('last_name', 'like', "%$query%");
             })
-            ->latest()
-            ->get();
+            ->orWhere('step1', 'like', "%$query%");
+        })
+        ->orderBy('created_at', 'desc')
+        ->get();
 
-        return response()->json(['data' => $applications]);
-    }
+    // Format response (to JSON)
+    $data = $applications->map(function ($app, $index) {
+        $step1 = is_array($app->step1) ? $app->step1 : json_decode($app->step1, true);
+
+        return [
+            'id' => $app->id,
+            'index' => $index + 1,
+            'applicant' => $app->applicant->name ?? 'N/A',
+            'ip_group' => ucfirst($step1['ip_group'] ?? 'N/A'),
+            'purpose' => !empty($step1['purpose_others'])
+                ? $step1['purpose_others']
+                : (isset($step1['purpose']) ? implode(', ', (array)$step1['purpose']) : 'N/A'),
+            'approved_by' => $app->approvedBy->name ?? 'N/A',
+            'approved_at' => $app->approved_at
+                ? \Carbon\Carbon::parse($app->approved_at)->format('F d, Y h:i A')
+                : 'N/A',
+        ];
+    });
+
+    return response()->json(['data' => $data]);
+}
+
 }
