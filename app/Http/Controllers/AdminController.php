@@ -328,7 +328,7 @@ public function auditLog()
     $applications = \App\Models\CocApplication::with([
         'applicant', // relation to IpApplicant or User (kung saan nakalink)
         'ipRecord',
-        'approvedByUser'
+        'approvedBy'
     ])
     ->whereNotNull('approved_by') // only approved applications
     ->orderBy('updated_at', 'desc')
