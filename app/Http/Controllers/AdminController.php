@@ -325,11 +325,16 @@ public function restore($id)
 }
 public function auditLog()
 {
-    $applications = CocApplication::with(['applicant', 'applicantRegistration', 'approvedBy'])
-        ->whereNotNull('approved_at')
-        ->orderByDesc('approved_at')
-        ->get();
+    $applications = \App\Models\CocApplication::with([
+        'applicant', // relation to IpApplicant or User (kung saan nakalink)
+        'ipRecord',
+        'approvedByUser'
+    ])
+    ->whereNotNull('approved_by') // only approved applications
+    ->orderBy('updated_at', 'desc')
+    ->get();
 
     return view('admin.audit.index', compact('applications'));
 }
+
 }
