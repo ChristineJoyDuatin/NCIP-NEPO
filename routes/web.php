@@ -136,9 +136,11 @@
             Route::delete('/', [ProfileController::class, 'destroy'])->name('profile.destroy');
         });
     // 🧾 Admin Audit Trail
-Route::prefix('admin/audit-trail')->name('admin.audit_trail.')->group(function () {
-    Route::get('/', [\App\Http\Controllers\AdminController::class, 'auditLog'])
-        ->name('index');
+// 🧾 Admin Audit Trail
+Route::prefix('admin')->name('admin.')->middleware('auth')->group(function () {
+    // Audit Log (COC Logs)
+    Route::get('/audit-log', [App\Http\Controllers\Admin\AuditController::class, 'index'])->name('audit.index');
+    Route::get('/audit-log/search', [App\Http\Controllers\Admin\AuditController::class, 'search'])->name('audit.search');
 });
 
 
