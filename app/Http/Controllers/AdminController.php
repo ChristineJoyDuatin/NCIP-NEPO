@@ -323,5 +323,13 @@ public function restore($id)
 
     return redirect()->back()->with('success', 'Applicant restored successfully.');
 }
+public function auditLog()
+{
+    $applications = CocApplication::with(['applicant', 'applicantRegistration', 'approvedBy'])
+        ->whereNotNull('approved_at')
+        ->orderByDesc('approved_at')
+        ->get();
 
+    return view('admin.audit.index', compact('applications'));
+}
 }
