@@ -120,6 +120,41 @@
     font-weight: 600;
 }
 
+.pagination-wrapper {
+    margin-top: 24px;
+}
+
+/* Bootstrap Pagination Customization */
+.pagination {
+    gap: 4px;
+}
+
+.pagination .page-link {
+    border: 1px solid #e0e0e0;
+    color: var(--primary-green);
+    border-radius: 6px;
+    font-size: 14px;
+    padding: 8px 12px;
+    transition: all 0.2s ease;
+}
+
+.pagination .page-link:hover {
+    background: var(--primary-green-light);
+    color: var(--primary-green);
+    border-color: var(--primary-green);
+}
+
+.pagination .page-item.active .page-link {
+    background: var(--primary-green);
+    border-color: var(--primary-green);
+    color: white;
+}
+
+.pagination .page-item.disabled .page-link {
+    color: #ccc;
+    cursor: not-allowed;
+}
+
 @media (max-width: 768px) {
     .custom-table {
         font-size: 12px;
@@ -213,13 +248,28 @@
             </tbody>
         </table>
     </div>
+
+    <!-- Pagination -->
+    <div class="pagination-wrapper" id="paginationWrapper">
+        {{ $applications->links('pagination::bootstrap-4') }}
+    </div>
 </div>
 
-{{-- AJAX Search --}}
+{{-- AJAX Search with Pagination --}}
 <script>
+let currentSearchQuery = '';
+
 document.getElementById('searchInput').addEventListener('keyup', function() {
-    let query = this.value;
-    fetch(`{{ route('admin.audit.trail.search') }}?query=${encodeURIComponent(query)}`)
+    currentSearchQuery = this.value;
+    searchAuditLogs(currentSearchQuery, 1);
+});
+
+function searchAuditLogs(query, page = 1) {
+    const url = new URL(`{{ route('admin.audit.trail.search') }}`);
+    url.searchParams.append('query', query);
+    url.searchParams.append('page', page);
+
+    fetch(url.toString())
         .then(response => response.json())
         .then(res => {
             let tbody = document.getElementById('auditBody');
@@ -236,6 +286,7 @@ document.getElementById('searchInput').addEventListener('keyup', function() {
                         </td>
                     </tr>
                 `;
+                document.getElementById('paginationWrapper').innerHTML = '';
                 return;
             }
             
@@ -244,7 +295,7 @@ document.getElementById('searchInput').addEventListener('keyup', function() {
                     <tr>
                         <td>
                             <span class="fw-bold" style="color: var(--primary-green);">
-                                ${index + 1}
+                                ${(res.current_page - 1) * res.per_page + index + 1}
                             </span>
                         </td>
                         <td class="fw-semibold">${app.applicant}</td>
@@ -261,6 +312,67 @@ document.getElementById('searchInput').addEventListener('keyup', function() {
                     </tr>
                 `;
             });
+
+            // Build pagination links
+            let paginationHTML = '<nav aria-label="Page navigation"><ul class="pagination">';
+            
+            // Previous link
+            if (res.current_page > 1) {
+                paginationHTML += `
+                    <li class="page-item">
+                        <a class="page-link" href="#" onclick="searchAuditLogs('${query}', ${res.current_page - 1}); return false;">
+                            <i class="fas fa-chevron-left"></i>
+                        </a>
+                    </li>
+                `;
+            } else {
+                paginationHTML += `
+                    <li class="page-item disabled">
+                        <span class="page-link">
+                            <i class="fas fa-chevron-left"></i>
+                        </span>
+                    </li>
+                `;
+            }
+
+            // Page links
+            for (let i = 1; i <= res.last_page; i++) {
+                if (i === res.current_page) {
+                    paginationHTML += `
+                        <li class="page-item active">
+                            <span class="page-link">${i}</span>
+                        </li>
+                    `;
+                } else if (i >= res.current_page - 2 && i <= res.current_page + 2) {
+                    paginationHTML += `
+                        <li class="page-item">
+                            <a class="page-link" href="#" onclick="searchAuditLogs('${query}', ${i}); return false;">${i}</a>
+                        </li>
+                    `;
+                }
+            }
+
+            // Next link
+            if (res.current_page < res.last_page) {
+                paginationHTML += `
+                    <li class="page-item">
+                        <a class="page-link" href="#" onclick="searchAuditLogs('${query}', ${res.current_page + 1}); return false;">
+                            <i class="fas fa-chevron-right"></i>
+                        </a>
+                    </li>
+                `;
+            } else {
+                paginationHTML += `
+                    <li class="page-item disabled">
+                        <span class="page-link">
+                            <i class="fas fa-chevron-right"></i>
+                        </span>
+                    </li>
+                `;
+            }
+
+            paginationHTML += '</ul></nav>';
+            document.getElementById('paginationWrapper').innerHTML = paginationHTML;
         })
         .catch(error => {
             console.error('Search error:', error);
@@ -276,6 +388,13 @@ document.getElementById('searchInput').addEventListener('keyup', function() {
                 </tr>
             `;
         });
+}
+
+// Handle pagination link clicks
+document.addEventListener('click', function(e) {
+    if (e.target.closest('.pagination a')) {
+        e.preventDefault();
+    }
 });
 </script>
 @endsection
