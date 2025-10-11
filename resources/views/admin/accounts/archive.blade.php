@@ -179,17 +179,6 @@
         </div>
     @endif
 
-    <!-- Search Card -->
-    <div class="search-card">
-        <div class="search-wrapper">
-            <i class="fas fa-search search-icon"></i>
-            <input type="text" 
-                   id="searchInput" 
-                   class="form-control" 
-                   placeholder="Search by name, email, or details...">
-        </div>
-    </div>
-
     <!-- Custom Tabs -->
     <div class="custom-tabs">
         <button class="custom-tab active" onclick="showTab('ip-records', this)">
@@ -201,6 +190,17 @@
         <button class="custom-tab" onclick="showTab('ip-accounts', this)">
             <i class="fas fa-user-circle me-1"></i> Applicant Accounts
         </button>
+    </div>
+
+    <!-- Search Card (Inside Tabs) -->
+    <div class="search-card">
+        <div class="search-wrapper">
+            <i class="fas fa-search search-icon"></i>
+            <input type="text" 
+                   id="searchInput" 
+                   class="form-control" 
+                   placeholder="Search...">
+        </div>
     </div>
 
     <div class="tab-content">
