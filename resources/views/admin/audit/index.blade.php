@@ -259,6 +259,17 @@
     </div>
 </div>
 
+{{-- 
+CONTROLLER CODE - Copy paste this in your AuditController@index method:
+
+$applications = CocApplication::where('status', 'Approved')
+    ->with(['applicant', 'approvedBy'])
+    ->orderBy('created_at', 'desc')
+    ->paginate(10); // 10 items per page
+
+return view('admin.audit.index', compact('applications'));
+--}}
+
 {{-- AJAX Search with Pagination --}}
 <script>
 let currentSearchQuery = '';
