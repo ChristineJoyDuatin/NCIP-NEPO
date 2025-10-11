@@ -23,6 +23,49 @@
     margin: 0;
 }
 
+.search-card {
+    margin-bottom: 20px;
+}
+
+.search-wrapper {
+    position: relative;
+    display: flex;
+    align-items: center;
+    background: white;
+    border: 2px solid #e0e0e0;
+    border-radius: 8px;
+    padding: 0 12px;
+    transition: all 0.2s ease;
+}
+
+.search-wrapper:focus-within {
+    border-color: var(--primary-green);
+    box-shadow: 0 0 0 3px rgba(62, 123, 39, 0.1);
+}
+
+.search-icon {
+    color: #999;
+    margin-right: 8px;
+    font-size: 14px;
+}
+
+.search-wrapper .form-control {
+    border: none;
+    padding: 10px 0;
+    font-size: 14px;
+    background: transparent;
+    box-shadow: none;
+}
+
+.search-wrapper .form-control:focus {
+    box-shadow: none;
+    outline: none;
+}
+
+.search-wrapper .form-control::placeholder {
+    color: #999;
+}
+
 .custom-tabs {
     background: #fff;
     border-radius: 10px;
@@ -180,7 +223,7 @@
     @endif
 
     <!-- Search Card (Above Tabs) -->
-    <div class="search-card" style="max-width: 300px; margin-bottom: 20px;">
+    <div class="search-card" style="max-width: 300px;">
         <div class="search-wrapper">
             <i class="fas fa-search search-icon"></i>
             <input type="text" 
