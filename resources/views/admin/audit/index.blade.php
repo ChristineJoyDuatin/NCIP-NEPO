@@ -187,11 +187,6 @@
         </div>
     </div>
 
-    <!-- Pagination for initial load -->
-    <div class="pagination-wrapper" id="paginationWrapper">
-        {{ $applications->links('pagination::bootstrap-4') }}
-    </div>
-
     <!-- Table -->
     <div class="custom-table">
         <table class="table mb-0" id="auditTable">
@@ -256,27 +251,31 @@
 
     <!-- Pagination -->
     <div class="pagination-wrapper" id="paginationWrapper">
-        @if($applications && $applications->count() > 0)
-            @if(method_exists($applications, 'links'))
-                {{ $applications->links('pagination::bootstrap-4') }}
-            @endif
-        @endif
+        {{ $applications->links('pagination::bootstrap-4') }}
     </div>
 </div>
 
 <script>
 let isSearching = false;
+let currentPage = 1;
+
+// Initial load - show pagination from server
+document.addEventListener('DOMContentLoaded', function() {
+    updatePaginationLinks();
+});
 
 document.getElementById('searchInput').addEventListener('keyup', function() {
     const query = this.value.trim();
     
     if (query === '') {
         isSearching = false;
-        location.reload(); // Reload para ma-display ang initial data
+        currentPage = 1;
+        location.reload();
         return;
     }
     
     isSearching = true;
+    currentPage = 1;
     performSearch(query, 1);
 });
 
@@ -284,14 +283,17 @@ document.addEventListener('click', function(e) {
     const link = e.target.closest('.pagination a');
     if (link) {
         e.preventDefault();
-        const page = link.getAttribute('data-page');
+        
+        const href = link.getAttribute('href');
+        const urlParams = new URLSearchParams(new URL(href, window.location.origin).search);
+        const page = urlParams.get('page') || 1;
         
         if (isSearching) {
             const query = document.getElementById('searchInput').value;
             performSearch(query, page);
         } else {
             // Reload with page parameter for initial pagination
-            window.location.href = `?page=${page}`;
+            window.location.href = href;
         }
     }
 });
@@ -334,31 +336,7 @@ function performSearch(query, page) {
                 `;
             });
 
-            // Build pagination
-            let paginationHTML = '<nav><ul class="pagination">';
-            
-            if (res.current_page > 1) {
-                paginationHTML += `<li class="page-item"><a class="page-link" href="#" data-page="1"><i class="fas fa-chevron-left"></i></a></li>`;
-            } else {
-                paginationHTML += `<li class="page-item disabled"><span class="page-link"><i class="fas fa-chevron-left"></i></span></li>`;
-            }
-
-            for (let i = Math.max(1, res.current_page - 2); i <= Math.min(res.last_page, res.current_page + 2); i++) {
-                if (i === res.current_page) {
-                    paginationHTML += `<li class="page-item active"><span class="page-link">${i}</span></li>`;
-                } else {
-                    paginationHTML += `<li class="page-item"><a class="page-link" href="#" data-page="${i}">${i}</a></li>`;
-                }
-            }
-
-            if (res.current_page < res.last_page) {
-                paginationHTML += `<li class="page-item"><a class="page-link" href="#" data-page="${res.last_page}"><i class="fas fa-chevron-right"></i></a></li>`;
-            } else {
-                paginationHTML += `<li class="page-item disabled"><span class="page-link"><i class="fas fa-chevron-right"></i></span></li>`;
-            }
-
-            paginationHTML += '</ul></nav>';
-            document.getElementById('paginationWrapper').innerHTML = paginationHTML;
+            buildPagination(res, query);
         })
         .catch(error => {
             console.error('Error:', error);
@@ -373,6 +351,45 @@ function performSearch(query, page) {
                 </tr>
             `;
         });
+}
+
+function buildPagination(res, query) {
+    let paginationHTML = '<nav><ul class="pagination">';
+    
+    if (res.current_page > 1) {
+        paginationHTML += `<li class="page-item"><a class="page-link" href="#" data-page="1"><i class="fas fa-chevron-left"></i></a></li>`;
+    } else {
+        paginationHTML += `<li class="page-item disabled"><span class="page-link"><i class="fas fa-chevron-left"></i></span></li>`;
+    }
+
+    for (let i = Math.max(1, res.current_page - 2); i <= Math.min(res.last_page, res.current_page + 2); i++) {
+        if (i === res.current_page) {
+            paginationHTML += `<li class="page-item active"><span class="page-link">${i}</span></li>`;
+        } else {
+            paginationHTML += `<li class="page-item"><a class="page-link" href="#" data-page="${i}">${i}</a></li>`;
+        }
+    }
+
+    if (res.current_page < res.last_page) {
+        paginationHTML += `<li class="page-item"><a class="page-link" href="#" data-page="${res.last_page}"><i class="fas fa-chevron-right"></i></a></li>`;
+    } else {
+        paginationHTML += `<li class="page-item disabled"><span class="page-link"><i class="fas fa-chevron-right"></i></span></li>`;
+    }
+
+    paginationHTML += '</ul></nav>';
+    document.getElementById('paginationWrapper').innerHTML = paginationHTML;
+}
+
+function updatePaginationLinks() {
+    document.querySelectorAll('.pagination a').forEach(link => {
+        link.addEventListener('click', function(e) {
+            e.preventDefault();
+            const href = this.getAttribute('href');
+            if (!isSearching) {
+                window.location.href = href;
+            }
+        });
+    });
 }
 </script>
 </script>
