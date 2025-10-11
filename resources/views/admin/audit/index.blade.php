@@ -251,7 +251,11 @@
 
     <!-- Pagination -->
     <div class="pagination-wrapper" id="paginationWrapper">
-        {{ $applications->links('pagination::bootstrap-4') }}
+        @if($applications && $applications->count() > 0)
+            @if(method_exists($applications, 'links'))
+                {{ $applications->links('pagination::bootstrap-4') }}
+            @endif
+        @endif
     </div>
 </div>
 
