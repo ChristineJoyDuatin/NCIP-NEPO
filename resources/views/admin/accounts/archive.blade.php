@@ -179,6 +179,17 @@
         </div>
     @endif
 
+    <!-- Search Card -->
+    <div class="search-card">
+        <div class="search-wrapper">
+            <i class="fas fa-search search-icon"></i>
+            <input type="text" 
+                   id="searchInput" 
+                   class="form-control" 
+                   placeholder="Search by name, email, or details...">
+        </div>
+    </div>
+
     <!-- Custom Tabs -->
     <div class="custom-tabs">
         <button class="custom-tab active" onclick="showTab('ip-records', this)">
@@ -395,6 +406,9 @@
 </div>
 
 <script>
+// Search functionality
+let currentTab = 'ip-records';
+
 function showTab(tabId, button) {
     // Hide all tab panes
     document.querySelectorAll('.tab-pane').forEach(pane => {
@@ -416,7 +430,74 @@ function showTab(tabId, button) {
     
     // Add active class to clicked tab
     button.classList.add('active');
+    
+    // Update current tab
+    currentTab = tabId;
+    
+    // Clear search when switching tabs
+    document.getElementById('searchInput').value = '';
+    clearSearch();
 }
+
+// Search functionality
+document.addEventListener('DOMContentLoaded', function() {
+    const searchInput = document.getElementById('searchInput');
+    let searchTimeout;
+    
+    searchInput.addEventListener('keyup', function() {
+        clearTimeout(searchTimeout);
+        const query = this.value.toLowerCase();
+        
+        searchTimeout = setTimeout(() => {
+            performSearch(query);
+        }, 300);
+    });
+    
+    function performSearch(query) {
+        const currentTable = document.querySelector(`#${currentTab} tbody`);
+        if (!currentTable) return;
+        
+        const rows = currentTable.querySelectorAll('tr');
+        let visibleCount = 0;
+        
+        rows.forEach(row => {
+            if (row.querySelector('.empty-state')) return;
+            
+            const text = row.textContent.toLowerCase();
+            if (text.includes(query) || query === '') {
+                row.style.display = '';
+                visibleCount++;
+            } else {
+                row.style.display = 'none';
+            }
+        });
+        
+        // Show empty state if no results
+        const emptyRow = currentTable.querySelector('tr:has(.empty-state)');
+        if (visibleCount === 0 && !emptyRow) {
+            const newRow = document.createElement('tr');
+            newRow.innerHTML = `
+                <td colspan="5">
+                    <div class="empty-state">
+                        <i class="fas fa-search"></i>
+                        <p>No results found.</p>
+                    </div>
+                </td>
+            `;
+            currentTable.appendChild(newRow);
+        }
+    }
+    
+    function clearSearch() {
+        const currentTable = document.querySelector(`#${currentTab} tbody`);
+        if (!currentTable) return;
+        
+        const rows = currentTable.querySelectorAll('tr');
+        rows.forEach(row => {
+            row.style.display = '';
+        });
+    }
+});
 
 // Archive Modal Handler
 document.addEventListener('DOMContentLoaded', function () {
