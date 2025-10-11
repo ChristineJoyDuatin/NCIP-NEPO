@@ -335,7 +335,7 @@ function searchAuditLogs(query, page = 1) {
             if (res.current_page > 1) {
                 paginationHTML += `
                     <li class="page-item">
-                        <a class="page-link" href="#" onclick="searchAuditLogs('${query}', ${res.current_page - 1}); return false;">
+                        <a class="page-link" href="#" data-page="${res.current_page - 1}" data-query="${query}">
                             <i class="fas fa-chevron-left"></i>
                         </a>
                     </li>
@@ -361,7 +361,7 @@ function searchAuditLogs(query, page = 1) {
                 } else if (i >= res.current_page - 2 && i <= res.current_page + 2) {
                     paginationHTML += `
                         <li class="page-item">
-                            <a class="page-link" href="#" onclick="searchAuditLogs('${query}', ${i}); return false;">${i}</a>
+                            <a class="page-link" href="#" data-page="${i}" data-query="${query}">${i}</a>
                         </li>
                     `;
                 }
@@ -371,7 +371,7 @@ function searchAuditLogs(query, page = 1) {
             if (res.current_page < res.last_page) {
                 paginationHTML += `
                     <li class="page-item">
-                        <a class="page-link" href="#" onclick="searchAuditLogs('${query}', ${res.current_page + 1}); return false;">
+                        <a class="page-link" href="#" data-page="${res.current_page + 1}" data-query="${query}">
                             <i class="fas fa-chevron-right"></i>
                         </a>
                     </li>
@@ -388,6 +388,17 @@ function searchAuditLogs(query, page = 1) {
 
             paginationHTML += '</ul></nav>';
             document.getElementById('paginationWrapper').innerHTML = paginationHTML;
+
+            // Add event listeners sa pagination links
+            document.querySelectorAll('.pagination a').forEach(link => {
+                link.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    const page = link.getAttribute('data-page');
+                    const q = link.getAttribute('data-query');
+                    searchAuditLogs(q, page);
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                });
+            });
         })
         .catch(error => {
             console.error('Search error:', error);
