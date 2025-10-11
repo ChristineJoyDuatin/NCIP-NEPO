@@ -187,6 +187,11 @@
         </div>
     </div>
 
+    <!-- Pagination for initial load -->
+    <div class="pagination-wrapper" id="paginationWrapper">
+        {{ $applications->links('pagination::bootstrap-4') }}
+    </div>
+
     <!-- Table -->
     <div class="custom-table">
         <table class="table mb-0" id="auditTable">
@@ -259,38 +264,48 @@
     </div>
 </div>
 
-{{-- 
-CONTROLLER CODE - Copy paste this in your AuditController@index method:
-
-$applications = CocApplication::where('status', 'Approved')
-    ->with(['applicant', 'approvedBy'])
-    ->orderBy('created_at', 'desc')
-    ->paginate(10); // 10 items per page
-
-return view('admin.audit.index', compact('applications'));
---}}
-
-{{-- AJAX Search with Pagination --}}
 <script>
-let currentSearchQuery = '';
+let isSearching = false;
 
 document.getElementById('searchInput').addEventListener('keyup', function() {
-    currentSearchQuery = this.value;
-    searchAuditLogs(currentSearchQuery, 1);
+    const query = this.value.trim();
+    
+    if (query === '') {
+        isSearching = false;
+        location.reload(); // Reload para ma-display ang initial data
+        return;
+    }
+    
+    isSearching = true;
+    performSearch(query, 1);
 });
 
-function searchAuditLogs(query, page = 1) {
-    const url = new URL(`{{ route('admin.audit.trail.search') }}`);
-    url.searchParams.append('query', query);
-    url.searchParams.append('page', page);
+document.addEventListener('click', function(e) {
+    const link = e.target.closest('.pagination a');
+    if (link) {
+        e.preventDefault();
+        const page = link.getAttribute('data-page');
+        
+        if (isSearching) {
+            const query = document.getElementById('searchInput').value;
+            performSearch(query, page);
+        } else {
+            // Reload with page parameter for initial pagination
+            window.location.href = `?page=${page}`;
+        }
+    }
+});
 
-    fetch(url.toString())
+function performSearch(query, page) {
+    const url = `{{ route('admin.audit.trail.search') }}?query=${encodeURIComponent(query)}&page=${page}`;
+
+    fetch(url)
         .then(response => response.json())
         .then(res => {
-            let tbody = document.getElementById('auditBody');
+            const tbody = document.getElementById('auditBody');
             tbody.innerHTML = '';
             
-            if (res.data.length === 0) {
+            if (!res.data || res.data.length === 0) {
                 tbody.innerHTML = `
                     <tr>
                         <td colspan="6">
@@ -306,121 +321,59 @@ function searchAuditLogs(query, page = 1) {
             }
             
             res.data.forEach((app, index) => {
+                const rowNum = (res.current_page - 1) * res.per_page + index + 1;
                 tbody.innerHTML += `
                     <tr>
-                        <td>
-                            <span class="fw-bold" style="color: var(--primary-green);">
-                                ${(res.current_page - 1) * res.per_page + index + 1}
-                            </span>
-                        </td>
+                        <td><span class="fw-bold" style="color: var(--primary-green);">${rowNum}</span></td>
                         <td class="fw-semibold">${app.applicant}</td>
-                        <td>
-                            <span class="badge-ip">${app.ip_group}</span>
-                        </td>
+                        <td><span class="badge-ip">${app.ip_group}</span></td>
                         <td>${app.purpose}</td>
                         <td>${app.approved_by}</td>
-                        <td>
-                            <div style="color: var(--primary-green); font-weight: 500;">
-                                ${app.approved_at}
-                            </div>
-                        </td>
+                        <td><div style="color: var(--primary-green); font-weight: 500;">${app.approved_at}</div></td>
                     </tr>
                 `;
             });
 
-            // Build pagination links
-            let paginationHTML = '<nav aria-label="Page navigation"><ul class="pagination">';
+            // Build pagination
+            let paginationHTML = '<nav><ul class="pagination">';
             
-            // Previous link
             if (res.current_page > 1) {
-                paginationHTML += `
-                    <li class="page-item">
-                        <a class="page-link" href="#" data-page="${res.current_page - 1}" data-query="${query}">
-                            <i class="fas fa-chevron-left"></i>
-                        </a>
-                    </li>
-                `;
+                paginationHTML += `<li class="page-item"><a class="page-link" href="#" data-page="1"><i class="fas fa-chevron-left"></i></a></li>`;
             } else {
-                paginationHTML += `
-                    <li class="page-item disabled">
-                        <span class="page-link">
-                            <i class="fas fa-chevron-left"></i>
-                        </span>
-                    </li>
-                `;
+                paginationHTML += `<li class="page-item disabled"><span class="page-link"><i class="fas fa-chevron-left"></i></span></li>`;
             }
 
-            // Page links
-            for (let i = 1; i <= res.last_page; i++) {
+            for (let i = Math.max(1, res.current_page - 2); i <= Math.min(res.last_page, res.current_page + 2); i++) {
                 if (i === res.current_page) {
-                    paginationHTML += `
-                        <li class="page-item active">
-                            <span class="page-link">${i}</span>
-                        </li>
-                    `;
-                } else if (i >= res.current_page - 2 && i <= res.current_page + 2) {
-                    paginationHTML += `
-                        <li class="page-item">
-                            <a class="page-link" href="#" data-page="${i}" data-query="${query}">${i}</a>
-                        </li>
-                    `;
+                    paginationHTML += `<li class="page-item active"><span class="page-link">${i}</span></li>`;
+                } else {
+                    paginationHTML += `<li class="page-item"><a class="page-link" href="#" data-page="${i}">${i}</a></li>`;
                 }
             }
 
-            // Next link
             if (res.current_page < res.last_page) {
-                paginationHTML += `
-                    <li class="page-item">
-                        <a class="page-link" href="#" data-page="${res.current_page + 1}" data-query="${query}">
-                            <i class="fas fa-chevron-right"></i>
-                        </a>
-                    </li>
-                `;
+                paginationHTML += `<li class="page-item"><a class="page-link" href="#" data-page="${res.last_page}"><i class="fas fa-chevron-right"></i></a></li>`;
             } else {
-                paginationHTML += `
-                    <li class="page-item disabled">
-                        <span class="page-link">
-                            <i class="fas fa-chevron-right"></i>
-                        </span>
-                    </li>
-                `;
+                paginationHTML += `<li class="page-item disabled"><span class="page-link"><i class="fas fa-chevron-right"></i></span></li>`;
             }
 
             paginationHTML += '</ul></nav>';
             document.getElementById('paginationWrapper').innerHTML = paginationHTML;
-
-            // Add event listeners sa pagination links
-            document.querySelectorAll('.pagination a').forEach(link => {
-                link.addEventListener('click', (e) => {
-                    e.preventDefault();
-                    const page = link.getAttribute('data-page');
-                    const q = link.getAttribute('data-query');
-                    searchAuditLogs(q, page);
-                    window.scrollTo({ top: 0, behavior: 'smooth' });
-                });
-            });
         })
         .catch(error => {
-            console.error('Search error:', error);
-            let tbody = document.getElementById('auditBody');
-            tbody.innerHTML = `
+            console.error('Error:', error);
+            document.getElementById('auditBody').innerHTML = `
                 <tr>
                     <td colspan="6">
                         <div class="empty-state">
                             <i class="fas fa-exclamation-triangle"></i>
-                            <p>Error loading results. Please try again.</p>
+                            <p>Error loading results.</p>
                         </div>
                     </td>
                 </tr>
             `;
         });
 }
-
-// Handle pagination link clicks
-document.addEventListener('click', function(e) {
-    if (e.target.closest('.pagination a')) {
-        e.preventDefault();
-    }
-});
+</script>
 </script>
 @endsection
