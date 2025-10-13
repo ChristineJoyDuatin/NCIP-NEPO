@@ -3,9 +3,7 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Log;
-use App\Mail\ContactFormMail;
 
 class ContactController extends Controller
 {
@@ -21,17 +19,23 @@ class ContactController extends Controller
         ]);
 
         try {
-            // Send email to your office
-            Mail::to('ninoemmanueltadeo@gmail.com')
-                ->send(new ContactFormMail($validated));
+            // For testing - log the data first
+            Log::info('✅ CONTACT FORM SUBMITTED:', [
+                'name' => $validated['name'],
+                'email' => $validated['email'],
+                'phone' => $validated['phone'] ?? 'No phone',
+                'subject' => $validated['subject'] ?? 'No subject',
+                'message' => $validated['message']
+            ]);
 
+            // Success message - redirect back to contact page
             return redirect()->route('contacts')
-                ->with('success', 'Thank you for your message! We will get back to you soon.');
+                ->with('success', '✅ Thank you for your message! We will get back to you soon.');
 
         } catch (\Exception $e) {
-            Log::error('Contact form error: ' . $e->getMessage());
+            Log::error('❌ Contact form error: ' . $e->getMessage());
             
-            return back()->with('error', 'Sorry, there was an error sending your message. Please try again later.');
+            return back()->with('error', '❌ Sorry, there was an error sending your message. Please try again later.');
         }
     }
 }
