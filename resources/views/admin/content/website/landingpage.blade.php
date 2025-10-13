@@ -124,16 +124,18 @@
 
 
 
-        <!-- Quote Section -->
-        <section class="quote-section">
-            <div class="quote-content">
-                <div>
-                    <div class="quote-text">"Indigenous People made huge contributions to this country. The biggest is in sharing the land and resources. People need to see that, understand that. Indigenous People should be viewed as the founding peoples of this land."</div>
-                    <div class="quote-author">- Perry Bellegarde</div>
-                </div>
-                <div class="quote-image"></div>
-            </div>
-        </section>
+       <!-- Quote Section -->
+<section class="quote-section">
+    <div class="quote-content">
+        <div class="quote-text-container">
+            <div class="quote-text">"Indigenous People made huge contributions to this country. The biggest is in sharing the land and resources. People need to see that, understand that. Indigenous People should be viewed as the founding peoples of this land."</div>
+            <div class="quote-author">- Perry Bellegarde</div>
+        </div>
+        <div class="quote-image">
+            <img src="{{ asset('content/indigenous-children-traditional-attire-rice-paddy-field-vibrant-image-showcasing-children-indigenous-group-dressed-393401719.webp') }}" alt="Indigenous Children in Traditional Attire">
+        </div>
+    </div>
+</section>
 
       <!-- ICCs/IPs Groups -->
 <section class="groups-section" id="iccs-ips-groups">
