@@ -21,39 +21,37 @@ class ContactController extends Controller
         try {
             Log::info('📧 CONTACT FORM RECEIVED:', $validated);
 
-            // ✅ SOLUTION: Temporarily override mail config
-            config([
-                'mail.from.address' => $validated['email'],
-                'mail.from.name' => $validated['name']
-            ]);
+            $userEmail = $validated['email'];
+            $userName = $validated['name'];
 
-            // Now send email - it will use user's email as sender
-            Mail::send([], [], function ($mailMessage) use ($validated) {
-                $mailMessage->to('ninoemmanueltadeo@gmail.com')
+            // ✅ GAMITIN ANG USER'S EMAIL BILANG SENDER
+            Mail::send([], [], function ($mailMessage) use ($validated, $userEmail, $userName) {
+                $mailMessage->from($userEmail, $userName) // ⬅️ USER ANG MAGIGING SENDER
+                          ->to('ninoemmanueltadeo@gmail.com') // ⬅️ ITO ANG TATANGGAP
                           ->subject('📧 Website Contact: ' . ($validated['subject'] ?: 'General Inquiry'))
                           ->html("
                               <h2>New Contact Form Submission</h2>
                               <p><strong>From:</strong> {$validated['name']} ({$validated['email']})</p>
                               <p><strong>Phone:</strong> " . ($validated['phone'] ?: 'Not provided') . "</p>
                               <p><strong>Subject:</strong> " . ($validated['subject'] ?: 'No subject') . "</p>
-                              <p><strong>Message:</strong><br>{$validated['message']}</p>
+                              <p><strong>Message:</strong></p>
+                              <div style='background: #f5f5f5; padding: 15px; border-radius: 5px;'>
+                                  {$validated['message']}
+                              </div>
                               <hr>
-                              <p><small>Sent from NCIP Nueva Ecija website</small></p>
+                              <p><small>Sent from NCIP Nueva Ecija website contact form</small></p>
                           ");
             });
 
-            // ✅ Reset to default config
-            config([
-                'mail.from.address' => env('MAIL_FROM_ADDRESS', 'noreply@ncip-nuevaecija.site'),
-                'mail.from.name' => env('MAIL_FROM_NAME', 'NCIP Nueva Ecija')
-            ]);
+            Log::info('✅ EMAIL SENT FROM USER TO YOUR EMAIL');
 
             return redirect()->route('contacts')
-                ->with('success', '✅ Thank you for your message! We will respond soon.');
+                ->with('success', '✅ Thank you for your message! We will get back to you soon.');
 
         } catch (\Exception $e) {
-            Log::error('❌ Email error: ' . $e->getMessage());
-            return back()->with('error', '❌ System error. Please try again.');
+            Log::error('❌ Email sending failed: ' . $e->getMessage());
+            
+            return back()->with('error', '❌ Sorry, there was an error sending your message. Please try again later.');
         }
     }
 }
