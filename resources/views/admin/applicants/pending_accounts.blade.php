@@ -38,10 +38,32 @@
     pointer-events: none;
 }
 
-.custom-table table th {
+.table-responsive-scroll table th {
     color: #fff !important;
     font-size: 14px !important;
     background: #3E7B27 !important;
+}
+/* Make the table scrollable horizontally and vertically */
+.table-responsive-scroll {
+    max-height: 500px; 
+    overflow-y: auto;
+    overflow-x: auto;
+    border-radius: 12px;
+    scrollbar-width: thin;
+    scrollbar-color: #222 #f0f7ed;
+}
+
+/* Optional: smooth scrolling and styled scrollbar (for Webkit browsers) */
+.table-responsive-scroll::-webkit-scrollbar {
+    height: 8px;
+    width: 8px;
+}
+.table-responsive-scroll::-webkit-scrollbar-thumb {
+    background: #3E7B27;
+    border-radius: 10px;
+}
+.table-responsive-scroll::-webkit-scrollbar-track {
+    background: #f0f7ed;
 }
 
 .view-switcher {
@@ -81,48 +103,18 @@
     color: white;
 }
 
-.table-wrapper {
+. .table-responsive-scroll{
     background: white;
     border-radius: 12px;
     overflow: hidden;
     box-shadow: 0 2px 12px rgba(0,0,0,0.08);
-    max-height: 600px;
-    overflow-y: auto;
-    overflow-x: auto;
 }
 
-.table-wrapper::-webkit-scrollbar {
-    width: 8px;
-    height: 8px;
-}
-
-.table-wrapper::-webkit-scrollbar-track {
-    background: #f1f1f1;
-}
-
-.table-wrapper::-webkit-scrollbar-thumb {
-    background: #888;
-    border-radius: 10px;
-}
-
-.table-wrapper::-webkit-scrollbar-thumb:hover {
-    background: #555;
-}
-
-.custom-table {
-    background: white;
-    border-radius: 12px;
-    box-shadow: 0 2px 12px rgba(0,0,0,0.08);
-}
-
-.custom-table thead {
+..table-responsive-scroll thead {
     background: var(--primary-green);
-    position: sticky;
-    top: 0;
-    z-index: 10;
 }
 
-.custom-table thead th {
+.table-responsive-scroll thead th {
     color: white;
     font-weight: 600;
     padding: 16px 12px;
@@ -130,16 +122,16 @@
     border: none;
 }
 
-.custom-table tbody tr {
+..table-responsive-scroll tbody tr {
     border-bottom: 1px solid #f0f0f0;
     transition: background 0.2s ease;
 }
 
-.custom-table tbody tr:hover {
+.table-responsive-scroll tbody tr:hover {
     background: #f8fdf5;
 }
 
-.custom-table tbody td {
+..table-responsive-scroll tbody td {
     padding: 16px 12px;
     vertical-align: middle;
     font-size: 14px;
@@ -225,10 +217,6 @@
         justify-content: center;
         flex-wrap: wrap;
     }
-
-    .table-wrapper {
-        max-height: 400px;
-    }
 }
 </style>
 
@@ -276,8 +264,8 @@
     </div>
 
     {{-- Table --}}
-    <div class="table-wrapper">
-        <table class="table custom-table mb-0">
+    <div class="custom-table table-responsive-scroll">
+        <table class="table mb-0">
             <thead>
                 <tr>
                     <th class="ps-4">Name</th>
