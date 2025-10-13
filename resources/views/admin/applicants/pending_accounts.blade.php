@@ -81,15 +81,45 @@
     color: white;
 }
 
-.custom-table {
+.table-wrapper {
     background: white;
     border-radius: 12px;
     overflow: hidden;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+    max-height: 600px;
+    overflow-y: auto;
+    overflow-x: auto;
+}
+
+.table-wrapper::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+
+.table-wrapper::-webkit-scrollbar-track {
+    background: #f1f1f1;
+}
+
+.table-wrapper::-webkit-scrollbar-thumb {
+    background: #888;
+    border-radius: 10px;
+}
+
+.table-wrapper::-webkit-scrollbar-thumb:hover {
+    background: #555;
+}
+
+.custom-table {
+    background: white;
+    border-radius: 12px;
     box-shadow: 0 2px 12px rgba(0,0,0,0.08);
 }
 
 .custom-table thead {
     background: var(--primary-green);
+    position: sticky;
+    top: 0;
+    z-index: 10;
 }
 
 .custom-table thead th {
@@ -195,6 +225,10 @@
         justify-content: center;
         flex-wrap: wrap;
     }
+
+    .table-wrapper {
+        max-height: 400px;
+    }
 }
 </style>
 
@@ -242,8 +276,8 @@
     </div>
 
     {{-- Table --}}
-    <div class="custom-table">
-        <table class="table mb-0">
+    <div class="table-wrapper">
+        <table class="table custom-table mb-0">
             <thead>
                 <tr>
                     <th class="ps-4">Name</th>
