@@ -122,7 +122,6 @@
     </div>
 </section>
 
-
 <section class="quote-section">
     <div class="quote-content">
         <div class="quote-text-container">
