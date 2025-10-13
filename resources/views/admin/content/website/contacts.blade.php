@@ -1090,47 +1090,48 @@
             <h2>Get In Touch</h2>
             <p>We welcome inquiries from individuals, organizations, and government agencies interested in supporting indigenous communities and cultural preservation efforts.</p>
 
-            <form class="contact-form">
-            <div class="form-group">
-                <label for="name">Full Name</label>
-                <div class="input-icon">
-                <i class="fas fa-user"></i>
-                <input type="text" id="name" placeholder="Full Name" required>
+           <form class="contact-form" action="{{ route('contact.submit') }}" method="POST">
+                @csrf
+                <div class="form-group">
+                    <label for="name">Full Name</label>
+                    <div class="input-icon">
+                        <i class="fas fa-user"></i>
+                        <input type="text" id="name" name="name" placeholder="Full Name" required>
+                    </div>
                 </div>
-            </div>
-
-            <div class="form-group">
-                <label for="email">Email</label>
-                <div class="input-icon">
-                <i class="fas fa-envelope"></i>
-                <input type="email" id="email" placeholder="example@gmail.com" required>
-                </div>
-            </div>
-
-            <div class="form-group">
-                <label for="phone">Phone Number</label>
-                <div class="input-icon">
-                <i class="fas fa-phone"></i>
-                <input type="tel" id="phone" placeholder="+63 912 345 6789">
-                </div>
-            </div>
             
-            <div class="form-group">
-                <label for="phone">Subject</label>
-                <div class="input-icon">
-                <i class="fas fa-file"></i>
-                <input type="tel" id="phone" placeholder="What's this about? ">
+                <div class="form-group">
+                    <label for="email">Email</label>
+                    <div class="input-icon">
+                        <i class="fas fa-envelope"></i>
+                        <input type="email" id="email" name="email" placeholder="example@gmail.com" required>
+                    </div>
                 </div>
-            </div>
-
-            <div class="form-group full-width">
-                <label for="message">Message</label>
-                <textarea id="message" rows="6" placeholder="Write your message..." required></textarea>
-            </div>
-
-            <button type="submit" class="submit-btn">
-                Send <i class="fas fa-paper-plane"></i>
-            </button>
+            
+                <div class="form-group">
+                    <label for="phone">Phone Number</label>
+                    <div class="input-icon">
+                        <i class="fas fa-phone"></i>
+                        <input type="tel" id="phone" name="phone" placeholder="+63 912 345 6789">
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="subject">Subject</label>
+                    <div class="input-icon">
+                        <i class="fas fa-file"></i>
+                        <input type="text" id="subject" name="subject" placeholder="What's this about?">
+                    </div>
+                </div>
+            
+                <div class="form-group full-width">
+                    <label for="message">Message</label>
+                    <textarea id="message" name="message" rows="6" placeholder="Write your message..." required></textarea>
+                </div>
+            
+                <button type="submit" class="submit-btn">
+                    Send <i class="fas fa-paper-plane"></i>
+                </button>
             </form>
         </div>
         </div>
