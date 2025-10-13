@@ -802,7 +802,7 @@
             }
         }
 
- /* ===================================
+/* ===================================
    PAGINATION - MOBILE OPTIMIZED
    =================================== */
 
@@ -948,20 +948,24 @@
 
 @media (max-width: 480px) {
     .pagination {
-        gap: 8px;
+        gap: 6px;
         padding: 0.75rem 0.5rem;
         flex-direction: row;
         align-items: center;
         justify-content: center;
+        flex-wrap: nowrap;
+        width: 100%;
+        overflow-x: auto;
     }
 
     .pagination button#prevBtn,
     .pagination button#nextBtn {
-        flex: 0 1 auto;
-        min-width: 65px;
-        padding: 8px 12px;
-        font-size: 0.75rem;
+        flex: 0 0 auto;
+        min-width: 60px;
+        padding: 8px 10px;
+        font-size: 0.7rem;
         border-radius: 5px;
+        white-space: nowrap;
     }
 
     /* Hide all page numbers on mobile */
@@ -976,15 +980,16 @@
 
 @media (max-width: 360px) {
     .pagination {
-        gap: 8px;
-        padding: 0.75rem;
+        gap: 4px;
+        padding: 0.6rem 0.25rem;
+        flex-wrap: nowrap;
     }
 
     .pagination button#prevBtn,
     .pagination button#nextBtn {
-        padding: 10px 12px;
-        font-size: 0.8rem;
-        min-width: 75px;
+        min-width: 55px;
+        padding: 7px 8px;
+        font-size: 0.65rem;
     }
 
     /* Hide page numbers on extra small screens */
