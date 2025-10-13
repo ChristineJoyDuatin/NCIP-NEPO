@@ -504,124 +504,174 @@
     }
 
     // Groups Pagination functionality
-    const groupsItemsPerPage = 3;
-    const groupCards = document.querySelectorAll("#groupsList .group-card");
-    const groupsTotalPages = Math.ceil(groupCards.length / groupsItemsPerPage);
-    let groupsCurrentPage = 1;
+    // ===================================
+// FIXED PAGINATION JAVASCRIPT
+// I-replace ang existing pagination code sa HTML mo
+// ===================================
 
-    function showGroupsPage(page) {
-        groupCards.forEach((card, index) => {
-            card.style.display = (index >= (page - 1) * groupsItemsPerPage && index < page * groupsItemsPerPage) ? "block" : "none";
-        });
-        document.getElementById("prevBtn").disabled = (page === 1);
-        document.getElementById("nextBtn").disabled = (page === groupsTotalPages);
-        renderGroupsPageNumbers(page);
+// Groups Pagination functionality
+const groupsItemsPerPage = 3;
+const groupCards = document.querySelectorAll("#groupsList .group-card");
+const groupsTotalPages = Math.ceil(groupCards.length / groupsItemsPerPage);
+let groupsCurrentPage = 1;
+
+function showGroupsPage(page) {
+    groupCards.forEach((card, index) => {
+        card.style.display = (index >= (page - 1) * groupsItemsPerPage && index < page * groupsItemsPerPage) ? "block" : "none";
+    });
+    document.getElementById("prevBtn").disabled = (page === 1);
+    document.getElementById("nextBtn").disabled = (page === groupsTotalPages);
+    renderGroupsPageNumbers(page);
+}
+
+function renderGroupsPageNumbers(activePage) {
+    const pageNumbers = document.getElementById("pageNumbers");
+    pageNumbers.innerHTML = "";
+    
+    // ✅ ENSURE FLEX DISPLAY
+    pageNumbers.style.display = "flex";
+    pageNumbers.style.gap = "8px";
+    pageNumbers.style.flexWrap = "wrap";
+    pageNumbers.style.justifyContent = "center";
+    pageNumbers.style.alignItems = "center";
+    
+    if (groupsTotalPages <= 5) {
+        // Show all pages if 5 or fewer
+        for (let i = 1; i <= groupsTotalPages; i++) {
+            createPageButton(i, activePage === i, pageNumbers, 'groups');
+        }
+    } else {
+        // Always show first page
+        createPageButton(1, activePage === 1, pageNumbers, 'groups');
+        
+        if (activePage > 3) {
+            // Show ellipsis after first page
+            const ellipsis = document.createElement("span");
+            ellipsis.textContent = "...";
+            ellipsis.className = "ellipsis";
+            ellipsis.style.padding = "8px 10px";
+            ellipsis.style.color = "#888";
+            ellipsis.style.fontWeight = "bold";
+            ellipsis.style.userSelect = "none";
+            pageNumbers.appendChild(ellipsis);
+        }
+        
+        // Show pages around current page
+        let start = Math.max(2, activePage - 1);
+        let end = Math.min(groupsTotalPages - 1, activePage + 1);
+        
+        for (let i = start; i <= end; i++) {
+            createPageButton(i, activePage === i, pageNumbers, 'groups');
+        }
+        
+        if (activePage < groupsTotalPages - 2) {
+            // Show ellipsis before last page
+            const ellipsis = document.createElement("span");
+            ellipsis.textContent = "...";
+            ellipsis.className = "ellipsis";
+            ellipsis.style.padding = "8px 10px";
+            ellipsis.style.color = "#888";
+            ellipsis.style.fontWeight = "bold";
+            ellipsis.style.userSelect = "none";
+            pageNumbers.appendChild(ellipsis);
+        }
+        
+        // Always show last page
+        if (groupsTotalPages > 1) {
+            createPageButton(groupsTotalPages, activePage === groupsTotalPages, pageNumbers, 'groups');
+        }
     }
+}
 
-    function renderGroupsPageNumbers(activePage) {
-                const pageNumbers = document.getElementById("pageNumbers");
-                pageNumbers.innerHTML = "";
-                
-            if (groupsTotalPages <= 5) {
-                // Show all pages if 5 or fewer
-                for (let i = 1; i <= groupsTotalPages; i++) {
-                    createPageButton(i, activePage === i, pageNumbers, 'groups');
-                }
-            } else {
-                // Always show first page
-                createPageButton(1, activePage === 1, pageNumbers, 'groups');
-                
-                if (activePage > 3) {
-                    // Show ellipsis after first page if current page is far from start
-                    const ellipsis = document.createElement("span");
-                    ellipsis.textContent = "...";
-                    ellipsis.style.padding = "6px 12px";
-                    ellipsis.style.color = "#666";
-                    pageNumbers.appendChild(ellipsis);
-                }
-                
-                // Show pages around current page
-                let start = Math.max(2, activePage - 1);
-                let end = Math.min(groupsTotalPages - 1, activePage + 1);
-                
-                for (let i = start; i <= end; i++) {
-                    createPageButton(i, activePage === i, pageNumbers, 'groups');
-                }
-                
-                if (activePage < groupsTotalPages - 2) {
-                    // Show ellipsis before last page if current page is far from end
-                    const ellipsis = document.createElement("span");
-                    ellipsis.textContent = "...";
-                    ellipsis.style.padding = "6px 12px";
-                    ellipsis.style.color = "#666";
-                    pageNumbers.appendChild(ellipsis);
-                }
-                
-                // Always show last page
-                if (groupsTotalPages > 1) {
-                    createPageButton(groupsTotalPages, activePage === groupsTotalPages, pageNumbers, 'groups');
-                }
-            }
-        }
-        
-        function createPageButton(pageNum, isActive, container, type) {
-            const btn = document.createElement("button");
-            btn.textContent = pageNum;
-            btn.classList.toggle("active-page", isActive);
-            btn.addEventListener("click", () => {
-                if (type === 'groups') {
-                    groupsCurrentPage = pageNum;
-                    showGroupsPage(groupsCurrentPage);
-                } else {
-                    newsCurrentPage = pageNum;
-                    showNewsPage(newsCurrentPage);
-                }
-            });
-            container.appendChild(btn);
-        }
-    document.getElementById("prevBtn").addEventListener("click", () => {
-        if (groupsCurrentPage > 1) {
-            groupsCurrentPage--;
-            showGroupsPage(groupsCurrentPage);
+function createPageButton(pageNum, isActive, container, type) {
+    const btn = document.createElement("button");
+    btn.textContent = pageNum;
+    btn.type = "button"; // Prevent form submission
+    
+    // ✅ ADD PROPER STYLING
+    btn.style.backgroundColor = isActive ? "#3E7B27" : "#e5e5e5";
+    btn.style.color = isActive ? "#fff" : "#333";
+    btn.style.border = isActive ? "1px solid #3E7B27" : "1px solid #ccc";
+    btn.style.padding = "10px 16px";
+    btn.style.borderRadius = "6px";
+    btn.style.cursor = "pointer";
+    btn.style.fontWeight = isActive ? "700" : "500";
+    btn.style.fontSize = "0.9rem";
+    btn.style.minWidth = "45px";
+    btn.style.transition = "all 0.3s ease";
+    btn.style.boxShadow = isActive ? "0 3px 8px rgba(62, 123, 39, 0.3)" : "0 2px 4px rgba(0,0,0,0.05)";
+    
+    // ✅ ADD SPACING BETWEEN BUTTONS
+    btn.style.margin = "0"; // Remove default margin
+    
+    if (isActive) {
+        btn.classList.add("active-page");
+    }
+    
+    // Hover effect
+    btn.addEventListener("mouseenter", function() {
+        if (!isActive) {
+            this.style.backgroundColor = "#d5d5d5";
+            this.style.borderColor = "#bbb";
+            this.style.transform = "translateY(-1px)";
+            this.style.boxShadow = "0 3px 6px rgba(0,0,0,0.1)";
         }
     });
-
-    document.getElementById("nextBtn").addEventListener("click", () => {
-        if (groupsCurrentPage < groupsTotalPages) {
-            groupsCurrentPage++;
-            showGroupsPage(groupsCurrentPage);
+    
+    btn.addEventListener("mouseleave", function() {
+        if (!isActive) {
+            this.style.backgroundColor = "#e5e5e5";
+            this.style.borderColor = "#ccc";
+            this.style.transform = "translateY(0)";
+            this.style.boxShadow = "0 2px 4px rgba(0,0,0,0.05)";
         }
     });
-        // Initialize both paginations
+    
+    btn.addEventListener("click", () => {
+        if (type === 'groups') {
+            groupsCurrentPage = pageNum;
+            showGroupsPage(groupsCurrentPage);
+        } else {
+            newsCurrentPage = pageNum;
+            showNewsPage(newsCurrentPage);
+        }
+    });
+    
+    container.appendChild(btn);
+}
+
+// Previous button
+document.getElementById("prevBtn").addEventListener("click", () => {
+    if (groupsCurrentPage > 1) {
+        groupsCurrentPage--;
         showGroupsPage(groupsCurrentPage);
+    }
+});
 
-        // Close mobile menu when clicking outside
-        document.addEventListener('click', function(event) {
-            const navMenu = document.getElementById('navMenu');
-            const mobileBtn = document.querySelector('.mobile-menu-btn');
-            const icon = mobileBtn.querySelector('i');
-            
-            if (!navMenu.contains(event.target) && !mobileBtn.contains(event.target) && navMenu.classList.contains('active')) {
-                navMenu.classList.remove('active');
-                // Reset icon to hamburger when closing
-                icon.classList.remove('fa-times');
-                icon.classList.add('fa-bars');
-            }
-        });
+// Next button
+document.getElementById("nextBtn").addEventListener("click", () => {
+    if (groupsCurrentPage < groupsTotalPages) {
+        groupsCurrentPage++;
+        showGroupsPage(groupsCurrentPage);
+    }
+});
 
-    // Handle window resize
-    window.addEventListener('resize', function() {
-        const navMenu = document.getElementById('navMenu');
-        const mobileBtn = document.querySelector('.mobile-menu-btn');
-        const icon = mobileBtn.querySelector('i');
-        
-        if (window.innerWidth > 768 && navMenu.classList.contains('active')) {
-            navMenu.classList.remove('active');
-            // Reset icon to hamburger when resizing to desktop
-            icon.classList.remove('fa-times');
-            icon.classList.add('fa-bars');
-        }
-    });
+// Initialize pagination
+showGroupsPage(groupsCurrentPage);
+
+// ===================================
+// RESPONSIVE: Adjust on window resize
+// ===================================
+window.addEventListener('resize', function() {
+    const pageNumbers = document.getElementById("pageNumbers");
+    if (window.innerWidth <= 480) {
+        pageNumbers.style.gap = "5px";
+    } else if (window.innerWidth <= 768) {
+        pageNumbers.style.gap = "6px";
+    } else {
+        pageNumbers.style.gap = "8px";
+    }
+});
 </script>
 </body>
 </html>
