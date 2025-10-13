@@ -227,51 +227,49 @@ public function saveCocStep1(Request $request)
 
 public function saveCocStep2(Request $request)
 {
-    $data = $request->validate([
-        'educational_attainment' => 'required|string|max:255',
-        'degree_obtained'        => 'nullable|string|max:255',
+   $data = $request->validate([
+    'educational_attainment' => 'required|string|max:255',
+    'degree_obtained'        => 'nullable|string|max:255',
 
-        // Parents
-        'father_name'     => 'required|string|max:255',
-        'father_ipgroup'  => 'required|string|max:255',
-        'father_origin'   => 'required|string|max:255',
-        'mother_name'     => 'required|string|max:255',
-        'mother_ipgroup'  => 'required|string|max:255',
-        'mother_origin'   => 'required|string|max:255',
+    // Parents - ✅ Updated
+    'father_name'     => 'required|string|max:255|regex:/^[a-zA-Z\s\-\.]+$/',
+    'father_ipgroup'  => 'required|string|max:255',
+    'father_origin'   => 'required|string|max:255',
+    'mother_name'     => 'required|string|max:255|regex:/^[a-zA-Z\s\-\.]+$/',
+    'mother_ipgroup'  => 'required|string|max:255',
+    'mother_origin'   => 'required|string|max:255',
 
-        // Paternal Grandparents
-        'paternal_grandfather_first_name' => 'required|string|max:255',
-        'paternal_grandfather_last_name'  => 'required|string|max:255',
-        'paternal_grandfather_ipgroup'    => 'required|string|max:255',
-        'paternal_grandfather_origin'     => 'required|string|max:255',
+    // Paternal Grandparents - ✅ Updated
+    'paternal_grandfather_first_name' => 'required|string|max:255|regex:/^[a-zA-Z\s\-\.]+$/',
+    'paternal_grandfather_last_name'  => 'required|string|max:255|regex:/^[a-zA-Z\s\-\.]+$/',
+    'paternal_grandfather_ipgroup'    => 'required|string|max:255',
+    'paternal_grandfather_origin'     => 'required|string|max:255',
 
-        'paternal_grandmother_first_name' => 'required|string|max:255',
-        'paternal_grandmother_last_name'  => 'required|string|max:255',
-        'paternal_grandmother_ipgroup'    => 'required|string|max:255',
-        'paternal_grandmother_origin'     => 'required|string|max:255',
+    'paternal_grandmother_first_name' => 'required|string|max:255|regex:/^[a-zA-Z\s\-\.]+$/',
+    'paternal_grandmother_last_name'  => 'required|string|max:255|regex:/^[a-zA-Z\s\-\.]+$/',
+    'paternal_grandmother_ipgroup'    => 'required|string|max:255',
+    'paternal_grandmother_origin'     => 'required|string|max:255',
 
-        // Maternal Grandparents
-        'maternal_grandfather_first_name' => 'required|string|max:255',
-        'maternal_grandfather_last_name'  => 'required|string|max:255',
-        'maternal_grandfather_ipgroup'    => 'required|string|max:255',
-        'maternal_grandfather_origin'     => 'required|string|max:255',
+    // Maternal Grandparents - ✅ Updated
+    'maternal_grandfather_first_name' => 'required|string|max:255|regex:/^[a-zA-Z\s\-\.]+$/',
+    'maternal_grandfather_last_name'  => 'required|string|max:255|regex:/^[a-zA-Z\s\-\.]+$/',
+    'maternal_grandfather_ipgroup'    => 'required|string|max:255',
+    'maternal_grandfather_origin'     => 'required|string|max:255',
 
-        'maternal_grandmother_first_name' => 'required|string|max:255',
-        'maternal_grandmother_last_name'  => 'required|string|max:255',
-        'maternal_grandmother_ipgroup'    => 'required|string|max:255',
-        'maternal_grandmother_origin'     => 'required|string|max:255',
+    'maternal_grandmother_first_name' => 'required|string|max:255|regex:/^[a-zA-Z\s\-\.]+$/',
+    'maternal_grandmother_last_name'  => 'required|string|max:255|regex:/^[a-zA-Z\s\-\.]+$/',
+    'maternal_grandmother_ipgroup'    => 'required|string|max:255',
+    'maternal_grandmother_origin'     => 'required|string|max:255',
 
-        
-        // ✅ Land Matter
-        'homestead_no'   => 'nullable|string|max:255',
-        'lot_no'         => 'nullable|string|max:255',
-        'issuance_date'  => 'nullable|string|max:255',
-        'area'           => 'nullable|string|max:255',
-        'location'       => 'nullable|string|max:255',
+    'homestead_no'   => 'nullable|string|max:255',
+    'lot_no'         => 'nullable|string|max:255',
+    'issuance_date'  => 'nullable|string|max:255',
+    'area'           => 'nullable|string|max:255',
+    'location'       => 'nullable|string|max:255',
 
-        'applicant_name' => 'required|string|max:255',
-        'date_accomplishment' => 'required|date',
-    ]);
+    'applicant_name' => 'required|string|max:255|regex:/^[a-zA-Z\s\-\.]+$/',
+    'date_accomplishment' => 'required|date',
+]);
 
     // Save to session
     $data['land_matter'] = $request->has('land_matter');
@@ -391,54 +389,50 @@ public function saveCocStep3(Request $request)
 {
     $step2 = session('coc_step2', []);
 
-    $data = $request->validate([
-        'applicant_first_name' => 'required|string|max:255',
-        'applicant_last_name'  => 'required|string|max:255',
-        'applicant_origin'     => 'required|string|max:255',
-        'applicant_ipgroup'    => 'required|string|max:255',
-        'province'             => 'required|string|max:255',
-        'municipality'         => 'required|string|max:255',
-        'barangay'             => 'required|string|max:255',
+  $data = $request->validate([
+    'applicant_first_name' => 'required|string|max:255|regex:/^[a-zA-Z\s\-\.]+$/',
+    'applicant_last_name'  => 'required|string|max:255|regex:/^[a-zA-Z\s\-\.]+$/',
+    'applicant_origin'     => 'required|string|max:255',
+    'applicant_ipgroup'    => 'required|string|max:255',
+    'province'             => 'required|string|max:255',
+    'municipality'         => 'required|string|max:255',
+    'barangay'             => 'required|string|max:255',
 
-        // Father
-        'father_first_name' => 'required|string|max:255',
-        'father_last_name'  => 'required|string|max:255',
-        'father_origin'     => 'required|string|max:255',
-        'father_ipgroup'    => 'required|string|max:255',
+    'father_first_name' => 'required|string|max:255|regex:/^[a-zA-Z\s\-\.]+$/',
+    'father_last_name'  => 'required|string|max:255|regex:/^[a-zA-Z\s\-\.]+$/',
+    'father_origin'     => 'required|string|max:255',
+    'father_ipgroup'    => 'required|string|max:255',
 
-        // Paternal Grandparents
-        'paternal_grandfather_first_name' => 'required|string|max:255',
-        'paternal_grandfather_last_name'  => 'required|string|max:255',
-        'paternal_grandfather_origin'     => 'required|string|max:255',
-        'paternal_grandfather_ipgroup'    => 'required|string|max:255',
+    'paternal_grandfather_first_name' => 'required|string|max:255|regex:/^[a-zA-Z\s\-\.]+$/',
+    'paternal_grandfather_last_name'  => 'required|string|max:255|regex:/^[a-zA-Z\s\-\.]+$/',
+    'paternal_grandfather_origin'     => 'required|string|max:255',
+    'paternal_grandfather_ipgroup'    => 'required|string|max:255',
 
-        'paternal_grandmother_first_name' => 'required|string|max:255',
-        'paternal_grandmother_last_name'  => 'required|string|max:255',
-        'paternal_grandmother_origin'     => 'required|string|max:255',
-        'paternal_grandmother_ipgroup'    => 'required|string|max:255',
+    'paternal_grandmother_first_name' => 'required|string|max:255|regex:/^[a-zA-Z\s\-\.]+$/',
+    'paternal_grandmother_last_name'  => 'required|string|max:255|regex:/^[a-zA-Z\s\-\.]+$/',
+    'paternal_grandmother_origin'     => 'required|string|max:255',
+    'paternal_grandmother_ipgroup'    => 'required|string|max:255',
 
-        // Great-grandparents (father's side)
-        'great_grandfather_grandfather_first_name' => 'required|string|max:255',
-        'great_grandfather_grandfather_last_name'  => 'required|string|max:255',
-        'great_grandfather_grandfather_origin'     => 'required|string|max:255',
-        'great_grandfather_grandfather_ipgroup'    => 'required|string|max:255',
+    'great_grandfather_grandfather_first_name' => 'required|string|max:255|regex:/^[a-zA-Z\s\-\.]+$/',
+    'great_grandfather_grandfather_last_name'  => 'required|string|max:255|regex:/^[a-zA-Z\s\-\.]+$/',
+    'great_grandfather_grandfather_origin'     => 'required|string|max:255',
+    'great_grandfather_grandfather_ipgroup'    => 'required|string|max:255',
 
-        'great_grandmother_grandfather_first_name' => 'required|string|max:255',
-        'great_grandmother_grandfather_last_name'  => 'required|string|max:255',
-        'great_grandmother_grandfather_origin'     => 'required|string|max:255',
-        'great_grandmother_grandfather_ipgroup'    => 'required|string|max:255',
+    'great_grandmother_grandfather_first_name' => 'required|string|max:255|regex:/^[a-zA-Z\s\-\.]+$/',
+    'great_grandmother_grandfather_last_name'  => 'required|string|max:255|regex:/^[a-zA-Z\s\-\.]+$/',
+    'great_grandmother_grandfather_origin'     => 'required|string|max:255',
+    'great_grandmother_grandfather_ipgroup'    => 'required|string|max:255',
 
-        'great_grandfather_grandmother_first_name' => 'required|string|max:255',
-        'great_grandfather_grandmother_last_name'  => 'required|string|max:255',
-        'great_grandfather_grandmother_origin'     => 'required|string|max:255',
-        'great_grandfather_grandmother_ipgroup'    => 'required|string|max:255',
+    'great_grandfather_grandmother_first_name' => 'required|string|max:255|regex:/^[a-zA-Z\s\-\.]+$/',
+    'great_grandfather_grandmother_last_name'  => 'required|string|max:255|regex:/^[a-zA-Z\s\-\.]+$/',
+    'great_grandfather_grandmother_origin'     => 'required|string|max:255',
+    'great_grandfather_grandmother_ipgroup'    => 'required|string|max:255',
 
-        'great_grandmother_grandmother_first_name' => 'required|string|max:255',
-        'great_grandmother_grandmother_last_name'  => 'required|string|max:255',
-        'great_grandmother_grandmother_origin'     => 'required|string|max:255',
-        'great_grandmother_grandmother_ipgroup'    => 'required|string|max:255',
-    ]);
-
+    'great_grandmother_grandmother_first_name' => 'required|string|max:255|regex:/^[a-zA-Z\s\-\.]+$/',
+    'great_grandmother_grandmother_last_name'  => 'required|string|max:255|regex:/^[a-zA-Z\s\-\.]+$/',
+    'great_grandmother_grandmother_origin'     => 'required|string|max:255',
+    'great_grandmother_grandmother_ipgroup'    => 'required|string|max:255',
+]);
     // Merge prefill from Step 2 (if any)
     [$fatherFirst, $fatherLast] = $this->splitName($step2['father_name'] ?? '');
     [$gfFirst, $gfLast] = $this->splitName($step2['father_grandfather_name'] ?? '');
@@ -537,43 +531,41 @@ public function saveCocStep4(Request $request)
     $step2 = session('coc_step2', []);
 
     $data = $request->validate([
-        'mother_first_name' => 'required|string|max:255',
-        'mother_last_name'  => 'required|string|max:255',
-        'mother_origin'     => 'required|string|max:255',
-        'mother_ipgroup'    => 'required|string|max:255',
+    'mother_first_name' => 'required|string|max:255|regex:/^[a-zA-Z\s\-\.]+$/',
+    'mother_last_name'  => 'required|string|max:255|regex:/^[a-zA-Z\s\-\.]+$/',
+    'mother_origin'     => 'required|string|max:255',
+    'mother_ipgroup'    => 'required|string|max:255',
 
-        // maternal Grandparents
-        'maternal_grandfather_first_name' => 'required|string|max:255',
-        'maternal_grandfather_last_name'  => 'required|string|max:255',
-        'maternal_grandfather_origin'     => 'required|string|max:255',
-        'maternal_grandfather_ipgroup'    => 'required|string|max:255',
-        'maternal_grandmother_first_name' => 'required|string|max:255',
-        'maternal_grandmother_last_name'  => 'required|string|max:255',
-        'maternal_grandmother_origin'     => 'required|string|max:255',
-        'maternal_grandmother_ipgroup'    => 'required|string|max:255',
+    'maternal_grandfather_first_name' => 'required|string|max:255|regex:/^[a-zA-Z\s\-\.]+$/',
+    'maternal_grandfather_last_name'  => 'required|string|max:255|regex:/^[a-zA-Z\s\-\.]+$/',
+    'maternal_grandfather_origin'     => 'required|string|max:255',
+    'maternal_grandfather_ipgroup'    => 'required|string|max:255',
+    
+    'maternal_grandmother_first_name' => 'required|string|max:255|regex:/^[a-zA-Z\s\-\.]+$/',
+    'maternal_grandmother_last_name'  => 'required|string|max:255|regex:/^[a-zA-Z\s\-\.]+$/',
+    'maternal_grandmother_origin'     => 'required|string|max:255',
+    'maternal_grandmother_ipgroup'    => 'required|string|max:255',
 
-        // Great-grandparents
-        'great_grandfather_grandfather_mother_first_name' => 'required|string|max:255',
-        'great_grandfather_grandfather_mother_last_name'  => 'required|string|max:255',
-        'great_grandfather_grandfather_mother_origin'     => 'required|string|max:255',
-        'great_grandfather_grandfather_mother_ipgroup'    => 'required|string|max:255',
+    'great_grandfather_grandfather_mother_first_name' => 'required|string|max:255|regex:/^[a-zA-Z\s\-\.]+$/',
+    'great_grandfather_grandfather_mother_last_name'  => 'required|string|max:255|regex:/^[a-zA-Z\s\-\.]+$/',
+    'great_grandfather_grandfather_mother_origin'     => 'required|string|max:255',
+    'great_grandfather_grandfather_mother_ipgroup'    => 'required|string|max:255',
 
-        'great_grandmother_grandfather_mother_first_name' => 'required|string|max:255',
-        'great_grandmother_grandfather_mother_last_name'  => 'required|string|max:255',
-        'great_grandmother_grandfather_mother_origin'     => 'required|string|max:255',
-        'great_grandmother_grandfather_mother_ipgroup'    => 'required|string|max:255',
+    'great_grandmother_grandfather_mother_first_name' => 'required|string|max:255|regex:/^[a-zA-Z\s\-\.]+$/',
+    'great_grandmother_grandfather_mother_last_name'  => 'required|string|max:255|regex:/^[a-zA-Z\s\-\.]+$/',
+    'great_grandmother_grandfather_mother_origin'     => 'required|string|max:255',
+    'great_grandmother_grandfather_mother_ipgroup'    => 'required|string|max:255',
 
-        'great_grandfather_grandmother_mother_first_name' => 'required|string|max:255',
-        'great_grandfather_grandmother_mother_last_name'  => 'required|string|max:255',
-        'great_grandfather_grandmother_mother_origin'     => 'required|string|max:255',
-        'great_grandfather_grandmother_mother_ipgroup'    => 'required|string|max:255',
+    'great_grandfather_grandmother_mother_first_name' => 'required|string|max:255|regex:/^[a-zA-Z\s\-\.]+$/',
+    'great_grandfather_grandmother_mother_last_name'  => 'required|string|max:255|regex:/^[a-zA-Z\s\-\.]+$/',
+    'great_grandfather_grandmother_mother_origin'     => 'required|string|max:255',
+    'great_grandfather_grandmother_mother_ipgroup'    => 'required|string|max:255',
 
-        'great_grandmother_grandmother_mother_first_name' => 'required|string|max:255',
-        'great_grandmother_grandmother_mother_last_name'  => 'required|string|max:255',
-        'great_grandmother_grandmother_mother_origin'     => 'required|string|max:255',
-        'great_grandmother_grandmother_mother_ipgroup'    => 'required|string|max:255',
-    ]);
-
+    'great_grandmother_grandmother_mother_first_name' => 'required|string|max:255|regex:/^[a-zA-Z\s\-\.]+$/',
+    'great_grandmother_grandmother_mother_last_name'  => 'required|string|max:255|regex:/^[a-zA-Z\s\-\.]+$/',
+    'great_grandmother_grandmother_mother_origin'     => 'required|string|max:255',
+    'great_grandmother_grandmother_mother_ipgroup'    => 'required|string|max:255',
+]);
     [$motherFirst, $motherLast] = $this->splitName($step2['mother_name'] ?? '');
     $mgfFirst = $step2['maternal_grandfather_first_name'] ?? '';
     $mgfLast  = $step2['maternal_grandfather_last_name'] ?? '';
