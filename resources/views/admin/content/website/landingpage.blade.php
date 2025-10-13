@@ -123,15 +123,15 @@
 </section>
 
 
-
-        <!-- Quote Section -->
-        <section class="quote-section">
+<section class="quote-section">
     <div class="quote-content">
-        <div>
+        <div class="quote-text-container">
             <div class="quote-text">"Indigenous People made huge contributions to this country. The biggest is in sharing the land and resources. People need to see that, understand that. Indigenous People should be viewed as the founding peoples of this land."</div>
             <div class="quote-author">- Perry Bellegarde</div>
         </div>
-        <div class="quote-image" style="background-image: url('{{ asset('content/Banner_04-scaled.jpg') }}');"></div>
+        <div class="quote-image-container">
+            <img src="{{ asset('content/Banner_04-scaled.jpg') }}" alt="Indigenous Community of Nueva Ecija" class="quote-img">
+        </div>
     </div>
 </section>
       <!-- ICCs/IPs Groups -->
