@@ -39,11 +39,15 @@
         }
 
         /* Logo NCIP */
-        .Logo {
-            display: flex;
-            align-items: center;
-            gap: 5px; 
-        }
+       .logo {
+    width: 80px;
+    height: 80px;
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: contain;
+    flex-shrink: 0;
+    border-radius: 3px;
+}
 
         .Logo img {
             height: 50px; 
