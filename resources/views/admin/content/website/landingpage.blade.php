@@ -126,15 +126,14 @@
 
         <!-- Quote Section -->
         <section class="quote-section">
-            <div class="quote-content">
-                <div>
-                    <div class="quote-text">"Indigenous People made huge contributions to this country. The biggest is in sharing the land and resources. People need to see that, understand that. Indigenous People should be viewed as the founding peoples of this land."</div>
-                    <div class="quote-author">- Perry Bellegarde</div>
-                </div>
-                <div class="quote-image"></div>
-            </div>
-        </section>
-
+    <div class="quote-content">
+        <div>
+            <div class="quote-text">"Indigenous People made huge contributions to this country. The biggest is in sharing the land and resources. People need to see that, understand that. Indigenous People should be viewed as the founding peoples of this land."</div>
+            <div class="quote-author">- Perry Bellegarde</div>
+        </div>
+        <div class="quote-image" style="background-image: url('{{ asset('content/Banner_04-scaled.jpg') }}');"></div>
+    </div>
+</section>
       <!-- ICCs/IPs Groups -->
 <section class="groups-section" id="iccs-ips-groups">
     <div class="section-header">
