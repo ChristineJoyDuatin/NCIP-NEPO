@@ -21,37 +21,39 @@ class ContactController extends Controller
         try {
             Log::info('📧 CONTACT FORM RECEIVED:', $validated);
 
-            $userEmail = $validated['email'];
-            $userName = $validated['name'];
-
-            // ✅ GAMITIN ANG USER'S EMAIL BILANG SENDER
-            Mail::send([], [], function ($mailMessage) use ($validated, $userEmail, $userName) {
-                $mailMessage->from($userEmail, $userName) // ⬅️ USER ANG MAGIGING SENDER
-                          ->to('ninoemmanueltadeo@gmail.com') // ⬅️ ITO ANG TATANGGAP
-                          ->subject('📧 Website Contact: ' . ($validated['subject'] ?: 'General Inquiry'))
+            // ✅ BEST SOLUTION: Use replyTo and clear labeling
+            Mail::send([], [], function ($mailMessage) use ($validated) {
+                $mailMessage->to('ninoemmanueltadeo@gmail.com')
+                          ->replyTo($validated['email'], $validated['name'])
+                          ->subject("📧 CONTACT: {$validated['name']} - " . ($validated['subject'] ?: 'Website Inquiry'))
                           ->html("
-                              <h2>New Contact Form Submission</h2>
-                              <p><strong>From:</strong> {$validated['name']} ({$validated['email']})</p>
-                              <p><strong>Phone:</strong> " . ($validated['phone'] ?: 'Not provided') . "</p>
-                              <p><strong>Subject:</strong> " . ($validated['subject'] ?: 'No subject') . "</p>
-                              <p><strong>Message:</strong></p>
-                              <div style='background: #f5f5f5; padding: 15px; border-radius: 5px;'>
-                                  {$validated['message']}
+                              <h2>💌 NEW WEBSITE CONTACT</h2>
+                              
+                              <div style='background: #e8f5e8; padding: 15px; border-radius: 8px; margin: 10px 0;'>
+                                  <h3>👤 CONTACT INFORMATION</h3>
+                                  <p><strong>Name:</strong> {$validated['name']}</p>
+                                  <p><strong>Email:</strong> <a href='mailto:{$validated['email']}'>{$validated['email']}</a></p>
+                                  <p><strong>Phone:</strong> " . ($validated['phone'] ?: 'Not provided') . "</p>
+                                  <p><strong>Subject:</strong> " . ($validated['subject'] ?: 'General Inquiry') . "</p>
                               </div>
+
+                              <div style='background: #f0f8ff; padding: 15px; border-radius: 8px; margin: 10px 0;'>
+                                  <h3>💬 MESSAGE</h3>
+                                  <p>{$validated['message']}</p>
+                              </div>
+
                               <hr>
-                              <p><small>Sent from NCIP Nueva Ecija website contact form</small></p>
+                              <p><em>📩 Sent from NCIP Nueva Ecija website contact form</em></p>
+                              <p><strong>⚠️ TO REPLY:</strong> Use 'Reply' button to respond directly to {$validated['name']}</p>
                           ");
             });
 
-            Log::info('✅ EMAIL SENT FROM USER TO YOUR EMAIL');
-
             return redirect()->route('contacts')
-                ->with('success', '✅ Thank you for your message! We will get back to you soon.');
+                ->with('success', '✅ Thank you for your message! We will respond to your email soon.');
 
         } catch (\Exception $e) {
-            Log::error('❌ Email sending failed: ' . $e->getMessage());
-            
-            return back()->with('error', '❌ Sorry, there was an error sending your message. Please try again later.');
+            Log::error('❌ Email error: ' . $e->getMessage());
+            return back()->with('error', '❌ System error. Please try again or contact us directly.');
         }
     }
 }
