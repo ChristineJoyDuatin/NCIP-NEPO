@@ -152,28 +152,28 @@ public function showCocFormStep1()
 public function saveCocStep1(Request $request)
 {
     $data = $request->validate([
-        'province' => 'required|string',
-        'province_name' => 'required|string',
-        'municipality' => 'required|string',
-        'municipality_name' => 'required|string',
-        'barangay' => 'required|string',
-        'barangay_name' => 'required|string',
-        'purpose' => 'required|array',
-        'purpose.*' => 'string',
-        'purpose_others' => 'nullable|string',
+    'province' => 'required|string',
+    'province_name' => 'required|string',
+    'municipality' => 'required|string',
+    'municipality_name' => 'required|string',
+    'barangay' => 'required|string',
+    'barangay_name' => 'required|string',
+    'purpose' => 'required|array',
+    'purpose.*' => 'string',
+    'purpose_others' => 'nullable|string',
 
-        'first_name' => 'required|string|max:255',
-        'last_name'  => 'required|string|max:255',
-        'sex' => 'required|string|max:10',
-        'civil_status' => 'required|string|max:50',
-        'place_origin' => 'required|string|max:255',
-        'ip_group'     => 'required|string|max:255',
-        'date_of_birth' => 'required|date',
+    // ✅ Updated name fields - bawal ang numbers
+    'first_name' => 'required|string|max:255|regex:/^[a-zA-Z\s\-\.]+$/',
+    'last_name'  => 'required|string|max:255|regex:/^[a-zA-Z\s\-\.]+$/',
+    'sex' => 'required|string|max:10',
+    'civil_status' => 'required|string|max:50',
+    'place_origin' => 'required|string|max:255',
+    'ip_group'     => 'required|string|max:255',
+    'date_of_birth' => 'required|date',
 
-        'spouse_first_name' => 'nullable|string|max:255',
-        'spouse_last_name'  => 'nullable|string|max:255',
-    ]);
-
+    'spouse_first_name' => 'nullable|string|max:255|regex:/^[a-zA-Z\s\-\.]+$/',
+    'spouse_last_name'  => 'nullable|string|max:255|regex:/^[a-zA-Z\s\-\.]+$/',
+]);
     // Save data in session (optional)
     session(['coc_step1' => $data]);
 
