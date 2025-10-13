@@ -435,14 +435,14 @@
             opacity: 0.9;
         }
         
-        .quote-image {
-            height: 350px;
-            border-radius: 5px;
-           background-image: url("{{ asset('content/indigenous-children-traditional-attire-rice-paddy-field-vibrant-image-showcasing-children-indigenous-group-dressed-393401719.webp') }}");
-            background-size: cover;
-            background-position: center;
-            box-shadow: 0 15px 40px rgba(0,0,0,0.2);
-        }
+       .quote-image {
+    height: 350px;
+    border-radius: 5px;
+    background-image: url('../content/indigenous-children-traditional-attire-rice-paddy-field-vibrant-image-showcasing-children-indigenous-group-dressed-393401719.webp');
+    background-size: cover;
+    background-position: center;
+    box-shadow: 0 15px 40px rgba(0,0,0,0.2);
+}
 
         /* Section Headers */
         .section-header {
