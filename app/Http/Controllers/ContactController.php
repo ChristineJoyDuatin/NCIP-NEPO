@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Log;
+use App\Mail\ContactFormMail;
 
 class ContactController extends Controller
 {
@@ -20,10 +21,10 @@ class ContactController extends Controller
         ]);
 
         try {
-            // For testing - log muna ang data
-            Log::info('Contact form submitted:', $validated);
-            
-            // Success message
+            // Send email to your office
+            Mail::to('ninoemmanueltadeo@gmail.com')
+                ->send(new ContactFormMail($validated));
+
             return redirect()->route('contacts')
                 ->with('success', 'Thank you for your message! We will get back to you soon.');
 
