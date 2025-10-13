@@ -40,6 +40,7 @@
         width: 120px;
         height: 120px;
         flex-shrink: 0;
+        object-fit: contain;
     }
 
     .cert-header-text {
@@ -182,16 +183,14 @@
     }
 
     /* Action Buttons */
-.action-buttons {
-    display: flex;
-    flex-direction: column; 
-    align-items: center; 
-    gap: 15px; 
-    margin-top: 10px;
-    margin-bottom: 10px;
-}
-
-
+    .action-buttons {
+        display: flex;
+        flex-direction: column; 
+        align-items: center; 
+        gap: 15px; 
+        margin-top: 10px;
+        margin-bottom: 10px;
+    }
 
     .btn-action {
         display: inline-flex;
@@ -210,7 +209,6 @@
         box-shadow: 0 4px 12px rgba(0,0,0,0.15);
         min-width: 220px;
         text-align: center;
-        
     }
 
     .btn-back {
@@ -226,7 +224,7 @@
 
     .btn-print {
         background: #256d1b;
-         height: 40px;
+        height: 40px;
     }
 
     .btn-print:hover {
@@ -327,7 +325,12 @@
             <div class="certificate-container">
                 <!-- Header -->
                 <div class="cert-header">
-                    <img src="{{ asset('images/ncip_logo-removebg.png') }}" alt="NCIP Logo" class="cert-logo">
+                    {{-- ✅ FIXED LOGO PATH --}}
+                    <img src="{{ asset('images/ncip_logo.jpg') }}" 
+                         alt="NCIP Logo" 
+                         class="cert-logo"
+                         onerror="this.onerror=null; this.src='{{ asset('images/ncip_logo-removebg.png') }}';">
+                    
                     <div class="cert-header-text">
                         <p class="cert-republic">Republic of the Philippines<br>Office of the President</p>
                         <p class="cert-ncip">NATIONAL COMMISSION ON INDIGENOUS PEOPLES</p>
@@ -346,7 +349,7 @@
 
                 <!-- Content -->
                 <div class="cert-content">
-                    <p style="text-align: center; font-weight: bold;font-size: 20px; text-indent: 0;">BE IT KNOWN</p>
+                    <p style="text-align: center; font-weight: bold; font-size: 20px; text-indent: 0;">BE IT KNOWN</p>
                     <p style="text-align: center; font-weight: bold; font-size: 18px; text-indent: 0;">that</p>
 
                     <p style="text-align: center; text-indent: 0;">
@@ -355,16 +358,15 @@
 
                     <p>
                         Is a <span class="cert-highlight">Bonafide member</span> of the <span class="cert-highlight">{{ $coc->applicant->tribe ?? 'BAGO' }}</span> Indigenous Cultural Communities as certified by their IP Leader 
-                    <strong>
-                        <span class="cert-highlight">
-                            {{ strtoupper($coc->applicant->leader ?? 'IP Leader') }}
-                        </span>
-                        of 
-                        {{ $coc->applicant->barangay_name ?? 'Barangay' }}, 
-                        {{ $coc->applicant->municipality_name ?? 'Municipality' }}, 
-                        Nueva Ecija.
-                    </strong>
-
+                        <strong>
+                            <span class="cert-highlight">
+                                {{ strtoupper($coc->applicant->leader ?? 'IP Leader') }}
+                            </span>
+                            of 
+                            {{ $coc->applicant->barangay_name ?? 'Barangay' }}, 
+                            {{ $coc->applicant->municipality_name ?? 'Municipality' }}, 
+                            Nueva Ecija.
+                        </strong>
                     </p>
 
                     <p>
@@ -408,12 +410,11 @@
                 <div class="cert-footer-box">
                     <div class="cert-footer-code">COC-R02-NUE-09-25-2025</div>
                 </div>
-                 <div class="cert-footer-note" >NOT VALID WITHOUT SEAL</div>
+                <div class="cert-footer-note">NOT VALID WITHOUT SEAL</div>
             </div>
         </div>
 
         <!-- Action Buttons -->
-      <!-- Action Buttons -->
         <div class="action-buttons">
             <a href="{{ route('admin.applicants.transaction', $coc->applicant->id) }}" class="btn-action btn-back">
                 <i class="fas fa-arrow-left"></i>
@@ -425,8 +426,6 @@
                 <span>Print Certificate</span>
             </button>
         </div>
-
-
 
     @else
         <!-- Alert for Non-Approved -->
