@@ -802,8 +802,7 @@
             }
         }
 
-      /* Pagination */
-/* ===================================
+   /* ===================================
    PAGINATION - MOBILE OPTIMIZED
    =================================== */
 
@@ -949,89 +948,33 @@
 
 @media (max-width: 480px) {
     .pagination {
-        gap: 6px;
-        padding: 1rem 0.5rem;
-        flex-direction: column;
-        align-items: stretch;
+        gap: 12px;
+        padding: 1rem;
+        flex-direction: row;
+        align-items: center;
+        justify-content: center;
     }
 
-    /* Buttons row */
     .pagination button#prevBtn,
     .pagination button#nextBtn {
-        flex: 1;
-        min-width: 0;
-        padding: 12px 10px;
-        font-size: 0.8rem;
-        order: 1;
-    }
-
-    /* Create button group at top */
-    .pagination button#prevBtn {
-        order: 1;
-        border-radius: 6px 0 0 6px;
-        margin-right: 0;
-    }
-
-    .pagination button#nextBtn {
-        order: 2;
-        border-radius: 0 6px 6px 0;
-        margin-left: 0;
-    }
-
-    /* Wrapper for prev/next buttons */
-    .pagination {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        grid-template-rows: auto auto;
-        gap: 8px;
-    }
-
-    .pagination button#prevBtn {
-        grid-column: 1;
-        grid-row: 1;
-        border-radius: 6px;
-        margin: 0;
-    }
-
-    .pagination button#nextBtn {
-        grid-column: 2;
-        grid-row: 1;
-        border-radius: 6px;
-        margin: 0;
-    }
-
-    /* Page numbers span full width below buttons */
-    #pageNumbers {
-        grid-column: 1 / -1;
-        grid-row: 2;
-        gap: 5px;
-        order: unset;
-        width: 100%;
-        margin: 0;
-    }
-
-    #pageNumbers button {
-        min-width: 36px;
-        height: 36px;
-        padding: 4px 8px;
-        font-size: 0.75rem;
         flex: 0 1 auto;
+        min-width: 85px;
+        padding: 12px 16px;
+        font-size: 0.85rem;
+        border-radius: 6px;
     }
 
-    /* Hide non-essential page numbers on very small screens */
-    #pageNumbers button:not(.active-page):nth-child(n+4) {
-        display: none;
+    /* Hide all page numbers on mobile */
+    #pageNumbers {
+        display: none !important;
     }
 
-    /* Always show first, last, and active */
-    #pageNumbers button:first-child,
-    #pageNumbers button:last-child,
-    #pageNumbers button.active-page {
-        display: flex !important;
-    }
-
-    #pageNumbers .ellipsis {
-        padding: 0 4px;
+    /* Show only current page indicator */
+    #pageNumbers::after {
+        content: attr(data-current);
+        display: inline-block;
+        color: #333;
+        font-weight: 600;
         font-size: 0.9rem;
     }
 }
@@ -1042,33 +985,20 @@
 
 @media (max-width: 360px) {
     .pagination {
-        gap: 6px;
-        padding: 0.75rem 0.5rem;
+        gap: 8px;
+        padding: 0.75rem;
     }
 
     .pagination button#prevBtn,
     .pagination button#nextBtn {
-        padding: 10px 8px;
-        font-size: 0.75rem;
-        min-width: 0;
-        flex: 1;
+        padding: 10px 12px;
+        font-size: 0.8rem;
+        min-width: 75px;
     }
 
-    #pageNumbers button {
-        min-width: 32px;
-        height: 32px;
-        padding: 2px 6px;
-        font-size: 0.7rem;
-    }
-
-    #pageNumbers button:not(.active-page):nth-child(n+3) {
-        display: none;
-    }
-
-    #pageNumbers button:first-child,
-    #pageNumbers button:last-child,
-    #pageNumbers button.active-page {
-        display: flex !important;
+    /* Hide page numbers on extra small screens */
+    #pageNumbers {
+        display: none !important;
     }
 }
 
