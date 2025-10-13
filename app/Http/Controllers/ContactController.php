@@ -23,17 +23,24 @@ class ContactController extends Controller
             // Log for debugging
             Log::info('📧 CONTACT FORM RECEIVED:', $validated);
 
+            // Prepare the data for email
+            $name = $validated['name'];
+            $email = $validated['email'];
+            $phone = $validated['phone'] ?? 'Not provided';
+            $subject = $validated['subject'] ?? 'No subject';
+            $message = $validated['message'];
+
             // Send simple email without Mail class
-            Mail::send([], [], function ($message) use ($validated) {
-                $message->to('ninoemmanueltadeo@gmail.com')
+            Mail::send([], [], function ($mailMessage) use ($name, $email, $phone, $subject, $message) {
+                $mailMessage->to('ninoemmanueltadeo@gmail.com')
                         ->subject('📧 New Contact Form - NCIP Website')
                         ->html("
                             <h2>New Contact Form Submission</h2>
-                            <p><strong>Name:</strong> {$validated['name']}</p>
-                            <p><strong>Email:</strong> {$validated['email']}</p>
-                            <p><strong>Phone:</strong> {$validated['phone'] ?? 'Not provided'}</p>
-                            <p><strong>Subject:</strong> {$validated['subject'] ?? 'No subject'}</p>
-                            <p><strong>Message:</strong> {$validated['message']}</p>
+                            <p><strong>Name:</strong> {$name}</p>
+                            <p><strong>Email:</strong> {$email}</p>
+                            <p><strong>Phone:</strong> {$phone}</p>
+                            <p><strong>Subject:</strong> {$subject}</p>
+                            <p><strong>Message:</strong> {$message}</p>
                             <hr>
                             <p><small>Sent from NCIP Nueva Ecija website</small></p>
                         ");
