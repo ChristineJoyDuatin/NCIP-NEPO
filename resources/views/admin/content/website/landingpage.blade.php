@@ -73,7 +73,7 @@
         <!-- Header -->
         <header class="header">
             <div class="header-container">
-                <div class="logo"></div>
+                <div class="logo" style="background-image: url('{{ asset('images/ncip_logo.jpg') }}');"></div>
                 <div class="org-title">
                     <h1>National Commission on Indigenous Peoples</h1>
                     <p>Nueva Ecija Provincial Office</p>
