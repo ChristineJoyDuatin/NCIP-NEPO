@@ -87,11 +87,16 @@
         text-align: center;
     }
 
-    .sidebar ul.nav li a:hover,
-    .sidebar ul.nav li.active a {
-        background: #e8f7e9;
-        color: #000;
+    .sidebar ul.nav li a:hover {
+        background: #f5f5f5;
+           color: #3e7b27;
+        
     }
+     .sidebar ul.nav li.active a{
+           background: #3e7b27;
+            color: #fff;
+            font-weight: 500;
+     }
 
     .sidebar .user-info {
         text-align: center;
