@@ -10,7 +10,6 @@ class ContactController extends Controller
 {
     public function submit(Request $request)
     {
-        // Validate the form data
         $validated = $request->validate([
             'name' => 'required|string|max:255',
             'email' => 'required|email|max:255',
@@ -22,39 +21,39 @@ class ContactController extends Controller
         try {
             Log::info('📧 CONTACT FORM RECEIVED:', $validated);
 
-            $name = $validated['name'];
-            $userEmail = $validated['email']; // User's email from form
-            $phone = $validated['phone'] ?: 'Not provided';
-            $subject = $validated['subject'] ?: 'General Inquiry';
+            // ✅ SOLUTION: Temporarily override mail config
+            config([
+                'mail.from.address' => $validated['email'],
+                'mail.from.name' => $validated['name']
+            ]);
 
-            // ✅ FIX: Use user's email as the FROM address
-            Mail::send([], [], function ($mailMessage) use ($name, $userEmail, $phone, $subject, $validated) {
-                $mailMessage->from($userEmail, $name) // ⬅️ USER'S EMAIL AS SENDER
-                          ->to('ninoemmanueltadeo@gmail.com') // ⬅️ YOUR EMAIL AS RECIPIENT
-                          ->subject('📧 Website Contact: ' . $subject)
+            // Now send email - it will use user's email as sender
+            Mail::send([], [], function ($mailMessage) use ($validated) {
+                $mailMessage->to('ninoemmanueltadeo@gmail.com')
+                          ->subject('📧 Website Contact: ' . ($validated['subject'] ?: 'General Inquiry'))
                           ->html("
                               <h2>New Contact Form Submission</h2>
-                              <p><strong>From:</strong> {$name} ({$userEmail})</p>
-                              <p><strong>Phone:</strong> {$phone}</p>
-                              <p><strong>Subject:</strong> {$subject}</p>
-                              <p><strong>Message:</strong></p>
-                              <div style='background: #f5f5f5; padding: 15px; border-radius: 5px;'>
-                                  {$validated['message']}
-                              </div>
+                              <p><strong>From:</strong> {$validated['name']} ({$validated['email']})</p>
+                              <p><strong>Phone:</strong> " . ($validated['phone'] ?: 'Not provided') . "</p>
+                              <p><strong>Subject:</strong> " . ($validated['subject'] ?: 'No subject') . "</p>
+                              <p><strong>Message:</strong><br>{$validated['message']}</p>
                               <hr>
-                              <p><small>Sent from NCIP Nueva Ecija website contact form</small></p>
+                              <p><small>Sent from NCIP Nueva Ecija website</small></p>
                           ");
             });
 
-            Log::info('✅ EMAIL SENT FROM USER TO OFFICE');
+            // ✅ Reset to default config
+            config([
+                'mail.from.address' => env('MAIL_FROM_ADDRESS', 'noreply@ncip-nuevaecija.site'),
+                'mail.from.name' => env('MAIL_FROM_NAME', 'NCIP Nueva Ecija')
+            ]);
 
             return redirect()->route('contacts')
-                ->with('success', '✅ Thank you for your message! We will get back to you soon.');
+                ->with('success', '✅ Thank you for your message! We will respond soon.');
 
         } catch (\Exception $e) {
-            Log::error('❌ Email sending failed: ' . $e->getMessage());
-            
-            return back()->with('error', '❌ Sorry, there was an error sending your message. Please try again later.');
+            Log::error('❌ Email error: ' . $e->getMessage());
+            return back()->with('error', '❌ System error. Please try again.');
         }
     }
 }
