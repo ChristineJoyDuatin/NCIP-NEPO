@@ -5,9 +5,29 @@
 
 @section('content')
 @include('applicant.coc.progress-circle', ['currentStep' => 1])
+
 <div class="container-fluid px-2 px-md-4 py-3 py-md-4">
     <div class="row justify-content-center">
         <div class="col-12 col-sm-11 col-md-10 col-lg-8 col-xl-7">
+            
+            {{-- ✅ ERROR SUMMARY ALERT --}}
+            @if ($errors->any())
+                <div class="alert alert-danger alert-dismissible fade show mb-3" role="alert">
+                    <div class="d-flex align-items-start">
+                        <i class="fas fa-exclamation-triangle me-2 mt-1"></i>
+                        <div class="flex-grow-1">
+                            <strong>May {{ $errors->count() }} error(s) sa iyong form:</strong>
+                            <ul class="mb-0 mt-2 ps-3">
+                                @foreach ($errors->all() as $error)
+                                    <li class="mb-1">{{ $error }}</li>
+                                @endforeach
+                            </ul>
+                        </div>
+                    </div>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            @endif
+
             <div class="form-card">
                 <div class="card-header">
                     <h2 class="card-title">NCIP COC Form 1</h2>
@@ -26,16 +46,21 @@
                                 <div class="searchable-select">
                                     <input type="text" 
                                            id="provinceSearch" 
-                                           class="form-control search-input" 
+                                           class="form-control search-input @error('province') is-invalid @enderror" 
                                            placeholder="Search province" 
                                            autocomplete="address-level1"
                                            required
                                            value="{{ old('province_name', session('coc_step1.province_name') ?? '') }}">
                                     <i class="fas fa-chevron-down dropdown-icon"></i>
-                                    <input type="hidden" name="province" id="province" required value="{{ old('province', session('coc_step1.province') ?? '') }}" aria-hidden="true">
-                                    <input type="hidden" name="province_name" id="province_name" required value="{{ old('province_name', session('coc_step1.province_name') ?? '') }}" aria-hidden="true">
-                                    <ul id="provinceList" class="dropdown-list" role="listbox" aria-label="Province options"></ul>
+                                    <input type="hidden" name="province" id="province" required value="{{ old('province', session('coc_step1.province') ?? '') }}">
+                                    <input type="hidden" name="province_name" id="province_name" required value="{{ old('province_name', session('coc_step1.province_name') ?? '') }}">
+                                    <ul id="provinceList" class="dropdown-list" role="listbox"></ul>
                                 </div>
+                                @error('province')
+                                    <div class="invalid-feedback d-block">
+                                        <i class="fas fa-exclamation-circle"></i> {{ $message }}
+                                    </div>
+                                @enderror
                             </div>
 
                             <div class="form-group">
@@ -43,16 +68,21 @@
                                 <div class="searchable-select">
                                     <input type="text" 
                                            id="municipalitySearch" 
-                                           class="form-control search-input" 
+                                           class="form-control search-input @error('municipality') is-invalid @enderror" 
                                            placeholder="Search municipality" 
                                            autocomplete="address-level2"
                                            required
                                            value="{{ old('municipality_name', session('coc_step1.municipality_name') ?? '') }}">
                                     <i class="fas fa-chevron-down dropdown-icon"></i>
-                                    <input type="hidden" name="municipality" id="municipality" required value="{{ old('municipality', session('coc_step1.municipality') ?? '') }}" aria-hidden="true">
-                                    <input type="hidden" name="municipality_name" id="municipality_name" required value="{{ old('municipality_name', session('coc_step1.municipality_name') ?? '') }}" aria-hidden="true">
-                                    <ul id="municipalityList" class="dropdown-list" role="listbox" aria-label="Municipality options"></ul>
+                                    <input type="hidden" name="municipality" id="municipality" required value="{{ old('municipality', session('coc_step1.municipality') ?? '') }}">
+                                    <input type="hidden" name="municipality_name" id="municipality_name" required value="{{ old('municipality_name', session('coc_step1.municipality_name') ?? '') }}">
+                                    <ul id="municipalityList" class="dropdown-list" role="listbox"></ul>
                                 </div>
+                                @error('municipality')
+                                    <div class="invalid-feedback d-block">
+                                        <i class="fas fa-exclamation-circle"></i> {{ $message }}
+                                    </div>
+                                @enderror
                             </div>
 
                             <div class="form-group">
@@ -60,23 +90,27 @@
                                 <div class="searchable-select">
                                     <input type="text" 
                                            id="barangaySearch" 
-                                           class="form-control search-input" 
+                                           class="form-control search-input @error('barangay') is-invalid @enderror" 
                                            placeholder="Search barangay" 
                                            autocomplete="address-level3"
                                            required
                                            value="{{ old('barangay_name', session('coc_step1.barangay_name') ?? '') }}">
                                     <i class="fas fa-chevron-down dropdown-icon"></i>
-                                    <input type="hidden" name="barangay" id="barangay" required value="{{ old('barangay', session('coc_step1.barangay') ?? '') }}" aria-hidden="true">
-                                    <input type="hidden" name="barangay_name" id="barangay_name" required value="{{ old('barangay_name', session('coc_step1.barangay_name') ?? '') }}" aria-hidden="true">
-                                    <ul id="barangayList" class="dropdown-list" role="listbox" aria-label="Barangay options"></ul>
+                                    <input type="hidden" name="barangay" id="barangay" required value="{{ old('barangay', session('coc_step1.barangay') ?? '') }}">
+                                    <input type="hidden" name="barangay_name" id="barangay_name" required value="{{ old('barangay_name', session('coc_step1.barangay_name') ?? '') }}">
+                                    <ul id="barangayList" class="dropdown-list" role="listbox"></ul>
                                 </div>
+                                @error('barangay')
+                                    <div class="invalid-feedback d-block">
+                                        <i class="fas fa-exclamation-circle"></i> {{ $message }}
+                                    </div>
+                                @enderror
                             </div>
                         </div>
 
                         {{-- Purpose --}}
                         <div class="form-section">
-                            {{-- <h4 class="section-title">Purpose</h4> --}}
-                              <legend class="form-label">Purpose: (Check only one box)</legend>
+                            <legend class="form-label">Purpose: (Check only one box)</legend>
                             @php
                                 $purposes = [
                                     'Scholarship (SCH)','Local Employment (LE)','Land Matter (LM)','Civil Service Commission (CSC)',
@@ -102,16 +136,26 @@
                                     @endforeach
                                 </div>
                             </fieldset>
+                            @error('purpose')
+                                <div class="invalid-feedback d-block mt-2">
+                                    <i class="fas fa-exclamation-circle"></i> {{ $message }}
+                                </div>
+                            @enderror
 
                             <div class="form-group mt-3">
                                 <label class="form-label" for="purpose_others">Others (specify)</label>
                                 <input type="text" 
                                        id="purpose_others"
                                        name="purpose_others" 
-                                       class="form-control" 
+                                       class="form-control @error('purpose_others') is-invalid @enderror" 
                                        placeholder="Type if not listed above"
                                        autocomplete="off"
-                                       value="{{ session('coc_step1.purpose_others') ?? '' }}">
+                                       value="{{ old('purpose_others', session('coc_step1.purpose_others') ?? '') }}">
+                                @error('purpose_others')
+                                    <div class="invalid-feedback d-block">
+                                        <i class="fas fa-exclamation-circle"></i> {{ $message }}
+                                    </div>
+                                @enderror
                             </div>
                         </div>
 
@@ -126,10 +170,15 @@
                                         <input type="text" 
                                                id="first_name"
                                                name="first_name" 
-                                               class="form-control" 
+                                               class="form-control @error('first_name') is-invalid @enderror" 
                                                autocomplete="given-name"
                                                required
                                                value="{{ old('first_name', $user->first_name ?? session('coc_step1.first_name', '')) }}">
+                                        @error('first_name')
+                                            <div class="invalid-feedback d-block">
+                                                <i class="fas fa-exclamation-circle"></i> {{ $message }}
+                                            </div>
+                                        @enderror
                                     </div>
                                 </div>
                                 <div class="col-md-6">
@@ -138,10 +187,15 @@
                                         <input type="text" 
                                                id="last_name"
                                                name="last_name" 
-                                               class="form-control" 
+                                               class="form-control @error('last_name') is-invalid @enderror" 
                                                autocomplete="family-name"
                                                required
                                                value="{{ old('last_name', $user->last_name ?? session('coc_step1.last_name', '')) }}">
+                                        @error('last_name')
+                                            <div class="invalid-feedback d-block">
+                                                <i class="fas fa-exclamation-circle"></i> {{ $message }}
+                                            </div>
+                                        @enderror
                                     </div>
                                 </div>
                             </div>
@@ -150,23 +204,33 @@
                                 <div class="col-md-6">
                                     <div class="form-group">
                                         <label class="form-label required" for="sex">Sex</label>
-                                        <select name="sex" id="sex" class="form-control" autocomplete="sex" required>
+                                        <select name="sex" id="sex" class="form-control @error('sex') is-invalid @enderror" autocomplete="sex" required>
                                             <option value="">Select</option>
                                             <option value="Male" {{ old('sex', session('coc_step1.sex', '')) == 'Male' ? 'selected' : '' }}>Male</option>
                                             <option value="Female" {{ old('sex', session('coc_step1.sex', '')) == 'Female' ? 'selected' : '' }}>Female</option>
                                         </select>
+                                        @error('sex')
+                                            <div class="invalid-feedback d-block">
+                                                <i class="fas fa-exclamation-circle"></i> {{ $message }}
+                                            </div>
+                                        @enderror
                                     </div>
                                 </div>
                                 <div class="col-md-6">
                                     <div class="form-group">
                                         <label class="form-label required" for="civil_status">Civil Status</label>
-                                        <select name="civil_status" id="civil_status" class="form-control" autocomplete="off" required>
+                                        <select name="civil_status" id="civil_status" class="form-control @error('civil_status') is-invalid @enderror" autocomplete="off" required>
                                             <option value="">Select</option>
                                             <option value="Single" {{ old('civil_status', session('coc_step1.civil_status', '')) == 'Single' ? 'selected' : '' }}>Single</option>
                                             <option value="Married" {{ old('civil_status', session('coc_step1.civil_status', '')) == 'Married' ? 'selected' : '' }}>Married</option>
                                             <option value="Widowed" {{ old('civil_status', session('coc_step1.civil_status', '')) == 'Widowed' ? 'selected' : '' }}>Widowed</option>
                                             <option value="Separated" {{ old('civil_status', session('coc_step1.civil_status', '')) == 'Separated' ? 'selected' : '' }}>Separated</option>
                                         </select>
+                                        @error('civil_status')
+                                            <div class="invalid-feedback d-block">
+                                                <i class="fas fa-exclamation-circle"></i> {{ $message }}
+                                            </div>
+                                        @enderror
                                     </div>
                                 </div>
                             </div>
@@ -176,40 +240,56 @@
                                 <input type="text" 
                                        id="place_origin"
                                        name="place_origin" 
-                                       class="form-control" 
+                                       class="form-control @error('place_origin') is-invalid @enderror" 
                                        autocomplete="off"
                                        required
                                        value="{{ old('place_origin', session('coc_step1.place_origin', '')) }}">
+                                @error('place_origin')
+                                    <div class="invalid-feedback d-block">
+                                        <i class="fas fa-exclamation-circle"></i> {{ $message }}
+                                    </div>
+                                @enderror
                             </div>
 
                             <div class="row">
                                 <div class="col-md-6">
                                     <div class="form-group">
-                                        <label class="form-label" for="date_of_birth">Date of Birth</label>
+                                        <label class="form-label required" for="date_of_birth">Date of Birth</label>
                                         <input type="date" 
                                                id="date_of_birth"
                                                name="date_of_birth" 
-                                               class="form-control"
+                                               class="form-control @error('date_of_birth') is-invalid @enderror"
                                                autocomplete="bday"
+                                               required
                                                value="{{ old('date_of_birth', session('coc_step1.date_of_birth', '')) }}">
+                                        @error('date_of_birth')
+                                            <div class="invalid-feedback d-block">
+                                                <i class="fas fa-exclamation-circle"></i> {{ $message }}
+                                            </div>
+                                        @enderror
                                     </div>
                                 </div>
                                 <div class="col-md-6">
                                     <div class="form-group">
-                                        <label class="form-label" for="ip_group">IP Group</label>
+                                        <label class="form-label required" for="ip_group">IP Group</label>
                                         <input type="text" 
                                                id="ip_group"
                                                name="ip_group" 
-                                               class="form-control"
+                                               class="form-control @error('ip_group') is-invalid @enderror"
                                                autocomplete="off"
+                                               required
                                                value="{{ old('ip_group', session('coc_step1.ip_group', '')) }}">
+                                        @error('ip_group')
+                                            <div class="invalid-feedback d-block">
+                                                <i class="fas fa-exclamation-circle"></i> {{ $message }}
+                                            </div>
+                                        @enderror
                                     </div>
                                 </div>
                             </div>
                         </div>
 
                         {{-- Spouse Information --}}
-                
                         <div class="form-section">
                             <p class="spouse-note">If married, provide the name of your spouse. If not married, indicate N/A.</p>
                             
@@ -220,10 +300,15 @@
                                         <input type="text" 
                                                name="spouse_first_name" 
                                                id="spouse_first_name"
-                                               class="form-control"
+                                               class="form-control @error('spouse_first_name') is-invalid @enderror"
                                                placeholder="First name"
                                                autocomplete="off"
                                                value="{{ old('spouse_first_name', $user->spouse_first_name ?? '') }}">
+                                        @error('spouse_first_name')
+                                            <div class="invalid-feedback d-block">
+                                                <i class="fas fa-exclamation-circle"></i> {{ $message }}
+                                            </div>
+                                        @enderror
                                     </div>
                                 </div>
                                 <div class="col-md-6">
@@ -232,15 +317,19 @@
                                         <input type="text" 
                                                name="spouse_last_name" 
                                                id="spouse_last_name"
-                                               class="form-control"
+                                               class="form-control @error('spouse_last_name') is-invalid @enderror"
                                                placeholder="Last name"
                                                autocomplete="off"
                                                value="{{ old('spouse_last_name', $user->spouse_last_name ?? '') }}">
+                                        @error('spouse_last_name')
+                                            <div class="invalid-feedback d-block">
+                                                <i class="fas fa-exclamation-circle"></i> {{ $message }}
+                                            </div>
+                                        @enderror
                                     </div>
                                 </div>
                             </div>
                         </div>
-
 
                         {{-- Submit --}}
                         <div class="form-actions">
@@ -256,7 +345,78 @@
 </div>
 
 <style>
-/* Simple Clean Design */
+/* ✅ ERROR STYLING */
+.alert-danger {
+    background-color: #f8d7da;
+    border: 1px solid #f5c6cb;
+    border-left: 4px solid #dc3545;
+    color: #721c24;
+    border-radius: 6px;
+    animation: slideDown 0.3s ease-out;
+}
+
+@keyframes slideDown {
+    from {
+        opacity: 0;
+        transform: translateY(-20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.alert-danger strong {
+    display: block;
+    margin-bottom: 0.5rem;
+}
+
+.alert-danger ul {
+    list-style-position: inside;
+}
+
+.alert-danger ul li {
+    margin-bottom: 0.25rem;
+}
+
+.form-control.is-invalid {
+    border-color: #dc3545;
+    background-color: #fff5f5;
+    padding-right: calc(1.5em + 0.75rem);
+    background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' width='12' height='12' fill='none' stroke='%23dc3545'%3e%3ccircle cx='6' cy='6' r='4.5'/%3e%3cpath stroke-linejoin='round' d='M5.8 3.6h.4L6 6.5z'/%3e%3ccircle cx='6' cy='8.2' r='.6' fill='%23dc3545' stroke='none'/%3e%3c/svg%3e");
+    background-repeat: no-repeat;
+    background-position: right calc(0.375em + 0.1875rem) center;
+    background-size: calc(0.75em + 0.375rem) calc(0.75em + 0.375rem);
+    animation: shake 0.3s ease-in-out;
+}
+
+@keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-5px); }
+    75% { transform: translateX(5px); }
+}
+
+.form-control.is-invalid:focus {
+    border-color: #dc3545;
+    box-shadow: 0 0 0 0.2rem rgba(220, 53, 69, 0.25);
+}
+
+.invalid-feedback {
+    display: none;
+    color: #dc3545;
+    font-size: 0.875em;
+    margin-top: 0.25rem;
+}
+
+.invalid-feedback.d-block {
+    display: block !important;
+}
+
+.invalid-feedback i {
+    margin-right: 0.25rem;
+}
+
+/* Existing styles from original file */
 .form-card {
     background: #fff;
     border-radius: 8px;
@@ -282,7 +442,6 @@
     padding: clamp(1.25rem, 3vw, 2rem);
 }
 
-/* Form Sections */
 .form-section {
     margin-bottom: 2rem;
     padding-bottom: 1.5rem;
@@ -302,14 +461,6 @@
     border-bottom: 2px solid #28a745;
 }
 
-.helper-text {
-    color: #6c757d;
-    font-size: clamp(0.8rem, 2vw, 0.875rem);
-    margin-bottom: 1rem;
-    font-style: italic;
-}
-
-/* Form Groups */
 .form-group {
     margin-bottom: 1.25rem;
 }
@@ -352,7 +503,6 @@
 .form-control:focus {
     border-color: #222;
     outline: none;
-
 }
 
 .form-control:disabled {
@@ -365,7 +515,6 @@
     color: #adb5bd;
 }
 
-/* Searchable Select */
 .searchable-select {
     position: relative;
 }
@@ -417,7 +566,7 @@
 
 .dropdown-list li:hover,
 .dropdown-list li.highlighted {
-       background: #3e7b27;
+    background: #3e7b27;
     color: white;
 }
 
@@ -425,7 +574,6 @@
     border-bottom: none;
 }
 
-/* Checkbox Grid */
 .checkbox-grid {
     display: grid;
     grid-template-columns: 1fr;
@@ -460,7 +608,6 @@
     color: #495057;
 }
 
-/* Submit Button */
 .form-actions {
     padding-top: 1.5rem;
     margin-top: 1rem;
@@ -474,11 +621,10 @@
     font-weight: 600;
     border: none;
     border-radius: 6px;
-    background: #3e7b27 ;
+    background: #3e7b27;
     color: white;
     cursor: pointer;
     transition: background-color 0.2s;
-    
 }
 
 .btn-submit:hover:not(:disabled) {
@@ -490,15 +636,6 @@
     cursor: not-allowed;
 }
 
-.btn-submit.loading .btn-text {
-    display: none;
-}
-
-.btn-submit.loading .btn-loading {
-    display: inline-block;
-}
-
-/* Responsive */
 @media (min-width: 576px) {
     .checkbox-grid {
         grid-template-columns: repeat(2, 1fr);
@@ -507,7 +644,7 @@
 
 @media (max-width: 575px) {
     .form-control {
-        font-size: 16px; /* Prevents iOS zoom */
+        font-size: 16px;
     }
     
     select.form-control {
@@ -520,28 +657,49 @@
         padding: 1rem;
     }
 }
-
-/* Accessibility */
-@media (prefers-reduced-motion: reduce) {
-    * {
-        transition: none !important;
-    }
-}
-
-.form-control:focus-visible,
-.btn-submit:focus-visible {
-    outline-offset: 2px;
-}
 </style>
 
 <script>
-
 document.addEventListener("DOMContentLoaded", async () => {
     const form = document.getElementById("step1Form");
     const submitBtn = form.querySelector(".btn-submit");
     const civilStatusSelect = document.getElementById("civil_status");
     const spouseFirstName = document.getElementById("spouse_first_name");
     const spouseLastName = document.getElementById("spouse_last_name");
+
+    // ✅ AUTO-SCROLL TO FIRST ERROR
+    const firstError = document.querySelector('.is-invalid');
+    if (firstError) {
+        setTimeout(() => {
+            firstError.scrollIntoView({ 
+                behavior: 'smooth', 
+                block: 'center' 
+            });
+            firstError.focus();
+        }, 300);
+    }
+
+    // ✅ REAL-TIME NAME VALIDATION
+    const nameFields = document.querySelectorAll('input[name*="name"]');
+    nameFields.forEach(field => {
+        field.addEventListener('input', function(e) {
+            const value = this.value;
+            const regex = /^[a-zA-Z\s\-\.]*$/;
+            
+            if (!regex.test(value)) {
+                this.value = value.replace(/[^a-zA-Z\s\-\.]/g, '');
+            }
+            
+            // Remove error styling if valid
+            if (this.value.length > 0 && regex.test(this.value)) {
+                this.classList.remove('is-invalid');
+                const errorDiv = this.nextElementSibling;
+                if (errorDiv && errorDiv.classList.contains('invalid-feedback')) {
+                    errorDiv.style.display = 'none';
+                }
+            }
+        });
+    });
 
     // Handle spouse fields based on civil status
     function toggleSpouseFields() {
@@ -561,252 +719,10 @@ document.addEventListener("DOMContentLoaded", async () => {
         }
     }
 
-    // Initialize on load
     toggleSpouseFields();
     civilStatusSelect.addEventListener('change', toggleSpouseFields);
 
     // Load location data
     try {
         const [provincesRes, municipalitiesRes, barangaysRes] = await Promise.all([
-            fetch('/data/provinces.json'),
-            fetch('/data/mun.json'),
-            fetch('/data/brgy.json')
-        ]);
-        
-        if (!provincesRes.ok || !municipalitiesRes.ok || !barangaysRes.ok) {
-            throw new Error('Failed to fetch location data');
-        }
-        
-        const provinces = (await provincesRes.json()).RECORDS;
-        const municipalities = (await municipalitiesRes.json()).RECORDS;
-        const barangays = (await barangaysRes.json()).RECORDS;
-
-        function setupSearch(inputId, listId, hiddenId, hiddenNameId, dataset, filterKey, labelKey, parentFilterKey = null, parentInputId = null) {
-            const input = document.getElementById(inputId);
-            const list = document.getElementById(listId);
-            const hidden = document.getElementById(hiddenId);
-            const hiddenName = document.getElementById(hiddenNameId);
-            let debounceTimer;
-
-            input.addEventListener("input", () => {
-                clearTimeout(debounceTimer);
-                debounceTimer = setTimeout(() => {
-                    const query = input.value.toLowerCase().trim();
-                    let filtered = dataset;
-
-                    if (parentFilterKey && parentInputId) {
-                        const parentVal = document.getElementById(parentInputId).value;
-                        if (parentVal) {
-                            filtered = filtered.filter(item => item[parentFilterKey] === parentVal);
-                        }
-                    }
-
-                    if (query) {
-                        filtered = filtered.filter(item => 
-                            item[labelKey].toLowerCase().includes(query)
-                        ).slice(0, 50);
-                    } else {
-                        filtered = filtered.slice(0, 50);
-                    }
-
-                    if (input.value !== hiddenName.value) {
-                        hidden.value = "";
-                        hiddenName.value = "";
-                    }
-
-                    renderDropdown(filtered);
-                }, 300);
-            });
-
-            input.addEventListener("focus", () => {
-                if (input.value && !hidden.value) {
-                    input.dispatchEvent(new Event('input'));
-                }
-            });
-
-            input.addEventListener("blur", () => {
-                setTimeout(() => {
-                    list.style.display = "none";
-                }, 200);
-            });
-
-            input.addEventListener('keydown', function(e) {
-                if (list.style.display === 'none') return;
-                
-                const items = Array.from(list.querySelectorAll('li'));
-                let currentIndex = items.findIndex(item => item.classList.contains('highlighted'));
-
-                switch(e.key) {
-                    case 'ArrowDown':
-                        e.preventDefault();
-                        currentIndex = currentIndex < items.length - 1 ? currentIndex + 1 : 0;
-                        highlightItem(items, currentIndex);
-                        break;
-                    case 'ArrowUp':
-                        e.preventDefault();
-                        currentIndex = currentIndex > 0 ? currentIndex - 1 : items.length - 1;
-                        highlightItem(items, currentIndex);
-                        break;
-                    case 'Enter':
-                        e.preventDefault();
-                        if (currentIndex >= 0 && items[currentIndex]) {
-                            items[currentIndex].click();
-                        }
-                        break;
-                    case 'Escape':
-                        list.style.display = 'none';
-                        break;
-                }
-            });
-
-            function renderDropdown(items) {
-                list.innerHTML = "";
-                
-                if (items.length === 0) {
-                    const li = document.createElement("li");
-                    li.textContent = "No results found";
-                    li.style.color = "#6c757d";
-                    li.style.fontStyle = "italic";
-                    li.setAttribute('role', 'option');
-                    list.appendChild(li);
-                } else {
-                    items.forEach(item => {
-                        const li = document.createElement("li");
-                        li.textContent = item[labelKey];
-                        li.setAttribute('data-value', item[filterKey]);
-                        li.setAttribute('role', 'option');
-                        
-                        li.addEventListener('click', () => {
-                            input.value = item[labelKey];
-                            hidden.value = item[filterKey];
-                            hiddenName.value = item[labelKey];
-                            list.style.display = "none";
-                            
-                            input.dispatchEvent(new Event('change'));
-                            clearDependentDropdowns(inputId);
-                        });
-                        
-                        list.appendChild(li);
-                    });
-                }
-
-                list.style.display = items.length ? "block" : "none";
-            }
-
-            function highlightItem(items, index) {
-                items.forEach(item => item.classList.remove('highlighted'));
-                if (items[index]) {
-                    items[index].classList.add('highlighted');
-                    items[index].scrollIntoView({ block: 'nearest', behavior: 'smooth' });
-                }
-            }
-        }
-
-        function clearDependentDropdowns(parentInputId) {
-            const dependencyMap = {
-                'provinceSearch': ['municipalitySearch', 'barangaySearch'],
-                'municipalitySearch': ['barangaySearch']
-            };
-
-            if (dependencyMap[parentInputId]) {
-                dependencyMap[parentInputId].forEach(id => {
-                    const input = document.getElementById(id);
-                    const hidden = document.getElementById(id.replace('Search', ''));
-                    const hiddenName = document.getElementById(id.replace('Search', '_name'));
-                    
-                    if (input) {
-                        input.value = '';
-                        if (hidden) hidden.value = '';
-                        if (hiddenName) hiddenName.value = '';
-                    }
-                });
-            }
-        }
-
-        setupSearch("provinceSearch", "provinceList", "province", "province_name", provinces, "provCode", "provDesc");
-        setupSearch("municipalitySearch", "municipalityList", "municipality", "municipality_name", municipalities, "citymunCode", "citymunDesc", "provCode", "province");
-        setupSearch("barangaySearch", "barangayList", "barangay", "barangay_name", barangays, "brgyCode", "brgyDesc", "citymunCode", "municipality");
-
-        document.addEventListener('click', function(e) {
-            if (!e.target.closest('.searchable-select')) {
-                document.querySelectorAll('.dropdown-list').forEach(list => {
-                    list.style.display = 'none';
-                });
-            }
-        });
-
-        form.addEventListener("submit", function(e) {
-            const province = document.getElementById("province").value;
-            const municipality = document.getElementById("municipality").value;
-            const barangay = document.getElementById("barangay").value;
-
-            if (!province || !municipality || !barangay) {
-                e.preventDefault();
-                alert("Please select Province, Municipality, and Barangay from the dropdown lists.");
-                return;
-            }
-
-            submitBtn.classList.add('loading');
-            submitBtn.disabled = true;
-        });
-
-    } catch (error) {
-        console.error('Error loading location data:', error);
-        alert('Error loading location data. Please refresh the page.');
-    }
-
-    if ('ontouchstart' in window) {
-        document.querySelectorAll('.form-control').forEach(input => {
-            input.addEventListener('touchstart', function() {
-                this.focus();
-            }, { passive: true });
-        });
-    }
-
-    let isSubmitting = false;
-    form.addEventListener('submit', function(e) {
-        if (isSubmitting) {
-            e.preventDefault();
-            return false;
-        }
-        isSubmitting = true;
-        setTimeout(() => { isSubmitting = false; }, 3000);
-    });
-
-    window.addEventListener('pageshow', function(e) {
-        if (e.persisted || (window.performance && window.performance.navigation.type === 2)) {
-            submitBtn.classList.remove('loading');
-            submitBtn.disabled = false;
-            isSubmitting = false;
-        }
-    });
-});
-
-    document.addEventListener("DOMContentLoaded", function () {
-    const purposeCheckboxes = document.querySelectorAll("input[name='purpose[]']");
-    const purposeOthers = document.getElementById("purpose_others");
-
-    // limit checkboxes to 1 only
-    purposeCheckboxes.forEach(cb => {
-        cb.addEventListener("change", function () {
-            if (this.checked) {
-                purposeCheckboxes.forEach(other => {
-                    if (other !== this) {
-                        other.checked = false;
-                    }
-                });
-                purposeOthers.value = ""; 
-            }
-        });
-    });
-
-    if (purposeOthers) {
-        purposeOthers.addEventListener("input", function () {
-            if (this.value.trim() !== "") {
-                purposeCheckboxes.forEach(cb => cb.checked = false);
-            }
-        });
-    }
-});
-</script>
-@endsection
+            fetch('/data/
