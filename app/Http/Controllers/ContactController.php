@@ -20,33 +20,33 @@ class ContactController extends Controller
         ]);
 
         try {
-            // Log for debugging
             Log::info('📧 CONTACT FORM RECEIVED:', $validated);
 
-            // Prepare the data for email
             $name = $validated['name'];
-            $email = $validated['email'];
-            $phone = $validated['phone'] ?? 'Not provided';
-            $subject = $validated['subject'] ?? 'No subject';
-            $message = $validated['message'];
+            $userEmail = $validated['email']; // User's email from form
+            $phone = $validated['phone'] ?: 'Not provided';
+            $subject = $validated['subject'] ?: 'General Inquiry';
 
-            // Send simple email without Mail class
-            Mail::send([], [], function ($mailMessage) use ($name, $email, $phone, $subject, $message) {
-                $mailMessage->to('ninoemmanueltadeo@gmail.com')
-                        ->subject('📧 New Contact Form - NCIP Website')
-                        ->html("
-                            <h2>New Contact Form Submission</h2>
-                            <p><strong>Name:</strong> {$name}</p>
-                            <p><strong>Email:</strong> {$email}</p>
-                            <p><strong>Phone:</strong> {$phone}</p>
-                            <p><strong>Subject:</strong> {$subject}</p>
-                            <p><strong>Message:</strong> {$message}</p>
-                            <hr>
-                            <p><small>Sent from NCIP Nueva Ecija website</small></p>
-                        ");
+            // ✅ FIX: Use user's email as the FROM address
+            Mail::send([], [], function ($mailMessage) use ($name, $userEmail, $phone, $subject, $validated) {
+                $mailMessage->from($userEmail, $name) // ⬅️ USER'S EMAIL AS SENDER
+                          ->to('ninoemmanueltadeo@gmail.com') // ⬅️ YOUR EMAIL AS RECIPIENT
+                          ->subject('📧 Website Contact: ' . $subject)
+                          ->html("
+                              <h2>New Contact Form Submission</h2>
+                              <p><strong>From:</strong> {$name} ({$userEmail})</p>
+                              <p><strong>Phone:</strong> {$phone}</p>
+                              <p><strong>Subject:</strong> {$subject}</p>
+                              <p><strong>Message:</strong></p>
+                              <div style='background: #f5f5f5; padding: 15px; border-radius: 5px;'>
+                                  {$validated['message']}
+                              </div>
+                              <hr>
+                              <p><small>Sent from NCIP Nueva Ecija website contact form</small></p>
+                          ");
             });
 
-            Log::info('✅ EMAIL SENT SUCCESSFULLY');
+            Log::info('✅ EMAIL SENT FROM USER TO OFFICE');
 
             return redirect()->route('contacts')
                 ->with('success', '✅ Thank you for your message! We will get back to you soon.');
