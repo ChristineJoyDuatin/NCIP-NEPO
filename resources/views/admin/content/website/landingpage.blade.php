@@ -44,7 +44,7 @@
            </li>
            <li>
               <a
-                href="#about"
+                href="#landingpage"
                 class="active"
                 onclick="toggleDropdown(event, this.parentNode)"
                 >About <i class="fa-solid fa-chevron-down arrow"></i
