@@ -40,7 +40,12 @@
                 <!-- <div class="page-indicator" id="pageIndicator">Home</div> -->
                     <ul class="nav-menu" id="navMenu">
                         <li>
-                            <a href="{{ route('landingpage') }}">Home</a>
+                            <a
+                href="#landingpage"
+                class="active"
+                onclick="toggleDropdown(event, this.parentNode)"
+                >Home <i class="fa-solid fa-chevron-down arrow"></i
+              ></a>
                         </li>
                         <li class="dropdown-item">
                             <a href="#about" onclick="toggleDropdown(event, this.parentNode)">About <i class="fa-solid fa-chevron-down arrow"></i></a>
