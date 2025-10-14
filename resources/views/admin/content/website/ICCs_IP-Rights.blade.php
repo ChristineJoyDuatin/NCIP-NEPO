@@ -902,41 +902,45 @@ background-size: cover;
 <body>
     <div class="main-container">
           <!-- Navigation -->
-        <nav class="nav-bar">
+         <nav class="nav-bar">
             <div class="nav-container">
-                <!-- Logo Section-->
                 <div class="Logo">
-                    <div class="Logo">
                      <img src="{{ asset('images/ncip_logo.jpg') }}" alt="NCIP Logo" />
                      <span class="logo-text">NCIP NEPO</span>
+                </div> 
                 <button class="mobile-menu-btn" onclick="toggleMobileMenu()">
                     <i class="fas fa-bars"></i>
                 </button>
                 <!-- <div class="page-indicator" id="pageIndicator">Home</div> -->
-                <ul class="nav-menu" id="navMenu">
-                    <li>
+                    <ul class="nav-menu" id="navMenu">
+                        <li>
                             <a href="{{ route('landingpage') }}">Home</a>
                         </li>
-                    <li class="dropdown-item">
-                        <a href="#about" class="active"  onclick="toggleDropdown(event, this.parentNode)">About <i class="fa-solid fa-chevron-down arrow"></i></a>
-                        <div class="dropdown">
-                            <a href="{{ url('about-us') }}">About Us</a>
+                        <li class="dropdown-item">
+                            <a href="#about" onclick="toggleDropdown(event, this.parentNode)">About <i class="fa-solid fa-chevron-down arrow"></i></a>
+                            <div class="dropdown">
+                                <a href="{{ url('about-us') }}">About Us</a>
                                 <a href="{{ url('iccs-ips-rights') }}">ICCs/IPs Rights</a>
-                        </div>
-                    </li>
-                    <li class="dropdown-item">
-                        <a href="#program" onclick="toggleDropdown(event, this.parentNode)">Program <i class="fa-solid fa-chevron-down arrow"></i></a>
-                        <div class="dropdown">
-                           <a href="{{ url('programs-pps') }}">Project, Programs & Services (PPS)</a>
-                           <a href="{{ url('accomplishments') }}">Accomplishments</a>
-                        </div>
-                    </li>
-                     <li><a href="{{ url('partnership') }}">Partnership</a></li>
+                            </div>
+                        </li>
+                
+
+                        <li class="dropdown-item">
+                            <a href="#program" onclick="toggleDropdown(event, this.parentNode)">
+                                Program <i class="fa-solid fa-chevron-down arrow"></i>
+                            </a>
+                            <div class="dropdown">
+                                <a href="{{ url('programs-pps') }}">Project, Programs & Services (PPS)</a>
+                                <a href="{{ url('accomplishments') }}">Accomplishments</a>
+                            </div>
+                        </li>
+                        <li><a href="{{ url('partnership') }}">Partnership</a></li>
                         <li><a href="{{ url('contacts') }}">Contact Us</a></li>
                         <li><a href="{{ url('news') }}">News</a></li>
-                     <li class="mobile-login"><a href="{{ route('login') }}" class="login-btn">Login</a></li>
-                </ul>
-                 <a href="{{ route('login') }}" class="login-btn desktop-login">Login</a>
+                        <li class="mobile-login"><a href="{{ route('login') }}" class="login-btn">Login</a></li>
+                    </ul>
+                        <a href="{{ route('login') }}" class="login-btn desktop-login">Login</a>
+
             </div>
         </nav>
 
