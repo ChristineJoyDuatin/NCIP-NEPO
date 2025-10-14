@@ -6,18 +6,9 @@
     <title>About Us | NCIP Nueva Ecija</title>
       <link rel="icon" href="{{ asset('images/ncip_logo.jpg') }}" type="image/jpeg">
     <link rel="icon" href="{{ asset('images/favicon.png') }}" type="image/png">
-    <link
-      rel="stylesheet"
-      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
-    />
-    <link
-      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css"
-      rel="stylesheet"
-    />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;500;600&display=swap"
-      rel="stylesheet"
-    />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"/>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;500;600&display=swap" rel="stylesheet"/>
 <style>
       /* Base Styles */
       * {
@@ -458,35 +449,396 @@
         position: relative;
       }
 
-      /* List  */
-      .simple-list {
-        list-style-type: disc;
-        padding-left: 2rem;
-        color: #333;
-        columns: 2;
-        column-gap: 2rem;
+    /* Ip and Muni*/
+    .ip-group,
+    .municipality-group {
+      background: #fff;
+      border-radius: 12px;
+      border: 1px solid #e9ecef;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.06);
+      margin-bottom: 2.5rem;
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .ip-group:hover,
+    .municipality-group:hover {
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.1);
+    }
+
+    /* ===== Header Styles ===== */
+    .ip-header,
+    .municipality-header {
+      background: linear-gradient(135deg, #3E7B27, #2c5530);
+      color: #fff;
+      text-align: center;
+      padding: 1.8rem 1rem;
+      border-top-left-radius: 10px;
+      border-top-right-radius: 10px;
+    }
+
+    .ip-header h3,
+    .municipality-header h3 {
+      font-size: clamp(1.4rem, 2.5vw, 1.8rem);
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .ip-header i,
+    .municipality-header i {
+      font-size: clamp(1.2rem, 2vw, 1.6rem);
+    }
+
+    .ip-subtitle,
+    .municipality-subtitle {
+      display: block;
+      margin-top: 0.5rem;
+      font-size: clamp(0.85rem, 1.8vw, 1rem);
+      padding: 0.3rem 0.8rem;
+      border-radius: 10px;
+    }
+
+    /* ===== IP GROUP STYLING ===== */
+    .ip-content {
+      padding: 2rem;
+    }
+
+    .ip-list {
+      list-style: none;
+      counter-reset: ip-counter;
+      columns: 2;
+      column-gap: 3rem;
+      padding-left: 0;
+
+    }
+
+    .ip-list li {
+      counter-increment: ip-counter;
+      position: relative;
+      padding-left: 2.8rem;
+      margin-bottom: 1rem;
+      /* border-bottom: 1px solid #f0f0f0; */
+      font-size: clamp(0.95rem, 2vw, 1rem);
+      color: #000;
+      line-height: 1.6;
+      transition: background 0.3s ease, transform 0.2s ease;
+      break-inside: avoid;
+      
+    }
+
+    .ip-list li:hover {
+      background: linear-gradient(135deg, #f8f9fa, #e8f5e8);
+      border-radius: 8px;
+      transform: translateX(4px);
+    }
+
+    .ip-list li::before {
+      content: counter(ip-counter);
+      position: absolute;
+      left: 0;
+      top: 50%;
+      transform: translateY(-50%); 
+      background: #3E7B27;
+      color: white;
+      width: 1.6rem;
+      height: 1.6rem;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 600;
+      font-size: 12px;
+      line-height: 1;
+    }
+
+    /* Municipality Section*/
+    .municipality-content {
+      padding: 2rem;
+    }
+
+    .municipality-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 2rem;
+    }
+
+    .municipality-column h4 {
+      font-size: clamp(1.1rem, 2.2vw, 1.3rem);
+      font-weight: 600;
+      color: #2c5530;
+      margin-bottom: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .municipality-list {
+      list-style: none;
+      padding-left: 0;
+    }
+
+    /* Use data-letter attribute to show first letter */
+    .municipality-list li {
+      position: relative;
+      padding-left: 2.8rem;
+      margin-bottom: 1rem;
+      /* border-bottom: 1px solid #f0f0f0; */
+      font-size: clamp(0.95rem, 2vw, 1rem);
+      color: #000;
+      line-height: 1.6;
+      transition: background 0.3s ease, transform 0.2s ease;
+      ;
+    }
+
+    .municipality-list li:hover {
+      background: linear-gradient(135deg, #f8f9fa, #e8f5e8);
+      border-radius: 8px;
+      transform: translateX(4px);
+    }
+
+      .municipality-list li::before {
+      content: attr(data-letter);
+      position: absolute;
+      left: 0;
+      top: 50%;
+      transform: translateY(-50%); 
+      background: #3E7B27;
+      color: white;
+      width: 1.6rem;
+      height: 1.6rem;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 600;
+      font-size: 12px;
+      line-height: 1;
+    }
+
+    /* ===== Responsive Design ===== */
+    @media (max-width: 900px) {
+      .ip-list {
+        columns: 1;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .ip-content,
+      .municipality-content {
+        padding: 1.5rem;
       }
 
-      .simple-list li {
+      .municipality-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .ip-list li,
+      .municipality-list li {
+        padding-left: 2.3rem;
+        font-size: 0.95rem;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .ip-header h3,
+      .municipality-header h3 {
+        flex-direction: column;
+        text-align: center;
+      }
+
+      .ip-content,
+      .municipality-content {
+        padding: 1.2rem;
+      }
+
+      .ip-list li,
+      .municipality-list li {
+        font-size: 0.9rem;
+      }
+    }
+
+
+    /* FAQ Section */
+    .faq-section {
+      background: #ffffff !important;
+      border-radius: 0% !important;
+    }
+  /* FAQ Title Styling */
+  .faq-title {
+    font-family: 'Poppins', sans-serif;
+    font-weight: 700;
+    font-size: clamp(1.8rem, 3vw, 2.5rem);
+    color: #222; 
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    text-align: center;
+    margin-bottom: 0.5rem;
+    animation: fadeInUp 1s ease-in-out;
+  }
+
+  .highlight-green {
+    color: #3e7b27;
+  }
+
+  .faq-title i {
+    color: #3e7b27;
+    font-size: clamp(1.6rem, 3vw, 2.3rem);
+    transition: transform 0.3s ease, color 0.3s ease;
+  }
+
+  .faq-title:hover i {
+    transform: rotate(10deg);
+    color: #2c5530;
+  }
+
+  /* Tagline under the title */
+  .faq-tagline {
+    font-size: clamp(0.9rem, 2vw, 1.1rem);
+    color: #555;
+    max-width: 900px;
+    margin: 0 auto 2rem;
+    line-height: 1.6;
+    text-align: center;
+    animation: fadeInUp 1.2s ease-in-out;
+  }
+
+  /* Fade-in animation */
+  @keyframes fadeInUp {
+    from {
+      opacity: 0;
+      transform: translateY(30px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  /* Responsiveness Enhancements */
+  @media (max-width: 768px) {
+    .faq-title {
+      font-size: clamp(1.5rem, 4vw, 2rem);
+      gap: 6px;
+    }
+
+    .faq-title i {
+      font-size: clamp(1.4rem, 4vw, 2rem);
+    }
+
+    .faq-tagline {
+      font-size: clamp(0.85rem, 2.5vw, 1rem);
+      padding: 0 1rem;
+    }
+  }
+
+  @media (max-width: 480px) {
+    .faq-title {
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .faq-tagline {
+      font-size: 0.9rem;
+    }
+  }
+
+      .faq-section .section-header {
+        color: #000000;
+        background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+        padding: 2rem 1rem;
+      }
+
+      .faq-section .section-header h3 {
+        font-size: clamp(1.8rem, 3vw, 2.5rem);
         margin-bottom: 0.5rem;
-        break-inside: avoid;
       }
 
-      /* Flex layout for municipalities */
-      .municipalities-flex {
+      .faq-section .section-header p {
+        font-size: clamp(0.9rem, 2vw, 1.1rem);
+            color: #222;
+      }
+
+      .faq-container {
+        margin: 2rem auto;
+        max-width: 900px;
         display: flex;
-        gap: 2rem;
-        flex-wrap: wrap;
+        flex-direction: column;
+        gap: 1rem;
       }
 
-      .municipality-column {
-        flex: 1;
-        min-width: 300px;
+      .faq-item {
+        background: #fff;
+        border-radius: 10px;
+        box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+        overflow: hidden;
+        border: 2px solid #3e7b27;
+      
       }
 
-      .municipality-column h4 {
-        margin-bottom: 0.5rem;
-        color: #444;
+      .faq-item:hover {
+        box-shadow: 0 6px 16px rgba(0, 0, 0, 0.12);
+      }
+
+      .faq-question {
+        width: 100%;
+        background: #ffffff;
+        color: #000000;
+        border: none;
+        text-align: left;
+        font-weight: 500;
+        font-size: clamp(1rem, 2.5vw, 1.1rem);
+        padding: 1.2rem 1.5rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        cursor: pointer;
+      }
+
+      .faq-question:hover {
+        background: #f4f4f4;
+      }
+
+
+      .faq-answer {
+        max-height: 0;
+        overflow: hidden;
+        padding: 0 1.5rem;
+        transition: all 0.4s ease;
+        text-align: left;
+      }
+
+      .faq-answer p,
+      .faq-answer li {
+        font-size: clamp(0.9rem, 2.3vw, 1rem);
+        color: #333;
+        line-height: 1.6;
+      }
+
+      .faq-answer ul {
+        list-style-type: disc;
+        margin-left: 2rem;
+        margin-bottom: 1rem;
+      }
+
+      .faq-item.active .faq-answer {
+        max-height: 1000px;
+        padding: 1rem 1.5rem;
+      }
+
+      .faq-item.active .arrow {
+        transform: rotate(180deg);
+      }
+
+      @media (max-width: 768px) {
+        .faq-container {
+          padding: 0 1rem;
+        }
       }
 
       /* Footer */
@@ -828,7 +1180,7 @@
   </head>
   <body>
     <div class="main-container">
-       <div class="main-container">
+      <div class="main-container">
       <!-- Navigation -->
       <nav class="nav-bar">
         <div class="nav-container">
@@ -845,12 +1197,9 @@
              <a href="{{ route('landingpage') }}">Home</a>
            </li>
            <li>
-              <a
-                href="#about"
-                class="active"
-                onclick="toggleDropdown(event, this.parentNode)"
-                >About <i class="fa-solid fa-chevron-down arrow"></i
-              ></a>
+              <a href="#about" class="active" onclick="toggleDropdown(event, this.parentNode)">
+                About <i class="fa-solid fa-chevron-down arrow"></i>
+              </a>
               <div class="dropdown">
                  <a href="{{ url('about-us') }}">About Us</a>
                  <a href="{{ url('iccs-ips-rights') }}">ICCs/IPs Rights</a>
@@ -1022,7 +1371,8 @@
                   stakeholders WOMEN & MEN where: IPs actively involved, manage,
                   direct their own empowerment and sustainable development; IPMR
                   champion, nurture, lead and take primary responsibility within
-                  the community/city/municipality/province; Elders/leaders,
+                  the community/city/municipality/
+                  province; Elders/leaders,
                   family, barangay/community, LGUs and other stakeholders are
                   actively involved, engaged and share responsibilities; NCIP
                   Personnel as stewards of the institution ensure an enabling
@@ -1110,90 +1460,187 @@
           </div>
         </div>
 
-        <!-- ICCs/IPs in Nueva Ecija -->
-        <div class="content-section">
-          <div class="section-header">
-            <h3>
-              Indigenous Cultural Communities/Indigenous Peoples<i
-                class="fas fa-users"
-              ></i>
-            </h3>
-            <p>ICCs/IPs in Nueva Ecija Province</p>
-          </div>
-          <div class="section-content">
-            <ul class="simple-list">
-              <li>Aeta</li>
-              <li>Alta</li>
-              <li>Applai</li>
-              <li>Bajaw</li>
-              <li>Bag-o</li>
-              <li>Bontok</li>
-              <li>Dumagat</li>
-              <li>Gaddang</li>
-              <li>Ibaloi</li>
-              <li>Ibanag</li>
-              <li>Ifugao</li>
-              <li>Ilongot (Bugkalot)</li>
-              <li>Itawis</li>
-              <li>Itneg</li>
-              <li>I-wak</li>
-              <li>Kalanguya</li>
-              <li>Kalinga</li>
-              <li>Kankanaey</li>
-              <li>Sinai</li>
-              <li>Tingian</li>
-            </ul>
-          </div>
-        </div>
 
-        <!-- Nueva Ecija Municipalities -->
-        <div class="content-section">
-          <div class="section-header">
-            <h3>
-              Province of Nueva Ecija <i class="fas fa-map-marked-alt"></i>
-            </h3>
-            <p>Municipalities and Cities under NCIP NEPO Coverage</p>
-          </div>
-          <div class="section-content">
-            <div class="municipalities-flex">
-              <!-- South -->
-              <div class="municipality-column">
-                <h4>
-                  <i class="fas fa-map-marker-alt"></i> Nueva Ecija (South)
-                </h4>
-                <ul class="simple-list">
-                  <li>Aliaga</li>
-                  <li>Bongabon</li>
-                  <li>Cabanatuan City</li>
-                  <li>Gabaldon</li>
-                  <li>Gapan City</li>
-                  <li>General Tinio</li>
-                  <li>Laur</li>
-                  <li>Licab</li>
-                  <li>Palayan City</li>
-                  <li>Zaragoza</li>
-                </ul>
-              </div>
+        <!-- Indigenous Peoples Group Section -->
+          <!-- ICCs/IPs in Nueva Ecija -->
+<div class="ip-group">
+  <div class="ip-header">
+    <h3><i class="fas fa-users"></i> Indigenous Peoples Group</h3>
+    <p class="ip-subtitle">Recognized ICCs/IPs in Nueva Ecija Province</p>
+  </div>
 
-              <!-- North -->
-              <div class="municipality-column">
-                <h4>
-                  <i class="fas fa-map-marker-alt"></i> Nueva Ecija (North)
-                </h4>
-                <ul class="simple-list">
-                  <li>Caranglan</li>
-                  <li>Lupao</li>
-                  <li>Science City of Muñoz</li>
-                  <li>Pantabangan</li>
-                  <li>Rizal</li>
-                  <li>San Jose City</li>
-                </ul>
-              </div>
+  <div class="ip-content">
+    <ul class="ip-list">
+      <li><strong>Aeta</strong></li>
+      <li><strong>Alta</strong></li>
+      <li><strong>Applai</strong></li>
+      <li><strong>Bajaw</strong></li>
+      <li><strong>Bag-o</strong></li>
+      <li><strong>Bontok</strong></li>
+      <li><strong>Dumagat</strong></li>
+      <li><strong>Gaddang</strong></li>
+      <li><strong>Ibaloi</strong></li>
+      <li><strong>Ibanag</strong></li>
+      <li><strong>Ifugao</strong></li>
+      <li><strong>Ilongot (Bugkalot)</strong></li>
+      <li><strong>Itawis</strong></li>
+      <li><strong>Itneg</strong></li>
+      <li><strong>I-wak</strong></li>
+      <li><strong>Kalanguya</strong></li>
+      <li><strong>Kalinga</strong></li>
+      <li><strong>Kankanaey</strong></li>
+      <li><strong>Sinai</strong></li>
+      <li><strong>Tingian</strong></li>
+    </ul>
+  </div>
+</div>
+
+<!-- Nueva Ecija Municipalities -->
+<!-- Nueva Ecija Municipalities -->
+<div class="municipality-group">
+  <div class="municipality-header">
+    <h3><i class="fas fa-map-marked-alt"></i> Province of Nueva Ecija</h3>
+    <p class="municipality-subtitle">Municipalities and Cities under NCIP NEPO Coverage</p>
+  </div>
+
+  <div class="municipality-content">
+    <div class="municipality-grid">
+      <!-- South -->
+      <div class="municipality-column">
+        <h4><i class="fas fa-map-marker-alt"></i> Nueva Ecija (South)</h4>
+        <ul class="municipality-list">
+          <li data-letter="A"><strong>Aliaga</strong></li>
+          <li data-letter="B"><strong>Bongabon</strong></li>
+          <li data-letter="C"><strong>Cabanatuan City</strong></li>
+          <li data-letter="G"><strong>Gabaldon</strong></li>
+          <li data-letter="G"><strong>Gapan City</strong></li>
+          <li data-letter="G"><strong>General Tinio</strong></li>
+          <li data-letter="L"><strong>Laur</strong></li>
+          <li data-letter="L"><strong>Licab</strong></li>
+          <li data-letter="P"><strong>Palayan City</strong></li>
+          <li data-letter="Z"><strong>Zaragoza</strong></li>
+        </ul>
+      </div>
+
+      <!-- North -->
+      <div class="municipality-column">
+        <h4><i class="fas fa-map-marker-alt"></i> Nueva Ecija (North)</h4>
+        <ul class="municipality-list">
+          <li data-letter="C"><strong>Caranglan</strong></li>
+          <li data-letter="L"><strong>Lupao</strong></li>
+          <li data-letter="S"><strong>Science City of Muñoz</strong></li>
+          <li data-letter="P"><strong>Pantabangan</strong></li>
+          <li data-letter="R"><strong>Rizal</strong></li>
+          <li data-letter="S"><strong>San Jose City</strong></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+      </div>
+
+    <!-- FAQ Section -->
+    <section class="content-section faq-section">
+      <div class="section-header">
+       <h3 class="faq-title">Frequently <span class="highlight-green">Asked Questions <i class="fas fa-question-circle"></i></span>
+      </h3>
+      <p class="faq-tagline">
+        Find answers to common questions about your COC Request
+      </p>
+
+    
+      </div>
+
+        <div class="faq-container">
+          <!-- Q1 -->
+          <div class="faq-item">
+            <button class="faq-question">
+              What is the Certificate of Confirmation (COC)?
+              <i class="fa-solid fa-chevron-down arrow"></i>
+            </button>
+            <div class="faq-answer">
+              <p>
+                The Certificate of Confirmation (COC) is an official document issued by the National Commission on Indigenous Peoples (NCIP) that verifies a person’s membership in an Indigenous Cultural Community or Indigenous Peoples (ICC/IP) group. It serves as proof of recognition and allows IPs to avail benefits and services from government programs.
+              </p>
+            </div>
+          </div>
+
+          <!-- Q2 -->
+          <div class="faq-item">
+            <button class="faq-question">
+              </i>How can I request a COC online?
+              <i class="fa-solid fa-chevron-down arrow"></i>
+            </button>
+            <div class="faq-answer">
+              <p>
+                You can request a COC by creating an account on the website, filling out the COC request form, and uploading the required documents such as:
+              </p>
+              <ul>
+                <li>Birth certificate</li>
+                <li>Photo of the applicant</li>
+                <li>Certificate issued by the Tribal Chieftain</li>
+              </ul>
+              <p>
+                Once submitted, the NCIP staff will review your application before it is approved by the admin.
+              </p>
+            </div>
+          </div>
+
+          <!-- Q3 -->
+          <div class="faq-item">
+            <button class="faq-question">
+               How long does it take to process my COC request?
+              <i class="fa-solid fa-chevron-down arrow"></i>
+            </button>
+            <div class="faq-answer">
+              <p>
+                Processing usually takes a few working days after submission. The exact duration depends on the completeness and accuracy of your uploaded documents.
+              </p>
+            </div>
+          </div>
+
+          <!-- Q4 -->
+          <div class="faq-item">
+            <button class="faq-question">
+               How will I know if my COC request is approved?
+              <i class="fa-solid fa-chevron-down arrow"></i>
+            </button>
+            <div class="faq-answer">
+              <p>
+                You will receive a notification through your account about your application status (Pending, Approved, or Rejected). You can also track your request on your dashboard.
+              </p>
+            </div>
+          </div>
+
+          <!-- Q5 -->
+          <div class="faq-item">
+            <button class="faq-question">
+              What should I do if my application is rejected?
+              <i class="fa-solid fa-chevron-down arrow"></i>
+            </button>
+            <div class="faq-answer">
+              <p>
+                If your application is rejected, you will receive feedback or remarks explaining the reason. You can edit or re-submit your documents for another review.
+              </p>
+            </div>
+          </div>
+
+          <!-- Q10 -->
+          <div class="faq-item">
+            <button class="faq-question">
+              Is there a fee for requesting a COC online?
+              <i class="fa-solid fa-chevron-down arrow"></i>
+            </button>
+            <div class="faq-answer">
+              <p>
+                Currently, no fee is required for online submission. However, applicants may need to pay standard government processing fees upon approval (depending on NCIP regulations).
+              </p>
             </div>
           </div>
         </div>
-      </div>
-
+    </section>
+      
       <!-- Footer -->
       <footer class="footer" id="contact">
         <div class="footer-content">
@@ -1252,6 +1699,16 @@
     </div>
 
     <script>
+
+    document.querySelectorAll(".faq-item").forEach(item => {
+        item.querySelector(".faq-question").addEventListener("click", () => {
+          item.classList.toggle("active");
+          document.querySelectorAll(".faq-item").forEach(other => {
+            if (other !== item) other.classList.remove("active");
+          });
+        });
+      });
+
       // Toggle mobile menu
       function toggleMobileMenu() {
         const navMenu = document.getElementById("navMenu");
