@@ -97,6 +97,7 @@
     padding: 16px 12px;
     font-size: 14px;
     border: none;
+    background: #3E7B27 !important;
 }
 
 .custom-table tbody tr {
