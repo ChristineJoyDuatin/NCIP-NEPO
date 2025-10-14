@@ -28,12 +28,12 @@
 <body>
     <div class="main-container">
         <!-- Navigation -->
-        <nav class="nav-bar">
-            <div class="nav-container">
-                <div class="Logo">
-                     <img src="{{ asset('images/ncip_logo.jpg') }}" alt="NCIP Logo" />
-                     <span class="logo-text">NCIP NEPO</span>
-                </div> 
+       <nav class="nav-bar">
+        <div class="nav-container">
+          <div class="Logo">
+            <img src="{{ asset('images/ncip_logo.jpg') }}" alt="NCIP Logo" />
+            <span class="logo-text">NCIP NEPO</span>
+          </div>
                 <button class="mobile-menu-btn" onclick="toggleMobileMenu()">
                     <i class="fas fa-bars"></i>
                 </button>
