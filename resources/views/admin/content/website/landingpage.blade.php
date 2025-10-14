@@ -43,8 +43,7 @@
                             <a
                 href="#landingpage"
                 class="active"
-                >Home <i class="fa-solid fa-chevron-down arrow"></i
-              ></a>
+                >Home </a>
                         </li>
                         <li class="dropdown-item">
                             <a href="#about" onclick="toggleDropdown(event, this.parentNode)">About <i class="fa-solid fa-chevron-down arrow"></i></a>
