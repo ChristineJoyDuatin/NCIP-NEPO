@@ -101,187 +101,185 @@
         </section>
 
         <!-- Carousel Section -->
-<section class="carousel">
-    <div class="carousel-container">
-        <div class="carousel-slide fade">
-            <img src="{{ asset('content/Banner_02-scaled.jpg') }}" alt="Slide 1">
-        </div>
-        <div class="carousel-slide fade">
-            <img src="{{ asset('content/Sliders_05-scaled.jpg') }}" alt="Slide 2">
-        </div>
-        <div class="carousel-slide fade">
-            <img src="{{ asset('content/Banner_04-scaled.jpg') }}" alt="Slide 3">
-        </div>
+        <section class="carousel">
+            <div class="carousel-container">
+                <div class="carousel-slide fade">
+                    <img src="{{ asset('content/Sliders_05-scaled.jpg') }}" alt="Slide 2">
+                </div>
+                <div class="carousel-slide fade">
+                    <img src="{{ asset('content/Banner_02-scaled.jpg') }}" alt="Slide 1">
+                </div>
+                <div class="carousel-slide fade">
+                    <img src="{{ asset('content/Banner_04-scaled.jpg') }}" alt="Slide 3">
+                </div>
 
-        <!-- Prev/Next Buttons -->
-        <a class="prev" onclick="plusSlides(-1)">&#10094;</a>
-        <a class="next" onclick="plusSlides(1)">&#10095;</a>
-    </div>
+                <!-- Prev/Next Buttons -->
+                <a class="prev" onclick="plusSlides(-1)">&#10094;</a>
+                <a class="next" onclick="plusSlides(1)">&#10095;</a>
+            </div>
 
-    <div class="dots">
-        <span class="dot" onclick="currentSlide(1)"></span>
-        <span class="dot" onclick="currentSlide(2)"></span>
-        <span class="dot" onclick="currentSlide(3)"></span>
-    </div>
-</section>
-
-
+            <div class="dots">
+                <span class="dot" onclick="currentSlide(1)"></span>
+                <span class="dot" onclick="currentSlide(2)"></span>
+                <span class="dot" onclick="currentSlide(3)"></span>
+            </div>
+        </section>
 
         <!-- Quote Section -->
-<section class="quote-section">
-    <div class="quote-content">
-        <div>
-            <div class="quote-text">"Indigenous People made huge contributions to this country. The biggest is in sharing the land and resources. People need to see that, understand that. Indigenous People should be viewed as the founding peoples of this land."</div>
-            <div class="quote-author">- Perry Bellegarde</div>
-        </div>
-        <!-- ADD inline style attribute here -->
-        <div class="quote-image" style="background-image: url('{{ asset('content/indigenous-children-traditional-attire-rice-paddy-field-vibrant-image-showcasing-children-indigenous-group-dressed-393401719.webp') }}');"></div>
-    </div>
-</section>
+        <section class="quote-section">
+            <div class="quote-content">
+                <div>
+                    <div class="quote-text">"Indigenous People made huge contributions to this country. The biggest is in sharing the land and resources. People need to see that, understand that. Indigenous People should be viewed as the founding peoples of this land."</div>
+                    <div class="quote-author">- Perry Bellegarde</div>
+                </div>
+                <!-- ADD inline style attribute here -->
+                <div class="quote-image" style="background-image: url('{{ asset('content/indigenous-children-traditional-attire-rice-paddy-field-vibrant-image-showcasing-children-indigenous-group-dressed-393401719.webp') }}');"></div>
+            </div>
+        </section>
 
       <!-- ICCs/IPs Groups -->
-<section class="groups-section" id="iccs-ips-groups">
-    <div class="section-header">
-       <h2> <span class="highlight-green">ICCs/IPs Group </span> in the Province of Nueva Ecija</h2>
-        <p class="section-subtitle">Nueva Ecija is home to diverse indigenous groups with rich cultural heritage and traditional practices</p>
-    </div>
-    <div class="groups-grid" id="groupsList">
-        <div class="group-card">
-            <div class="group-image" style="background-image: url('{{ asset('content/aeta.jpg') }}');"></div>
-            <div class="group-content">
-                <h3 class="group-title">Aeta</h3>
-                <p class="group-description">The Aetas are among the earliest inhabitants, known for their resilience and farming traditions.</p>
+        <section class="groups-section" id="iccs-ips-groups">
+            <div class="section-header">
+            <h2> <span class="highlight-green">ICCs/IPs Group </span> in the Province of Nueva Ecija</h2>
+                <p class="section-subtitle">Nueva Ecija is home to diverse indigenous groups with rich cultural heritage and traditional practices</p>
             </div>
-        </div>
-        <div class="group-card">
-            <div class="group-image" style="background-image: url('{{ asset('content/alta.jpg') }}');"></div>
-            <div class="group-content">
-                <h3 class="group-title">Alta</h3>
-                <p class="group-description">The Altas are upland dwellers, closely related to the Dumagat, recognized for farming and forest resource use.</p>
-            </div>
-        </div>
-        <div class="group-card">
-            <div class="group-image" style="background-image: url('{{ asset('content/bago.jpg') }}');"></div>
-            <div class="group-content">
-                <h3 class="group-title">Bag-o</h3>
-                <p class="group-description">The Bag-o people are highland migrants, blending Ilocano and Cordilleran traditions in farming and crafts.</p>
-            </div>
-        </div>
-
-           <div class="group-card">
-    <div class="group-image" style="background-image: url('{{ asset('content/badjao.jpg') }}');"></div>
-    <div class="group-content">
-        <h3 class="group-title">Badjao</h3>
-        <p class="group-description">The Badjao, or “sea gypsies,” are known for their seafaring, fishing, and boat-dwelling culture.</p>
-    </div>
-</div>
-<div class="group-card">
-    <div class="group-image" style="background-image: url('{{ asset('content/bontoc.jpg') }}');"></div>
-    <div class="group-content">
-        <h3 class="group-title">Bontoc</h3>
-        <p class="group-description">The Bontoc are famous for their rice terraces, woodcarving, and rich warrior traditions.</p>
-    </div>
-</div>
-<div class="group-card">
-    <div class="group-image" style="background-image: url('{{ asset('content/bungkalot.jpg') }}');"></div>
-    <div class="group-content">
-        <h3 class="group-title">Bungkalot (Ilongot)</h3>
-        <p class="group-description">The Bugkalot, also called Ilongot, are known for their strong sense of independence and forest-based livelihood.</p>
-    </div>
-</div>
-<div class="group-card">
-    <div class="group-image" style="background-image: url('{{ asset('content/cordillera-ip.jpg') }}');"></div>
-    <div class="group-content">
-        <h3 class="group-title">Cordillera IP</h3>
-        <p class="group-description">Indigenous peoples from the Cordillera, known for rice cultivation, weaving, and mountain traditions.</p>
-    </div>
-</div>
-<div class="group-card">
-    <div class="group-image" style="background-image: url('{{ asset('content/dumagat.jpg') }}');"></div>
-    <div class="group-content">
-        <h3 class="group-title">Dumagat</h3>
-        <p class="group-description">The Dumagats are riverine people, recognized for fishing, hunting, and their forest-based traditions.</p>
-    </div>
-</div>
-<div class="group-card">
-    <div class="group-image" style="background-image: url('{{ asset('content/gaddang.jpg') }}');"></div>
-    <div class="group-content">
-        <h3 class="group-title">Gaddang</h3>
-        <p class="group-description">Gaddang are skilled weavers and farmers, noted for their colorful textiles and craftsmanship.</p>
-    </div>
-</div>
-<div class="group-card">
-    <div class="group-image" style="background-image: url('{{ asset('content/ibaloi.jpg') }}');"></div>
-    <div class="group-content">
-        <h3 class="group-title">Ibaloi</h3>
-        <p class="group-description">The Ibaloi are highland farmers of Benguet, known for cattle raising, rice cultivation, and rituals.</p>
-    </div>
-</div>
-
-      <div class="group-card">
-    <div class="group-image" style="background-image: url('{{ asset('content/ibanag.jpg') }}');"></div>
-    <div class="group-content">
-        <h3 class="group-title">Ibanag</h3>
-        <p class="group-description">The Ibanag are river valley settlers, famous for farming, fishing, and their rich oral traditions.</p>
-    </div>
-</div>
-<div class="group-card">
-    <div class="group-image" style="background-image: url('{{ asset('content/ifugao.jpg') }}');"></div>
-    <div class="group-content">
-        <h3 class="group-title">Ifugao</h3>
-        <p class="group-description">The Ifugao are stewards of the Banaue Rice Terraces, known for woodcarving, rice rituals, and weaving.</p>
-    </div>
-</div>
-<div class="group-card">
-    <div class="group-image" style="background-image: url('{{ asset('content/itawis.webp') }}');"></div>
-    <div class="group-content">
-        <h3 class="group-title">Itawis</h3>
-        <p class="group-description">The Itawis are valley dwellers of Northern Luzon, known for farming, fishing, and weaving.</p>
-    </div>
-</div>
-<div class="group-card">
-    <div class="group-image" style="background-image: url('{{ asset('content/itneg.jpg') }}');"></div>
-    <div class="group-content">
-        <h3 class="group-title">Itneg</h3>
-        <p class="group-description">The Itneg (Tinguian) are upland farmers and weavers, deeply rooted in animist rituals and traditions.</p>
-    </div>
-</div>
-<div class="group-card">
-    <div class="group-image" style="background-image: url('{{ asset('content/I-wak.jpg') }}');"></div>
-    <div class="group-content">
-        <h3 class="group-title">I-wak</h3>
-        <p class="group-description">The I-wak are Cordilleran highlanders, recognized for rice farming, weaving, and their close kinship ties.</p>
-    </div>
-</div>
-<div class="group-card">
-    <div class="group-image" style="background-image: url('{{ asset('content/kalanguya.jpg') }}');"></div>
-    <div class="group-content">
-        <h3 class="group-title">Kalanguya</h3>
-        <p class="group-description">The Kalanguya are terrace farmers and swidden cultivators, with traditions centered on rice and forest life.</p>
-    </div>
-</div>
-<div class="group-card">
-    <div class="group-image" style="background-image: url('{{ asset('content/kalinga.jpg') }}');"></div>
-    <div class="group-content">
-        <h3 class="group-title">Kalinga</h3>
-        <p class="group-description">The Kalinga are known for their warrior heritage, body tattoos, weaving, and vibrant rituals.</p>
-    </div>
-</div>
-<div class="group-card">
-    <div class="group-image" style="background-image: url('{{ asset('content/kankanaey.jpg') }}');"></div>
-    <div class="group-content">
-        <h3 class="group-title">Kankanaey</h3>
-        <p class="group-description">The Kankanaey are terrace builders, gardeners, and weavers, respected for their community rituals and dances.</p>
-    </div>
-</div>
-
-                 <!-- <div class="group-card">
-                    <div class="group-image" style="background-image:url('../assets/images/sinai.png');"></div>
+            <div class="groups-grid" id="groupsList">
+                <div class="group-card">
+                    <div class="group-image" style="background-image: url('{{ asset('content/aeta.jpg') }}');"></div>
                     <div class="group-content">
-                        <h3 class="group-title">Sinai</h3>
-                        <p class="group-description">The Sinai are lesser-known upland settlers, traditionally engaged in farming and forest resource use.</p>
+                        <h3 class="group-title">Aeta</h3>
+                        <p class="group-description">The Aetas are among the earliest inhabitants, known for their resilience and farming traditions.</p>
                     </div>
-                </div> -->
+                </div>
+                <div class="group-card">
+                    <div class="group-image" style="background-image: url('{{ asset('content/alta.jpg') }}');"></div>
+                    <div class="group-content">
+                        <h3 class="group-title">Alta</h3>
+                        <p class="group-description">The Altas are upland dwellers, closely related to the Dumagat, recognized for farming and forest resource use.</p>
+                    </div>
+                </div>
+                <div class="group-card">
+                    <div class="group-image" style="background-image: url('{{ asset('content/bago.jpg') }}');"></div>
+                    <div class="group-content">
+                        <h3 class="group-title">Bag-o</h3>
+                        <p class="group-description">The Bag-o people are highland migrants, blending Ilocano and Cordilleran traditions in farming and crafts.</p>
+                    </div>
+                </div>
+
+                <div class="group-card">
+            <div class="group-image" style="background-image: url('{{ asset('content/badjao.jpg') }}');"></div>
+            <div class="group-content">
+                <h3 class="group-title">Badjao</h3>
+                <p class="group-description">The Badjao, or “sea gypsies,” are known for their seafaring, fishing, and boat-dwelling culture.</p>
+            </div>
+        </div>
+        <div class="group-card">
+            <div class="group-image" style="background-image: url('{{ asset('content/bontoc.jpg') }}');"></div>
+            <div class="group-content">
+                <h3 class="group-title">Bontoc</h3>
+                <p class="group-description">The Bontoc are famous for their rice terraces, woodcarving, and rich warrior traditions.</p>
+            </div>
+        </div>
+        <div class="group-card">
+            <div class="group-image" style="background-image: url('{{ asset('content/bungkalot.jpg') }}');"></div>
+            <div class="group-content">
+                <h3 class="group-title">Bungkalot (Ilongot)</h3>
+                <p class="group-description">The Bugkalot, also called Ilongot, are known for their strong sense of independence and forest-based livelihood.</p>
+            </div>
+        </div>
+        <div class="group-card">
+            <div class="group-image" style="background-image: url('{{ asset('content/cordillera-ip.jpg') }}');"></div>
+            <div class="group-content">
+                <h3 class="group-title">Cordillera IP</h3>
+                <p class="group-description">Indigenous peoples from the Cordillera, known for rice cultivation, weaving, and mountain traditions.</p>
+            </div>
+        </div>
+        <div class="group-card">
+            <div class="group-image" style="background-image: url('{{ asset('content/dumagat.jpg') }}');"></div>
+            <div class="group-content">
+                <h3 class="group-title">Dumagat</h3>
+                <p class="group-description">The Dumagats are riverine people, recognized for fishing, hunting, and their forest-based traditions.</p>
+            </div>
+        </div>
+        <div class="group-card">
+            <div class="group-image" style="background-image: url('{{ asset('content/gaddang.jpg') }}');"></div>
+            <div class="group-content">
+                <h3 class="group-title">Gaddang</h3>
+                <p class="group-description">Gaddang are skilled weavers and farmers, noted for their colorful textiles and craftsmanship.</p>
+            </div>
+        </div>
+        <div class="group-card">
+            <div class="group-image" style="background-image: url('{{ asset('content/ibaloi.jpg') }}');"></div>
+            <div class="group-content">
+                <h3 class="group-title">Ibaloi</h3>
+                <p class="group-description">The Ibaloi are highland farmers of Benguet, known for cattle raising, rice cultivation, and rituals.</p>
+            </div>
+        </div>
+
+            <div class="group-card">
+            <div class="group-image" style="background-image: url('{{ asset('content/ibanag.jpg') }}');"></div>
+            <div class="group-content">
+                <h3 class="group-title">Ibanag</h3>
+                <p class="group-description">The Ibanag are river valley settlers, famous for farming, fishing, and their rich oral traditions.</p>
+            </div>
+        </div>
+        <div class="group-card">
+            <div class="group-image" style="background-image: url('{{ asset('content/ifugao.jpg') }}');"></div>
+            <div class="group-content">
+                <h3 class="group-title">Ifugao</h3>
+                <p class="group-description">The Ifugao are stewards of the Banaue Rice Terraces, known for woodcarving, rice rituals, and weaving.</p>
+            </div>
+        </div>
+        <div class="group-card">
+            <div class="group-image" style="background-image: url('{{ asset('content/itawis.webp') }}');"></div>
+            <div class="group-content">
+                <h3 class="group-title">Itawis</h3>
+                <p class="group-description">The Itawis are valley dwellers of Northern Luzon, known for farming, fishing, and weaving.</p>
+            </div>
+        </div>
+        <div class="group-card">
+            <div class="group-image" style="background-image: url('{{ asset('content/itneg.jpg') }}');"></div>
+            <div class="group-content">
+                <h3 class="group-title">Itneg</h3>
+                <p class="group-description">The Itneg (Tinguian) are upland farmers and weavers, deeply rooted in animist rituals and traditions.</p>
+            </div>
+        </div>
+        <div class="group-card">
+            <div class="group-image" style="background-image: url('{{ asset('content/I-wak.jpg') }}');"></div>
+            <div class="group-content">
+                <h3 class="group-title">I-wak</h3>
+                <p class="group-description">The I-wak are Cordilleran highlanders, recognized for rice farming, weaving, and their close kinship ties.</p>
+            </div>
+        </div>
+        <div class="group-card">
+            <div class="group-image" style="background-image: url('{{ asset('content/kalanguya.jpg') }}');"></div>
+            <div class="group-content">
+                <h3 class="group-title">Kalanguya</h3>
+                <p class="group-description">The Kalanguya are terrace farmers and swidden cultivators, with traditions centered on rice and forest life.</p>
+            </div>
+        </div>
+        <div class="group-card">
+            <div class="group-image" style="background-image: url('{{ asset('content/kalinga.jpg') }}');"></div>
+            <div class="group-content">
+                <h3 class="group-title">Kalinga</h3>
+                <p class="group-description">The Kalinga are known for their warrior heritage, body tattoos, weaving, and vibrant rituals.</p>
+            </div>
+        </div>
+        <div class="group-card">
+            <div class="group-image" style="background-image: url('{{ asset('content/kankanaey.jpg') }}');"></div>
+            <div class="group-content">
+                <h3 class="group-title">Kankanaey</h3>
+                <p class="group-description">The Kankanaey are terrace builders, gardeners, and weavers, respected for their community rituals and dances.</p>
+            </div>
+        </div>
+
+                        <!-- <div class="group-card">
+                            <div class="group-image" style="background-image:url('../assets/images/sinai.png');"></div>
+                            <div class="group-content">
+                                <h3 class="group-title">Sinai</h3>
+                                <p class="group-description">The Sinai are lesser-known upland settlers, traditionally engaged in farming and forest resource use.</p>
+                            </div>
+                        </div> -->
 
             </div>
             <!-- Pagination Controls -->
@@ -359,54 +357,93 @@
                     </div>
                 </div>
             </div>
+
+            <div class="data-privacy-short">
+            <i class="fas fa-exclamation-triangle"></i>
+            <p>
+                <strong>Data Privacy Notice:</strong> All personal information collected through this system is 
+                kept secure and used only for processing your <strong>Certificate of Confirmation (COC)</strong> 
+                in compliance with the <em>Data Privacy Act of 2012</em>.
+            </p>
+            </div>
+
         </section>
+        
 
         <!-- Our Heritage Section -->
-        <div class="our-heritage">
+        <section class="our-heritage">
         <div class="heritage-container">
+            <!-- Left Side: Image -->
+            <div class="heritage-image">
+            <img src="{{ asset('content/filipino-indigenous-elders-teaching-traditional-we.jpg') }}" alt="Indigenous Heritage">
+            </div>
+
+            <!-- Right Side: Text -->
             <div class="heritage-text">
-            <h2>Our Heritage</h2>
+            <h2><span class="highlight-green">Our Heritage</span> and Cultural Legacy</h2>
             <p>
-                For centuries, the indigenous peoples of Nueva Ecija have maintained their
-                unique cultural identity, traditional knowledge systems, and sustainable way
-                of life. Our communities are living repositories of ancestral wisdom,
-                traditional crafts, and ecological knowledge.
+                The Indigenous Peoples of Nueva Ecija proudly preserve their unique traditions,
+                ancestral wisdom, and deep connection to nature. Their heritage stands as a
+                testament to centuries of cultural resilience, craftsmanship, and communal harmony.
             </p>
 
             <div class="heritage-features">
                 <div class="heritage-card">
-                <h3>Traditional Arts</h3>
-                <p>Weaving, pottery, and handicrafts passed down through generations</p>
+                <i class="fa-solid fa-palette"></i>
+                <h3>Traditional Arts & Crafts</h3>
+                <p>Handwoven fabrics, beadwork, and pottery reflect the identity and creativity of each tribe.</p>
                 </div>
+
+                <div class="heritage-card">
+                <i class="fa-solid fa-drum"></i>
+                <h3>Music & Dance</h3>
+                <p>Indigenous dances and songs celebrate harvests, community unity, and ancestral stories.</p>
+                </div>
+
             </div>
+            </div>
+        </div>
+        </section>
+
+        <!-- News -->
+        <section class="news-preview-section" id="news-preview">
+        <div class="section-wrapper">
+            <div class="section-header">
+            <h2 class="section-title">
+                <span class="highlight-green">Stay Informed</span>
+                About NCIP Nueva Ecija Through
+                <span class="highlight-green">Our News</span>
+            </h2>
             </div>
 
-            <div class="heritage-image">
-           <img src="{{ asset('content/filipino-indigenous-elders-teaching-traditional-we.jpg') }}" alt="Indigenous Heritage">
-            </div>
-        </div>
-        </div>
-<section class="news-preview-section" id="news-preview">
-    <div class="section-wrapper">
-        <div class="section-header">
-            <h2 class="section-title">Stay Updated <span style="color:#666;">with NCIP Nueva Ecija News</span></h2>
-        </div>
-
-        <div class="news-grid">
+            <div class="news-grid">
             @foreach($latestNews as $news)
             <article class="news-card">
-                <div class="news-card-image" style="background-image: url('{{ asset('storage/' . $news->image) }}');"></div>
+                <div class="news-card-image">
+                <img src="{{ asset('storage/' . $news->image) }}" alt="{{ $news->title }}">
+                </div>
                 <div class="news-card-content">
-                    <div class="news-date">{{ \Carbon\Carbon::parse($news->created_at)->format('F d, Y') }}</div>
-                    <h3 class="news-title">{{ $news->title }}</h3>
-                    <p class="news-excerpt">{{ \Illuminate\Support\Str::limit($news->description, 120, '...') }}</p>
-                    <a href="{{ route('news.show', $news->id) }}" class="read-more-btn">Read More</a>
+                <div class="news-date">
+                    <i class="fa-regular fa-calendar-days"></i>
+                    {{ \Carbon\Carbon::parse($news->created_at)->format('F d, Y') }} /
+                    <span>NCIP Nueva Ecija</span>
+                </div>
+
+                <h3 class="news-title">{{ $news->title }}</h3>
+                <p class="news-excerpt">
+                    {{ \Illuminate\Support\Str::limit($news->description, 200, '...') }}
+                </p>
+                <a href="{{ route('news.show', $news->id) }}" class="read-more-btn">Read More</a>
                 </div>
             </article>
             @endforeach
+            </div>
+
+            <div class="view-more-wrapper">
+            <a href="{{ url('news') }}" class="view-more-btn">View More</a>
+            </div>
         </div>
-    </div>
-</section>
+        </section>
 
 
         <!-- Footer -->
@@ -508,10 +545,6 @@
 
     // Groups Pagination functionality
     // ===================================
-// FIXED PAGINATION JAVASCRIPT
-// I-replace ang existing pagination code sa HTML mo
-// ===================================
-
 // Groups Pagination functionality
 const groupsItemsPerPage = 3;
 const groupCards = document.querySelectorAll("#groupsList .group-card");
