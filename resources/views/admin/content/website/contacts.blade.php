@@ -1076,7 +1076,7 @@
                             </div>
                         </li>
                         <li><a href="{{ url('partnership') }}">Partnership</a></li>
-                        <li><a href="{{ url('contacts') }}">Contact Us</a></li>
+                        <li><a href="#contacts"class="active">Contact Us </a></li>
                         <li><a href="{{ url('news') }}">News</a></li>
                         <li class="mobile-login"><a href="{{ route('login') }}" class="login-btn">Login</a></li>
                     </ul>
