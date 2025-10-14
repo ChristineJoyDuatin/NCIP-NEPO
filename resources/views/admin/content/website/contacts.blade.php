@@ -513,6 +513,94 @@
             color: #3E7B27;
             font-weight: 600;
         }
+       
+        /* Send button */
+        @media (min-width: 992px) {
+        .submit-btn {
+            width: 40%;
+            justify-self: center;
+            font-size: 0.95rem;
+            padding: 0.7rem 1.2rem;
+        }
+        }
+
+        @media (min-width: 768px) and (max-width: 991px) {
+        .submit-btn {
+            width: 60%;
+            justify-self: center;
+            font-size: 1rem;
+            padding: 0.8rem 1.5rem;
+        }
+        }
+
+        @media (max-width: 767px) {
+        .submit-btn {
+            width: 100%;
+        }
+        }
+
+        @media (max-width: 768px) {
+        .contact-form {
+            grid-template-columns: 1fr !important;
+            gap: 1rem;
+        }
+
+        .form-group,
+        .form-group.full-width {
+            grid-column: 1 !important;
+            width: 100%;
+        }
+
+        .input-icon input,
+        textarea {
+            font-size: 1rem;
+            padding: 0.9rem 0.9rem 0.9rem 2.6rem;
+        }
+
+        .input-icon i {
+            left: 10px;
+            font-size: 1rem;
+        }
+
+        .contact-container {
+            padding: 1.5rem;
+        }
+
+        .submit-btn {
+            grid-column: 1 !important;
+            width: 100%;
+            font-size: 1.05rem;
+        }
+
+        .contact-container h2 {
+            font-size: 1.6rem;
+        }
+
+        .contact-container p {
+            font-size: 1rem;
+        }
+        }
+
+        @media (max-width: 480px) {
+        .contact-container {
+            padding: 1rem;
+        }
+
+        .input-icon input,
+        textarea {
+            font-size: 0.95rem;
+            padding: 0.8rem 0.8rem 0.8rem 2.4rem;
+        }
+
+        .input-icon i {
+            font-size: 0.9rem;
+        }
+
+        .submit-btn {
+            font-size: 1rem;
+            padding: 0.8rem;
+        }
+        }
 
 
         /* Office Hours */
@@ -1014,30 +1102,31 @@
                 gap: 1rem;
             }
         }
+        
         /* Alert Styles - IDAGDAG SA STYLE SECTION */
-.alert {
-    padding: 1rem 1.5rem;
-    border-radius: 8px;
-    margin-bottom: 2rem;
-    font-weight: 500;
-    border-left: 4px solid;
-}
+    .alert {
+        padding: 1rem 1.5rem;
+        border-radius: 8px;
+        margin-bottom: 2rem;
+        font-weight: 500;
+        border-left: 4px solid;
+    }
 
-.alert-success {
-    background: #d4edda;
-    color: #155724;
-    border-left-color: #28a745;
-}
+    .alert-success {
+        background: #d4edda;
+        color: #155724;
+        border-left-color: #28a745;
+    }
 
-.alert-error {
-    background: #f8d7da;
-    color: #721c24;
-    border-left-color: #dc3545;
-}
+    .alert-error {
+        background: #f8d7da;
+        color: #721c24;
+        border-left-color: #dc3545;
+    }
 
-.alert i {
-    margin-right: 0.5rem;
-}
+    .alert i {
+        margin-right: 0.5rem;
+    }
     </style>
 </head>
 <body>
@@ -1109,67 +1198,67 @@
 
         <!-- Contact Form -->
         <div class="contact-wrapper">
-        <div class="contact-container">
-            <h2>Get In Touch</h2>
-            <p>We welcome inquiries from individuals, organizations, and government agencies interested in supporting indigenous communities and cultural preservation efforts.</p>
+            <div class="contact-container">
+                <h2>Get In Touch</h2>
+                <p>We welcome inquiries from individuals, organizations, and government agencies interested in supporting indigenous communities and cultural preservation efforts.</p>
 
-          @if(session('success'))
-    <div class="alert alert-success">
-        <i class="fas fa-check-circle"></i> {{ session('success') }}
-    </div>
-@endif
-
-@if(session('error'))
-    <div class="alert alert-error">
-        <i class="fas fa-exclamation-circle"></i> {{ session('error') }}
-    </div>
-@endif
-
-<form class="contact-form" action="{{ route('contact.submit') }}" method="POST">
-    @csrf
-    <div class="form-group">
-        <label for="name">Full Name</label>
-        <div class="input-icon">
-            <i class="fas fa-user"></i>
-            <input type="text" id="name" name="name" placeholder="Full Name" required>
+            @if(session('success'))
+        <div class="alert alert-success">
+            <i class="fas fa-check-circle"></i> {{ session('success') }}
         </div>
-    </div>
+    @endif
 
-    <div class="form-group">
-        <label for="email">Email</label>
-        <div class="input-icon">
-            <i class="fas fa-envelope"></i>
-            <input type="email" id="email" name="email" placeholder="example@gmail.com" required>
+    @if(session('error'))
+        <div class="alert alert-error">
+            <i class="fas fa-exclamation-circle"></i> {{ session('error') }}
         </div>
-    </div>
+    @endif
 
-    <div class="form-group">
-        <label for="phone">Phone Number</label>
-        <div class="input-icon">
-            <i class="fas fa-phone"></i>
-            <input type="tel" id="phone" name="phone" placeholder="+63 912 345 6789">
+    <form class="contact-form" action="{{ route('contact.submit') }}" method="POST">
+        @csrf
+        <div class="form-group">
+            <label for="name">Full Name</label>
+            <div class="input-icon">
+                <i class="fas fa-user"></i>
+                <input type="text" id="name" name="name" placeholder="Full Name" required>
+            </div>
         </div>
-    </div>
-    
-    <div class="form-group">
-        <label for="subject">Subject</label>
-        <div class="input-icon">
-            <i class="fas fa-file"></i>
-            <input type="text" id="subject" name="subject" placeholder="What's this about?">
-        </div>
-    </div>
 
-    <div class="form-group full-width">
-        <label for="message">Message</label>
-        <textarea id="message" name="message" rows="6" placeholder="Write your message..." required></textarea>
-    </div>
+        <div class="form-group">
+            <label for="email">Email</label>
+            <div class="input-icon">
+                <i class="fas fa-envelope"></i>
+                <input type="email" id="email" name="email" placeholder="example@gmail.com" required>
+            </div>
+        </div>
 
-    <button type="submit" class="submit-btn">
-        Send <i class="fas fa-paper-plane"></i>
-    </button>
-</form>
+        <div class="form-group">
+            <label for="phone">Phone Number</label>
+            <div class="input-icon">
+                <i class="fas fa-phone"></i>
+                <input type="tel" id="phone" name="phone" placeholder="+63 912 345 6789">
+            </div>
         </div>
+        
+        <div class="form-group">
+            <label for="subject">Subject</label>
+            <div class="input-icon">
+                <i class="fas fa-file"></i>
+                <input type="text" id="subject" name="subject" placeholder="What's this about?">
+            </div>
         </div>
+
+        <div class="form-group full-width">
+            <label for="message">Message</label>
+            <textarea id="message" name="message" rows="6" placeholder="Write your message..." required></textarea>
+        </div>
+
+        <button type="submit" class="submit-btn">
+            Send <i class="fas fa-paper-plane"></i>
+        </button>
+    </form>
+            </div>
+            </div>
                     
             <!-- Office Information Section -->
             <div class="office-info-section">
