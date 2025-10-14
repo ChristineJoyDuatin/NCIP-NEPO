@@ -1009,15 +1009,13 @@ background-size: cover;
                 
 
                         <li class="dropdown-item">
-                            <a href="#program" onclick="toggleDropdown(event, this.parentNode)">
-                                Program <i class="fa-solid fa-chevron-down arrow"></i>
-                            </a>
-                             <a
+                                 <a
                 href="#programs-pps"
                 class="active"
                 onclick="toggleDropdown(event, this.parentNode)"
-                >Project, Programs & Services (PPS <i class="fa-solid fa-chevron-down arrow"></i
+                > <i class="fa-solid fa-chevron-down arrow"></i
               ></a>
+                       
                             <div class="dropdown">
                                 <a href="{{ url('accomplishments') }}">Accomplishments</a>
                             </div>
