@@ -43,7 +43,6 @@
                             <a
                 href="#landingpage"
                 class="active"
-                onclick="toggleDropdown(event, this.parentNode)"
                 >Home <i class="fa-solid fa-chevron-down arrow"></i
               ></a>
                         </li>
