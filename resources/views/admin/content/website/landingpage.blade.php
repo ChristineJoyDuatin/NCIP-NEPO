@@ -48,7 +48,7 @@
                 href="#landingpage"
                 class="active"
                 onclick="toggleDropdown(event, this.parentNode)"
-                >Home <i class="fa-solid fa-chevron-down arrow"></i
+                >About <i class="fa-solid fa-chevron-down arrow"></i
               ></a>
               <div class="dropdown">
                  <a href="{{ url('about-us') }}">About Us</a>
