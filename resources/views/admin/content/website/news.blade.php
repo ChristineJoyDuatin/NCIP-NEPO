@@ -321,21 +321,27 @@
 
         /* Section Headers */
         .section-header {
-            text-align: center;
-            margin-bottom: 4rem;
-            position: relative;
-            padding: 3rem 2rem 1rem;
+        text-align: center;
+        margin-bottom: clamp(1.5rem, 3vw, 2rem); 
+        margin-top: clamp(1rem, 3vw, 1.8rem);   
+        padding: 0; 
         }
-        
+
         .section-title {
-            font-size: clamp(1.8rem, 4vw, 2.5rem);
-            color: #2c5530;
-            margin-bottom: 1rem;
-            font-weight: 700;
-            position: relative;
-            display: inline-block;
+        font-size: clamp(2rem, 4vw, 2.5rem); 
+        font-weight: 700;
+        color: #222;
+        line-height: 1.3;
+        text-align: center;
+        letter-spacing: 0.5px;
+        margin: 0 auto 1rem auto !important; 
         }
-        
+
+        .section-title .highlight-green {
+        color: #3E7B27;
+        font-weight: 700;
+        }
+                
         h2.section-title {
             color: #222;
             font-size: clamp(1.5rem, 3vw, 25px);
@@ -354,6 +360,180 @@
             margin: 0 auto;
             line-height: 1.6;
         }
+
+        /* News Page - Consistent with Landing Page */
+        .news-preview-section {
+        background: #fff;
+        padding: 4rem 2rem;
+        font-family: 'Poppins', sans-serif;
+        }
+
+        .section-title {
+        font-size: clamp(2rem, 4vw, 2.5rem);
+        font-weight: 700;
+        color: #222;
+        line-height: 1.4;
+        text-align: center;
+        margin-bottom: 8px !important ;
+        letter-spacing: 0.5px;
+        }
+
+        .highlight-green {
+        color: #3E7B27;
+        font-weight: 700;
+        }
+
+        /* News Grid */
+        .news-grid {
+        display: flex;
+        flex-direction: column;
+        gap: 2rem;
+        max-width: 1200px;
+        margin: 0 auto;
+        }
+
+        /* News Card */
+        .news-card {
+        display: flex;
+        align-items: flex-start;
+        gap: 1.5rem;
+        background: #fff;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        overflow: hidden;
+        transition: all 0.3s ease;
+        padding: 1.5rem;
+        border-bottom: 2px solid #555;
+        }
+
+
+        /* Image */
+        .news-card-image {
+        flex: 0 0 280px;
+        border-radius: 8px;
+        overflow: hidden;
+        }
+
+        .news-card-image img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        border-radius: 8px;
+        }
+
+        /* Content */
+        .news-card-content {
+        flex: 1;
+        color: #333;
+        }
+
+        .news-date {
+        font-size: 0.95rem;
+        color: #555;
+        margin-bottom: 0.4rem;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        flex-wrap: wrap;
+        }
+
+        .news-date i {
+        color: #555;
+        font-size: 1rem;
+        }
+
+        .news-date span {
+        color: #3E7B27;
+        font-weight: 600;
+        }
+
+        .news-title {
+        font-size: clamp(1.1rem, 2vw, 1.4rem);
+        font-weight: 600;
+        color: #111;
+        margin-bottom: 0.5rem;
+        }
+
+        .news-excerpt {
+        font-size: clamp(0.9rem, 1.5vw, 1rem);
+        color: #444;
+        line-height: 1.6;
+        margin-bottom: 1rem;
+        }
+
+        .read-more-btn {
+        background: #3E7B27;
+        color: white;
+        padding: 8px 18px;
+        border-radius: 6px;
+        text-decoration: none;
+        font-weight: 500;
+        font-size: 0.9rem;
+        transition: all 0.3s ease;
+        }
+
+        .read-more-btn:hover {
+        background: #2e5d1c;
+        }
+
+        /* RESPONSIVE DESIGN */
+
+        /* Tablet */
+        @media (max-width: 992px) {
+        .news-card {
+            flex-direction: column;
+            text-align: left;
+        }
+
+        .news-card-image {
+            flex: 1 1 100%;
+        }
+
+        .news-card-image img {
+            height: auto;
+            border-radius: 10px;
+        }
+
+        .news-card-content {
+            padding-top: 0.5rem;
+        }
+        }
+
+        /* Mobile */
+        @media (max-width: 600px) {
+        .section-title {
+            text-align: center;
+            font-size: 1.6rem;
+        }
+
+        .news-card {
+            flex-direction: column;
+            gap: 1rem;
+            padding: 1rem;
+        }
+
+        .news-card-image {
+            flex: 1 1 100%;
+            border-radius: 8px;
+        }
+
+        .news-card-content {
+            text-align: left;
+        }
+
+        .read-more-btn {
+            font-size: 0.85rem;
+            padding: 8px 15px;
+        }
+
+        .news-title {
+            font-size: 1.1rem;
+        }
+
+        .news-excerpt {
+            font-size: 0.9rem;
+        }
+        }
+
 
         /* Footer */
          /* Footer - Enhanced Responsiveness */
@@ -802,60 +982,48 @@
         </div>
         
   <!-- Main Content -->
-        <div class="container">
+<div class="container">
 
         <!-- News Section -->
-        <section class="news-section" id="news">
+        <section class="news-preview-section" id="news">
+        <div class="section-wrapper">
             <div class="section-header">
-                <h2 class="section-title">Latest News</h2>
+            <h2 class="section-title">
+                <span class="highlight-green">Latest</span> News & Updates
+            </h2>
             </div>
- <div class="news-list" id="newsList">
-    @forelse($news as $item)
-        @if($item->status === 'Published')
-            <div class="news-item" 
-                 style="display:flex; flex-wrap:wrap; gap:25px; margin-bottom:35px; padding:25px; 
-                        background:#fff; border-radius:10px; box-shadow:0 4px 12px rgba(0,0,0,0.15);">
 
-                <!-- 🖼 Left: Image -->
-                @if($item->image)
-                    <div style="flex:0 0 280px; max-width:100%;">
-                        <img src="{{ asset('storage/' . $item->image) }}" 
-                             alt="{{ $item->title }}" 
-                             style="width:100%; height:200px; object-fit:cover; border-radius:8px;">
-                    </div>
-                @endif
-
-                <!-- 📰 Right: Content -->
-                <div style="flex:1 1 0; min-width:0; display:flex; flex-direction:column; justify-content:space-between;">
-                    <div>
-                        <h3 style="font-size:22px; font-weight:700; margin-bottom:12px; color:#222;">
-                            {{ $item->title }}
-                        </h3>
-
-                        <p style="color:#555; font-size:16px; line-height:1.6; margin-bottom:15px; 
-                                  word-wrap:break-word; overflow-wrap:break-word;">
-                            {{ Str::limit($item->description, 200) }}
-                        </p>
-
-                        <small style="color:#888; display:block; margin-bottom:15px;">
-                            📅 {{ \Carbon\Carbon::parse($item->date)->format('F d, Y') }}
-                        </small>
-                    </div>
-
-                    <!-- 🔘 Read More button -->
-                    <div style="text-align:right; margin-top:10px;">
-                        <a href="{{ route('news.show', $item->id) }}" 
-                           style="display:inline-block; padding:10px 18px; background:#2c5530; color:#fff; 
-                                  border-radius:6px; text-decoration:none; font-weight:600; transition:0.3s;">
-                           Read More →
-                        </a>
-                    </div>
+            <div class="news-grid">
+            @forelse($news as $item)
+                @if($item->status === 'Published')
+                <article class="news-card">
+                <div class="news-card-image">
+                    <img src="{{ asset('storage/' . $item->image) }}" alt="{{ $item->title }}">
                 </div>
+
+                <div class="news-card-content">
+                    <div class="news-date">
+                    <i class="fa-regular fa-calendar-days"></i>
+                    {{ \Carbon\Carbon::parse($item->date)->format('F d, Y') }} /
+                    <span>NCIP Nueva Ecija</span>
+                    </div>
+
+                    <h3 class="news-title">{{ $item->title }}</h3>
+                    <p class="news-excerpt">
+                    {{ Str::limit($item->description, 200, '...') }}
+                    </p>
+
+                    <a href="{{ route('news.show', $item->id) }}" class="read-more-btn">Read More</a>
+                </div>
+                </article>
+                @endif
+            @empty
+                <p style="text-align:center; color:#555;">No news available at the moment.</p>
+            @endforelse
             </div>
-        @endif
-    @empty
-        <p>No news available at the moment.</p>
-    @endforelse
+        </div>
+        </section>
+
 </div>
 
 
