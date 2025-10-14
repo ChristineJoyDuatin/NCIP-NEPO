@@ -41,15 +41,15 @@
           <ul class="nav-menu" id="navMenu">
            <li>
              <a href="{{ route('landingpage') }}">Home</a>
-               <a
+          
+           </li>
+           <li>
+                   <a
                 href="#landingpage"
                 class="active"
                 onclick="toggleDropdown(event, this.parentNode)"
-                >About <i class="fa-solid fa-chevron-down arrow"></i
+                >Home <i class="fa-solid fa-chevron-down arrow"></i
               ></a>
-           </li>
-           <li>
-              
               <div class="dropdown">
                  <a href="{{ url('about-us') }}">About Us</a>
                  <a href="{{ url('iccs-ips-rights') }}">ICCs/IPs Rights</a>
