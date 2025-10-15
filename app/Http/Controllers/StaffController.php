@@ -241,4 +241,91 @@ class StaffController extends Controller
         return redirect()->back()->with('error', 'An error occurred while processing the decision.');
     }
 }
+    // Add this method to your StaffController
+public function searchApplications(Request $request)
+{
+    try {
+        $searchTerm = $request->get('search', '');
+        
+        if (empty($searchTerm)) {
+            return $this->getApplicationLists($request);
+        }
+
+        $underReview = CocApplication::where('status', 'Under Review')
+            ->where(function($query) use ($searchTerm) {
+                $query->whereHas('applicant', function($q) use ($searchTerm) {
+                    $q->where('full_name', 'like', "%{$searchTerm}%");
+                })
+                ->orWhere('remarks', 'like', "%{$searchTerm}%")
+                ->orWhere('created_at', 'like', "%{$searchTerm}%");
+            })
+            ->with('applicant')
+            ->orderBy('created_at', 'desc')
+            ->get()
+            ->map(function($app) {
+                return [
+                    'id' => $app->id,
+                    'applicant_name' => $app->applicant->full_name ?? 'N/A',
+                    'created_at' => $app->created_at->format('M d, Y'),
+                    'status' => $app->status,
+                    'remarks' => $app->remarks
+                ];
+            });
+
+        $approved = CocApplication::where('status', 'Approved')
+            ->where(function($query) use ($searchTerm) {
+                $query->whereHas('applicant', function($q) use ($searchTerm) {
+                    $q->where('full_name', 'like', "%{$searchTerm}%");
+                })
+                ->orWhere('remarks', 'like', "%{$searchTerm}%")
+                ->orWhere('created_at', 'like', "%{$searchTerm}%");
+            })
+            ->with('applicant')
+            ->orderBy('created_at', 'desc')
+            ->get()
+            ->map(function($app) {
+                return [
+                    'id' => $app->id,
+                    'applicant_name' => $app->applicant->full_name ?? 'N/A',
+                    'created_at' => $app->created_at->format('M d, Y'),
+                    'status' => $app->status,
+                    'remarks' => $app->remarks
+                ];
+            });
+
+        $returned = CocApplication::where('status', 'Returned')
+            ->where(function($query) use ($searchTerm) {
+                $query->whereHas('applicant', function($q) use ($searchTerm) {
+                    $q->where('full_name', 'like', "%{$searchTerm}%");
+                })
+                ->orWhere('remarks', 'like', "%{$searchTerm}%")
+                ->orWhere('created_at', 'like', "%{$searchTerm}%");
+            })
+            ->with('applicant')
+            ->orderBy('created_at', 'desc')
+            ->get()
+            ->map(function($app) {
+                return [
+                    'id' => $app->id,
+                    'applicant_name' => $app->applicant->full_name ?? 'N/A',
+                    'created_at' => $app->created_at->format('M d, Y'),
+                    'status' => $app->status,
+                    'remarks' => $app->remarks
+                ];
+            });
+
+        return response()->json([
+            'success' => true,
+            'underReview' => $underReview,
+            'approved' => $approved,
+            'returned' => $returned
+        ]);
+        
+    } catch (\Exception $e) {
+        return response()->json([
+            'success' => false,
+            'error' => $e->getMessage()
+        ], 500);
+    }
+}
 }
