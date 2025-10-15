@@ -323,20 +323,32 @@
 <style>
 /* Main Container */
 .documents-preview {
-    background: white;
+    background: #fff !important;
     border-radius: 24px;
     padding: 0;
     margin-bottom: 30px;
-    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.08);
+    box-shadow: 0 20px 40px rgba(102, 126, 234, 0.15);
     overflow: hidden;
     position: relative;
 }
 
+.documents-preview::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: linear-gradient(135deg, rgba(255,255,255,0.1) 0%, rgba(255,255,255,0.05) 100%);
+    pointer-events: none;
+}
+
 /* Header Section */
 .preview-header {
-    background: white;
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(20px);
     padding: 25px 30px;
-    border-bottom: 1px solid #e2e8f0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.2);
     position: relative;
 }
 
@@ -349,17 +361,18 @@
 .icon-wrapper {
     width: 60px;
     height: 60px;
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    background: #fff;
     border-radius: 16px;
     display: flex;
     align-items: center;
     justify-content: center;
-    box-shadow: 0 8px 25px rgba(102, 126, 234, 0.3);
+    border: 1px solid #e5e5e5;
+
 }
 
 .icon-wrapper i {
     font-size: 24px;
-    color: white;
+    color: #3e7b27;;
 }
 
 .header-text h5 {
@@ -381,18 +394,23 @@
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
     gap: 20px;
+    background: #fff;
 }
 
 /* Document Cards */
 .doc-card {
-    background: white;
-    border-radius: 20px;
+    background: #fff;
+    backdrop-filter: blur(20px);
+    border-radius: 10px;
     padding: 25px;
     transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
-    border: 1px solid #e2e8f0;
+    border: 1px solid rgba(255, 255, 255, 0.2);
     position: relative;
     overflow: hidden;
+    box-shadow: 0 0 20px rgba(255, 255, 255, 0.5);
+    border: 1px solid #3e7b27;
 }
+
 
 .doc-card::before {
     content: '';
@@ -401,7 +419,7 @@
     left: 0;
     width: 4px;
     height: 100%;
-    background: linear-gradient(180deg, #667eea 0%, #764ba2 100%);
+    background:  #3e7b27;
     transform: scaleY(0);
     transition: transform 0.3s ease;
 }
@@ -446,7 +464,7 @@
 }
 
 .doc-title {
-    color: #2d3748;
+    color: #3e7b27 !important;
     font-weight: 600;
     font-size: 1.1rem;
     margin: 0 0 5px 0;
@@ -454,7 +472,7 @@
 }
 
 .doc-subtitle {
-    color: #718096;
+    color: #000000;
     font-size: 0.85rem;
     margin: 0;
 }
@@ -542,7 +560,7 @@
     align-items: center;
     gap: 10px;
     padding: 15px;
-    background: #f7fafc;
+    background: rgba(247, 250, 252, 0.8);
     border-radius: 12px;
     border: 2px dashed #cbd5e0;
 }
@@ -558,11 +576,12 @@
 
 /* Status Summary */
 .status-summary {
-    background: white;
+    background: #ffffff !important;
+    backdrop-filter: blur(20px);
     margin: 0 30px 30px 30px;
     border-radius: 20px;
     padding: 25px;
-    border: 1px solid #e2e8f0;
+    border: 1px solid rgba(255, 255, 255, 0.2);
 }
 
 .summary-header {
@@ -575,7 +594,7 @@
 .summary-icon {
     width: 50px;
     height: 50px;
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    background: #3e7b27;
     border-radius: 14px;
     display: flex;
     align-items: center;
@@ -585,14 +604,14 @@
 }
 
 .summary-title {
-    color: #2d3748;
+    color: #000000;
     font-weight: 600;
     font-size: 1.2rem;
     margin: 0;
 }
 
 .summary-subtitle {
-    color: #718096;
+    color: #222;
     font-size: 0.9rem;
     margin: 0;
 }
@@ -610,26 +629,26 @@
 }
 
 .progress-text {
-    color: #4a5568;
+    color: #222;
     font-weight: 500;
 }
 
 .progress-percentage {
-    color: #667eea;
+    color: #3e7b27;
     font-weight: 700;
     font-size: 1.1rem;
 }
 
 .progress-bar-container {
     height: 10px;
-    background: #e2e8f0;
+    background: rgba(226, 232, 240, 0.8);
     border-radius: 20px;
     overflow: hidden;
 }
 
 .progress-bar-fill {
     height: 100%;
-    background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+    background: linear-gradient(90deg, #3e7b27 0%, #66bb4f 100%);
     border-radius: 20px;
     transition: width 0.8s cubic-bezier(0.4, 0, 0.2, 1);
     position: relative;
@@ -663,13 +682,13 @@
     align-items: center;
     gap: 12px;
     padding: 15px;
-    background: #f7fafc;
+    background: rgba(247, 250, 252, 0.6);
     border-radius: 12px;
     transition: all 0.3s ease;
 }
 
 .status-item:hover {
-    background: #edf2f7;
+    background: rgba(247, 250, 252, 0.9);
     transform: translateY(-2px);
 }
 
