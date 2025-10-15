@@ -5,14 +5,91 @@
 @section('content')
 <div class="container mt-3">
 
-    <!-- Search Bar -->
-    <div class="mb-3">
-        <div class="input-group">
-            <input type="text" class="form-control" id="searchInput" placeholder="Search by name or date..." autocomplete="off">
-            <button class="btn btn-outline-secondary" type="button" onclick="clearSearch()">Clear</button>
+    <!-- Modern Search Bar -->
+    <div class="mb-4">
+        <div class="search-container">
+            <div class="input-group shadow-sm">
+                <span class="input-group-text bg-white border-end-0">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" class="text-muted" viewBox="0 0 16 16">
+                        <path d="M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001c.03.04.062.078.098.115l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85a1.007 1.007 0 0 0-.115-.1zM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0z"/>
+                    </svg>
+                </span>
+                <input type="text" 
+                       class="form-control border-start-0 border-end-0 ps-0" 
+                       id="searchInput" 
+                       placeholder="Search applications by name or date..." 
+                       autocomplete="off"
+                       style="box-shadow: none;">
+                <button class="btn btn-light border-start-0" type="button" onclick="clearSearch()" title="Clear search">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="currentColor" class="text-muted" viewBox="0 0 16 16">
+                        <path d="M2.146 2.854a.5.5 0 1 1 .708-.708L8 7.293l5.146-5.147a.5.5 0 0 1 .708.708L8.707 8l5.147 5.146a.5.5 0 0 1-.708.708L8 8.707l-5.146 5.147a.5.5 0 0 1-.708-.708L7.293 8 2.146 2.854Z"/>
+                    </svg>
+                </button>
+            </div>
+            <div class="d-flex justify-content-between align-items-center mt-2 px-1">
+                <small class="text-success fw-medium" id="searchStatus"></small>
+                <small class="text-muted">Press ESC to clear</small>
+            </div>
         </div>
-        <small class="text-muted" id="searchStatus"></small>
     </div>
+
+    <style>
+        .search-container {
+            max-width: 700px;
+            margin: 0 auto;
+        }
+        
+        .search-container .input-group {
+            border-radius: 12px;
+            overflow: hidden;
+            border: 2px solid #e0e0e0;
+            transition: all 0.3s ease;
+        }
+        
+        .search-container .input-group:focus-within {
+            border-color: #4CAF50;
+            box-shadow: 0 0 0 3px rgba(76, 175, 80, 0.1);
+        }
+        
+        .search-container .form-control {
+            border: none;
+            padding: 0.75rem 0.5rem;
+            font-size: 0.95rem;
+        }
+        
+        .search-container .form-control:focus {
+            box-shadow: none;
+        }
+        
+        .search-container .input-group-text {
+            border: none;
+            padding: 0.75rem 0.75rem 0.75rem 1rem;
+        }
+        
+        .search-container .btn-light {
+            border: none;
+            background: transparent;
+            padding: 0.75rem 1rem;
+            transition: background-color 0.2s;
+        }
+        
+        .search-container .btn-light:hover {
+            background-color: #f5f5f5;
+        }
+        
+        .search-container .btn-light:active {
+            background-color: #eeeeee;
+        }
+        
+        #searchStatus {
+            animation: fadeIn 0.3s ease-in;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
     
     <div class="card shadow-sm mb-4">
         <div class="card-body p-3">
