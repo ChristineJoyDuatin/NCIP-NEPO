@@ -21,7 +21,7 @@
     background: #fff;
     border-radius: 12px;
     box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
-    margin-top: clamp(8rem, 10vw, 10rem) !important;
+    margin-top: clamp(2rem, 4vw, 3rem) !important;
     margin-left: auto;
     margin-right: auto;
     padding: 0;
