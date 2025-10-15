@@ -12,7 +12,7 @@
     
     <div class="card shadow-sm mb-4">
         <div class="card-body p-3">
-            <ul class="nav nav-tabs mb-3">
+            <ul class="nav nav-tabs mb-3" id="applicationTabs">
                 <li class="nav-item">
                     <a class="nav-link active" data-bs-toggle="tab" href="#underReview">
                         Under Review <span class="badge bg-warning" id="underReviewCount">{{ $underReview->count() }}</span>
@@ -45,25 +45,24 @@
                                 </tr>
                             </thead>
                             <tbody id="underReviewBody">
-                                @if($underReview->isEmpty())
-                                    <tr>
+                                @forelse($underReview as $app)
+                                    <tr class="application-row" 
+                                        data-name="{{ strtolower($app->applicant->full_name ?? 'n/a') }}" 
+                                        data-date="{{ strtolower($app->created_at->format('M d, Y')) }}"
+                                        data-date-alt="{{ $app->created_at->format('Y-m-d') }}">
+                                        <td>{{ $app->applicant->full_name ?? 'N/A' }}</td>
+                                        <td>{{ $app->created_at->format('M d, Y') }}</td>
+                                        <td><span class="badge bg-warning">Under Review</span></td>
+                                        <td>{{ $app->remarks ?? '-' }}</td>
+                                        <td>
+                                            <a href="{{ route('staff.review.show', $app->id) }}" class="btn btn-sm btn-dark">View</a>
+                                        </td>
+                                    </tr>
+                                @empty
+                                    <tr class="empty-row">
                                         <td colspan="5" class="text-muted text-center">No applications under review.</td>
                                     </tr>
-                                @else
-                                    @foreach($underReview as $app)
-                                        <tr data-name="{{ strtolower($app->applicant->full_name ?? '') }}" 
-                                            data-date="{{ $app->created_at->format('M d, Y') }}"
-                                            data-date-alt="{{ $app->created_at->format('Y-m-d') }}">
-                                            <td>{{ $app->applicant->full_name ?? 'N/A' }}</td>
-                                            <td>{{ $app->created_at->format('M d, Y') }}</td>
-                                            <td><span class="badge bg-warning">Under Review</span></td>
-                                            <td>{{ $app->remarks ?? '-' }}</td>
-                                            <td>
-                                                <a href="{{ route('staff.review.show', $app->id) }}" class="btn btn-sm btn-dark">View</a>
-                                            </td>
-                                        </tr>
-                                    @endforeach
-                                @endif
+                                @endforelse
                             </tbody>
                         </table>
                     </div>
@@ -83,25 +82,24 @@
                                 </tr>
                             </thead>
                             <tbody id="approvedBody">
-                                @if($approved->isEmpty())
-                                    <tr>
+                                @forelse($approved as $app)
+                                    <tr class="application-row" 
+                                        data-name="{{ strtolower($app->applicant->full_name ?? 'n/a') }}" 
+                                        data-date="{{ strtolower($app->created_at->format('M d, Y')) }}"
+                                        data-date-alt="{{ $app->created_at->format('Y-m-d') }}">
+                                        <td>{{ $app->applicant->full_name ?? 'N/A' }}</td>
+                                        <td>{{ $app->created_at->format('M d, Y') }}</td>
+                                        <td><span class="badge bg-success">Approved</span></td>
+                                        <td>{{ $app->remarks ?? '-' }}</td>
+                                        <td>
+                                            <a href="{{ route('staff.review.show', $app->id) }}" class="btn btn-sm btn-dark">View</a>
+                                        </td>
+                                    </tr>
+                                @empty
+                                    <tr class="empty-row">
                                         <td colspan="5" class="text-muted text-center">No approved applications yet.</td>
                                     </tr>
-                                @else
-                                    @foreach($approved as $app)
-                                        <tr data-name="{{ strtolower($app->applicant->full_name ?? '') }}" 
-                                            data-date="{{ $app->created_at->format('M d, Y') }}"
-                                            data-date-alt="{{ $app->created_at->format('Y-m-d') }}">
-                                            <td>{{ $app->applicant->full_name ?? 'N/A' }}</td>
-                                            <td>{{ $app->created_at->format('M d, Y') }}</td>
-                                            <td><span class="badge bg-success">Approved</span></td>
-                                            <td>{{ $app->remarks ?? '-' }}</td>
-                                            <td>
-                                                <a href="{{ route('staff.review.show', $app->id) }}" class="btn btn-sm btn-dark">View</a>
-                                            </td>
-                                        </tr>
-                                    @endforeach
-                                @endif
+                                @endforelse
                             </tbody>
                         </table>
                     </div>
@@ -121,25 +119,24 @@
                                 </tr>
                             </thead>
                             <tbody id="returnedBody">
-                                @if($returned->isEmpty())
-                                    <tr>
+                                @forelse($returned as $app)
+                                    <tr class="application-row" 
+                                        data-name="{{ strtolower($app->applicant->full_name ?? 'n/a') }}" 
+                                        data-date="{{ strtolower($app->created_at->format('M d, Y')) }}"
+                                        data-date-alt="{{ $app->created_at->format('Y-m-d') }}">
+                                        <td>{{ $app->applicant->full_name ?? 'N/A' }}</td>
+                                        <td>{{ $app->created_at->format('M d, Y') }}</td>
+                                        <td><span class="badge bg-danger">Returned</span></td>
+                                        <td>{{ $app->remarks ?? '-' }}</td>
+                                        <td>
+                                            <a href="{{ route('staff.review.show', $app->id) }}" class="btn btn-sm btn-dark">View</a>
+                                        </td>
+                                    </tr>
+                                @empty
+                                    <tr class="empty-row">
                                         <td colspan="5" class="text-muted text-center">No returned applications yet.</td>
                                     </tr>
-                                @else
-                                    @foreach($returned as $app)
-                                        <tr data-name="{{ strtolower($app->applicant->full_name ?? '') }}" 
-                                            data-date="{{ $app->created_at->format('M d, Y') }}"
-                                            data-date-alt="{{ $app->created_at->format('Y-m-d') }}">
-                                            <td>{{ $app->applicant->full_name ?? 'N/A' }}</td>
-                                            <td>{{ $app->created_at->format('M d, Y') }}</td>
-                                            <td><span class="badge bg-danger">Returned</span></td>
-                                            <td>{{ $app->remarks ?? '-' }}</td>
-                                            <td>
-                                                <a href="{{ route('staff.review.show', $app->id) }}" class="btn btn-sm btn-dark">View</a>
-                                            </td>
-                                        </tr>
-                                    @endforeach
-                                @endif
+                                @endforelse
                             </tbody>
                         </table>
                     </div>
@@ -152,86 +149,96 @@
 
 @section('scripts')
 <script>
-// Simple client-side search - No API calls needed!
+// Get the currently active tab
+function getActiveTabBody() {
+    const activeTab = document.querySelector('.tab-pane.active');
+    if (activeTab) {
+        return activeTab.querySelector('tbody');
+    }
+    return null;
+}
+
+// Perform search on current active tab only
 function performSearch(searchTerm) {
+    console.log('Searching for:', searchTerm);
     const search = searchTerm.toLowerCase().trim();
     
-    // Get all table bodies
-    const tables = ['underReviewBody', 'approvedBody', 'returnedBody'];
+    // Get currently active tab's tbody
+    const activeBody = getActiveTabBody();
+    if (!activeBody) {
+        console.log('No active tab body found');
+        return;
+    }
     
-    tables.forEach(tableId => {
-        const tbody = document.getElementById(tableId);
-        if (!tbody) return;
+    const rows = activeBody.querySelectorAll('.application-row');
+    let visibleCount = 0;
+    
+    console.log('Found rows:', rows.length);
+    
+    // Loop through application rows
+    rows.forEach(row => {
+        const name = row.getAttribute('data-name') || '';
+        const date = row.getAttribute('data-date') || '';
+        const dateAlt = row.getAttribute('data-date-alt') || '';
         
-        const rows = tbody.getElementsByTagName('tr');
-        let visibleCount = 0;
+        console.log('Checking row - Name:', name, 'Date:', date);
         
-        // Loop through all rows
-        for (let i = 0; i < rows.length; i++) {
-            const row = rows[i];
-            
-            // Skip if it's an empty message row
-            if (row.cells.length === 1 && row.cells[0].getAttribute('colspan')) {
-                row.style.display = 'none';
-                continue;
-            }
-            
-            // Get the data attributes
-            const name = row.getAttribute('data-name') || '';
-            const date = row.getAttribute('data-date') || '';
-            const dateAlt = row.getAttribute('data-date-alt') || '';
-            
-            // Check if search term matches name or date
-            const matchesName = name.includes(search);
-            const matchesDate = date.toLowerCase().includes(search);
-            const matchesDateAlt = dateAlt.includes(search);
-            
-            // Show or hide row
-            if (search === '' || matchesName || matchesDate || matchesDateAlt) {
-                row.style.display = '';
-                visibleCount++;
-            } else {
-                row.style.display = 'none';
-            }
-        }
+        // Check if search term matches
+        const matchesName = name.includes(search);
+        const matchesDate = date.includes(search);
+        const matchesDateAlt = dateAlt.includes(search);
+        const matches = matchesName || matchesDate || matchesDateAlt;
         
-        // Show "No results" message if no visible rows
-        if (visibleCount === 0) {
-            // Check if "no results" row already exists
-            let noResultsRow = tbody.querySelector('.no-results-row');
-            if (!noResultsRow) {
-                noResultsRow = document.createElement('tr');
-                noResultsRow.className = 'no-results-row';
-                noResultsRow.innerHTML = '<td colspan="5" class="text-muted text-center">No matching applications found.</td>';
-                tbody.appendChild(noResultsRow);
-            }
-            noResultsRow.style.display = '';
+        // Show or hide row
+        if (search === '' || matches) {
+            row.style.display = '';
+            visibleCount++;
+            console.log('Showing row:', name);
         } else {
-            // Hide "no results" row if it exists
-            const noResultsRow = tbody.querySelector('.no-results-row');
-            if (noResultsRow) {
-                noResultsRow.style.display = 'none';
-            }
+            row.style.display = 'none';
+            console.log('Hiding row:', name);
         }
-        
-        // Update badge count
-        const badgeMap = {
-            'underReviewBody': 'underReviewCount',
-            'approvedBody': 'approvedCount',
-            'returnedBody': 'returnedCount'
-        };
-        
-        const badgeId = badgeMap[tableId];
-        if (badgeId) {
-            const badge = document.getElementById(badgeId);
-            if (badge) {
+    });
+    
+    console.log('Visible count:', visibleCount);
+    
+    // Handle empty rows
+    const emptyRows = activeBody.querySelectorAll('.empty-row');
+    emptyRows.forEach(row => row.style.display = 'none');
+    
+    // Show "no results" message if needed
+    let noResultsRow = activeBody.querySelector('.no-results-row');
+    
+    if (visibleCount === 0 && search !== '') {
+        if (!noResultsRow) {
+            noResultsRow = document.createElement('tr');
+            noResultsRow.className = 'no-results-row';
+            noResultsRow.innerHTML = '<td colspan="5" class="text-muted text-center">No matching applications found for "' + searchTerm + '"</td>';
+            activeBody.appendChild(noResultsRow);
+        } else {
+            noResultsRow.style.display = '';
+            noResultsRow.innerHTML = '<td colspan="5" class="text-muted text-center">No matching applications found for "' + searchTerm + '"</td>';
+        }
+    } else if (noResultsRow) {
+        noResultsRow.style.display = 'none';
+    }
+    
+    // Update badge count for active tab
+    const activeTabLink = document.querySelector('.nav-link.active');
+    if (activeTabLink) {
+        const badge = activeTabLink.querySelector('.badge');
+        if (badge) {
+            const originalCount = badge.getAttribute('data-original-count');
+            if (search === '') {
+                badge.textContent = originalCount || visibleCount;
+            } else {
                 badge.textContent = visibleCount;
             }
         }
-    });
+    }
 }
 
-// Debounce function for smooth typing
+// Debounce function
 function debounce(func, wait) {
     let timeout;
     return function executedFunction(...args) {
@@ -240,8 +247,10 @@ function debounce(func, wait) {
     };
 }
 
-// Initialize search
+// Initialize
 document.addEventListener('DOMContentLoaded', function() {
+    console.log('Page loaded, initializing search...');
+    
     const searchInput = document.getElementById('searchInput');
     
     if (!searchInput) {
@@ -249,15 +258,20 @@ document.addEventListener('DOMContentLoaded', function() {
         return;
     }
     
-    // Create debounced search function
+    // Store original counts in badges
+    document.querySelectorAll('.nav-link .badge').forEach(badge => {
+        badge.setAttribute('data-original-count', badge.textContent);
+    });
+    
+    // Create debounced search
     const debouncedSearch = debounce(function(e) {
         performSearch(e.target.value);
     }, 300);
     
-    // Add input event listener
+    // Add input listener
     searchInput.addEventListener('input', debouncedSearch);
     
-    // Clear search on ESC key
+    // ESC to clear
     searchInput.addEventListener('keyup', function(e) {
         if (e.key === 'Escape') {
             this.value = '';
@@ -265,29 +279,19 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     });
     
-    // Reset original counts when page loads
-    const underReviewRows = document.querySelectorAll('#underReviewBody tr[data-name]');
-    const approvedRows = document.querySelectorAll('#approvedBody tr[data-name]');
-    const returnedRows = document.querySelectorAll('#returnedBody tr[data-name]');
-    
-    document.getElementById('underReviewCount').textContent = underReviewRows.length;
-    document.getElementById('approvedCount').textContent = approvedRows.length;
-    document.getElementById('returnedCount').textContent = returnedRows.length;
-    
-    console.log('Search initialized successfully!');
-    console.log('Total applications - Under Review:', underReviewRows.length, 
-                'Approved:', approvedRows.length, 'Returned:', returnedRows.length);
-});
-
-// Optional: Clear search when switching tabs
-document.querySelectorAll('.nav-tabs .nav-link').forEach(tab => {
-    tab.addEventListener('click', function() {
-        const searchInput = document.getElementById('searchInput');
-        if (searchInput && searchInput.value) {
-            searchInput.value = '';
-            performSearch('');
-        }
+    // When tab is clicked, perform search again on new tab
+    document.querySelectorAll('.nav-link').forEach(tab => {
+        tab.addEventListener('shown.bs.tab', function() {
+            console.log('Tab switched');
+            const currentSearch = searchInput.value;
+            if (currentSearch) {
+                // Small delay to ensure tab content is rendered
+                setTimeout(() => performSearch(currentSearch), 100);
+            }
+        });
     });
+    
+    console.log('Search initialized!');
 });
 </script>
 @endsection
