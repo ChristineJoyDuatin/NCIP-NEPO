@@ -26,9 +26,8 @@
                     </svg>
                 </button>
             </div>
-            <div class="d-flex justify-content-between align-items-center mt-2 px-1">
+            <div class="mt-2 px-1">
                 <small class="text-success fw-medium" id="searchStatus"></small>
-                <small class="text-muted">Press ESC to clear</small>
             </div>
         </div>
     </div>
