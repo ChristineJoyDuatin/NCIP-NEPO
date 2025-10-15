@@ -648,6 +648,9 @@
         const municipalitiesData = (await municipalitiesResponse.json()).RECORDS;
         const barangaysData = (await barangaysResponse.json()).RECORDS;
 
+        // Sort provinces alphabetically by provDesc
+        provinces.sort((a, b) => a.provDesc.localeCompare(b.provDesc));
+
         // Populate provinces
         hideLoading(provinceSelect, 'Select Province');
         provinces.forEach(p => {
@@ -672,6 +675,9 @@
             hideLoading(municipalitySelect, 'Select Municipality');
             const municipalities = municipalitiesData.filter(m => m.provCode === selectedProvCode);
             
+            // Sort municipalities alphabetically
+            municipalities.sort((a, b) => a.citymunDesc.localeCompare(b.citymunDesc));
+            
             municipalities.forEach(m => {
               const option = document.createElement('option');
               option.value = m.citymunCode;
@@ -693,6 +699,9 @@
           setTimeout(() => {
             hideLoading(barangaySelect, 'Select Barangay');
             const barangays = barangaysData.filter(b => b.citymunCode === selectedMunCode);
+            
+            // Sort barangays alphabetically
+            barangays.sort((a, b) => a.brgyDesc.localeCompare(b.brgyDesc));
             
             barangays.forEach(b => {
               const option = document.createElement('option');
