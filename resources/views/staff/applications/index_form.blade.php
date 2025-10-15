@@ -5,54 +5,403 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>NCIP Certification Form</title>
     <style>
-        body { font-family: Arial, Helvetica, sans-serif; font-size:13px; background:#f5f5f5; padding:20px; }
-        .form-box { border:1px solid #000; padding:20px; max-width:1000px; margin:auto; background:#fff; border-radius:6px; }
-        .form-header {
-    position: relative;
-    display: flex;
-    align-items: center;
-}
-        .header-left {
-    flex: 0 0 100px;      
-    text-align: center;
-    margin-right: 10px;    
-}
-        .header-left img { max-width:90px; margin-bottom:5px; }
-        .header-left p { font-size:12px; font-weight:bold; margin:2px 0; }
+        * {
+            box-sizing: border-box;
+        }
         
-.header-center {
-    text-align: center;
-    flex: 1;
-    position: relative;
-    left: -55px; 
-}
+        body { 
+            font-family: Arial, Helvetica, sans-serif; 
+            font-size: 14px; 
+            background: #f5f5f5; 
+            padding: 20px;
+            margin: 0;
+        }
+        
+        .form-box { 
+            border: 1px solid #000; 
+            padding: 30px; 
+            max-width: 1200px; 
+            margin: auto; 
+            background: #fff; 
+            border-radius: 6px;
+        }
+        
+        .form-header {
+            display: grid;
+            grid-template-columns: 130px 1fr 130px;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .header-left {
+            text-align: center;
+            justify-self: start;
+        }
+        
+        .header-left img { 
+            max-width: 100px; 
+            height: auto;
+            margin-bottom: 8px;
+        }
+        
+        .header-left p { 
+            font-size: 11px; 
+            font-weight: bold; 
+            margin: 3px 0;
+            line-height: 1.2;
+        }
+                
+        .header-center {
+            text-align: center;
+            grid-column: 2;
+        }
 
-        .header-center p { margin:2px 0; }
-        .header-center b { font-size:14px; }
-        .location-line { margin-top:8px; font-size:13px; line-height:1.6; }
-        .location-line span { display:inline-block; border-bottom:1px solid #000; min-width:150px; }
-        h2,h3 { margin:12px 0; font-size:16px; text-decoration:underline; }
-        .title-form h2 { text-align:center; }
-        .purpose-box { border:1px solid #000; padding:12px; margin-top:10px; }
-        .purpose-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:5px 15px; }
-        .purpose-grid label { display:flex; align-items:center; gap:5px; }
-        .purpose-grid input[type="checkbox"] {accent-color: #0d6efd; width: 16px; height: 16px;}
-        .grid-2, .grid-3 { display:grid; gap:10px 15px; margin-bottom:12px; }
-        .grid-2 { grid-template-columns:repeat(2,1fr); }
-        .grid-3 { grid-template-columns:repeat(3,1fr); }
-        .grid-2 div, .grid-3 div { display:flex; flex-direction:column; }
-        .grid-2 label, .grid-3 label { font-weight:bold; font-size:13px; margin-bottom:3px; }
-        .grid-2 input, .grid-3 input, .grid-2 select, .grid-3 select { padding:5px 8px; border:1px solid #000; border-radius:3px; font-size:13px; }
-        table { width:100%; border-collapse:collapse; margin-top:10px; font-size:13px; }
-        table, th, td { border:1px solid #000; }
-        th, td { padding:6px; text-align:left; }
-        .land-section { margin-top:15px; font-size:13px; }
-        .land-section p { margin:5px 0; }
-        .underline { display:inline-block; border-bottom:1px solid #000; min-width:150px; }
-        .pledge { border:1px solid #000; padding:12px; margin-top:15px; line-height:1.5; }
-        .pledge p { margin-bottom:8px; text-align:justify; }
-        .signature { margin-top:30px; text-align:right; }
-        .signature p { margin:5px 0; }
+        .header-center p { 
+            margin: 3px 0;
+            font-size: 13px;
+        }
+        
+        .header-center b { 
+            font-size: 15px;
+        }
+        
+        .location-line { 
+            margin-top: 12px; 
+            font-size: 14px; 
+            line-height: 1.8;
+        }
+        
+        .location-line span { 
+            display: inline-block; 
+            border-bottom: 1px solid #000; 
+            min-width: 180px;
+            padding: 0 5px;
+        }
+        
+        h2, h3 { 
+            margin: 15px 0; 
+            font-size: 17px; 
+            text-decoration: underline;
+        }
+        
+        h5 {
+            font-size: 16px;
+            margin: 15px 0;
+            font-weight: bold;
+        }
+        
+        h6 {
+            font-size: 15px;
+            margin: 15px 0 10px 0;
+            font-weight: bold;
+        }
+        
+        .title-form h5 { 
+            text-align: center;
+        }
+        
+        .purpose-box { 
+            border: 1px solid #000; 
+            padding: 15px; 
+            margin-top: 15px;
+        }
+        
+        .purpose-box h6 {
+            margin-top: 0;
+        }
+        
+        .purpose-grid { 
+            display: grid; 
+            grid-template-columns: repeat(2, 1fr); 
+            gap: 8px 20px;
+        }
+        
+        .purpose-grid label { 
+            display: flex; 
+            align-items: center; 
+            gap: 8px;
+            font-size: 14px;
+        }
+        
+        .purpose-grid input[type="checkbox"] {
+            accent-color: #0d6efd; 
+            width: 18px; 
+            height: 18px;
+            flex-shrink: 0;
+        }
+        
+        .purpose-grid input[type="text"] {
+            flex: 1;
+            padding: 5px 8px;
+            border: 1px solid #000;
+            border-radius: 3px;
+            font-size: 14px;
+        }
+        
+        .grid-2, .grid-3 { 
+            display: grid; 
+            gap: 15px 20px; 
+            margin-bottom: 15px;
+        }
+        
+        .grid-2 { 
+            grid-template-columns: repeat(2, 1fr);
+        }
+        
+        .grid-3 { 
+            grid-template-columns: repeat(3, 1fr);
+        }
+        
+        .grid-2 div, .grid-3 div { 
+            display: flex; 
+            flex-direction: column;
+        }
+        
+        .grid-2 label, .grid-3 label { 
+            font-weight: bold; 
+            font-size: 14px; 
+            margin-bottom: 5px;
+        }
+        
+        .grid-2 input, .grid-3 input, .grid-2 select, .grid-3 select { 
+            padding: 8px 10px; 
+            border: 1px solid #000; 
+            border-radius: 3px; 
+            font-size: 14px;
+            width: 100%;
+        }
+        
+        .spouse-section {
+            margin-bottom: 20px;
+        }
+        
+        .spouse-section p {
+            font-size: 14px;
+            margin-bottom: 10px;
+        }
+        
+        table { 
+            width: 100%; 
+            border-collapse: collapse; 
+            margin-top: 15px; 
+            font-size: 14px;
+        }
+        
+        table, th, td { 
+            border: 1px solid #000;
+        }
+        
+        th, td { 
+            padding: 10px; 
+            text-align: left;
+        }
+        
+        th {
+            font-weight: bold;
+            background-color: #f8f9fa;
+        }
+        
+        .land-section { 
+            margin-top: 20px; 
+            font-size: 14px;
+        }
+        
+        .land-section p { 
+            margin: 8px 0;
+        }
+        
+        .land-section label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 14px;
+            margin-bottom: 10px;
+        }
+        
+        .land-section input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+        }
+        
+        .underline { 
+            display: inline-block; 
+            border-bottom: 1px solid #000; 
+            min-width: 180px;
+            padding: 0 5px;
+        }
+        
+        .pledge { 
+            border: 1px solid #000; 
+            padding: 15px; 
+            margin-top: 20px; 
+            line-height: 1.6;
+        }
+        
+        .pledge p { 
+            margin-bottom: 12px; 
+            text-align: justify;
+            font-size: 14px;
+        }
+        
+        .signature { 
+            margin-top: 40px; 
+            text-align: right;
+        }
+        
+        .signature p { 
+            margin: 8px 0;
+            font-size: 14px;
+        }
+
+        /* Tablet Landscape (iPad Pro, iPad Air) */
+        @media screen and (max-width: 1024px) {
+            .form-box {
+                padding: 25px;
+            }
+            
+            body {
+                font-size: 13px;
+            }
+            
+
+            
+            .grid-3 {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .purpose-grid {
+                gap: 7px 15px;
+            }
+        }
+
+        /* Tablet Portrait (iPad) */
+        @media screen and (max-width: 768px) {
+            body {
+                padding: 15px;
+                font-size: 13px;
+            }
+            
+            .form-box {
+                padding: 20px;
+            }
+            
+            .form-header {
+                grid-template-columns: 1fr;
+                text-align: center;
+            }
+            
+            .header-left {
+                justify-self: center;
+                margin-bottom: 15px;
+            }
+            
+            .header-center {
+                grid-column: 1;
+            }
+            
+            .location-line {
+                font-size: 13px;
+            }
+            
+            .location-line span {
+                min-width: 150px;
+            }
+            
+            .grid-2, .grid-3 {
+                grid-template-columns: 1fr;
+                gap: 12px;
+            }
+            
+            .purpose-grid {
+                grid-template-columns: 1fr;
+                gap: 8px;
+            }
+            
+            table {
+                font-size: 12px;
+            }
+            
+            th, td {
+                padding: 8px;
+            }
+            
+            .underline {
+                min-width: 120px;
+            }
+        }
+
+        /* Small Tablets */
+        @media screen and (max-width: 600px) {
+            body {
+                padding: 10px;
+                font-size: 12px;
+            }
+            
+            .form-box {
+                padding: 15px;
+            }
+            
+            .header-left img {
+                max-width: 80px;
+            }
+            
+            .header-left p {
+                font-size: 10px;
+            }
+            
+            .header-center p {
+                font-size: 12px;
+            }
+            
+            .header-center b {
+                font-size: 13px;
+            }
+            
+            h5 {
+                font-size: 14px;
+            }
+            
+            h6 {
+                font-size: 13px;
+            }
+            
+            .purpose-grid label,
+            .grid-2 label,
+            .grid-3 label,
+            .pledge p,
+            .signature p,
+            .land-section {
+                font-size: 12px;
+            }
+            
+            table {
+                font-size: 11px;
+            }
+            
+            th, td {
+                padding: 6px;
+            }
+            
+            .grid-2 input, .grid-3 input {
+                padding: 6px 8px;
+                font-size: 12px;
+            }
+        }
+
+        /* Print Styles */
+        @media print {
+            body {
+                background: white;
+                padding: 0;
+            }
+            
+            .form-box {
+                border: none;
+                box-shadow: none;
+                max-width: 100%;
+                padding: 20px;
+            }
+        }
     </style>
 </head>
 <body>
@@ -69,19 +418,19 @@
             <p>OFFICE OF THE PRESIDENT</p>
             <p><b>NATIONAL COMMISSION ON INDIGENOUS PEOPLES</b></p>
             <div class="location-line">
-                Province of <span>{{ $step1['province_name'] ?? '' }}</span><br>
-                AD/Municipality <span>{{ $step1['municipality_name'] ?? '' }}</span><br>
-                AD/Barangay of <span>{{ $step1['barangay_name'] ?? '' }}</span>
+                PROVINCE OF <span>{{ $step1['province_name'] ?? '' }}</span><br>
+                AD/MUNICIPALITY<span>{{ $step1['municipality_name'] ?? '' }}</span><br>
+                AD/BARANGAY OF <span>{{ $step1['barangay_name'] ?? '' }}</span>
             </div>
         </div>
     </div>
 
     <!-- TITLE -->
-    <div class="title-form"><h2>INFORMATION INDEX</h2></div>
+    <div class="title-form"><h5>INFORMATION INDEX</h5></div>
 
     <!-- PURPOSE -->
     <div class="purpose-box">
-        <h3>Purpose: (Check only 1 box)</h3>
+        <h6>Purpose: (Check only 1 box)</h6>
         <div class="purpose-grid">
             @php
                 $purposes = [
@@ -99,7 +448,7 @@
     </div>
 
     <!-- PERSONAL INFO -->
-    <h2>I. Personal Information</h2>
+    <h6>I. Personal Information</h6>
     <div class="grid-2">
         <div><label>First Name</label><input type="text" value="{{ $step1['first_name'] ?? '' }}" readonly></div>
         <div><label>Last Name</label><input type="text" value="{{ $step1['last_name'] ?? '' }}" readonly></div>
@@ -120,17 +469,17 @@
     </div>
 
     <!-- EDUCATIONAL -->
-    <h3>II. Educational Background</h3>
+    <h6>II. Educational Background</h6>
     <div class="grid-2">
         <div><label>Highest Educational Attainment</label><input type="text" value="{{ $step2['educational_attainment'] ?? '' }}" readonly></div>
         <div><label>Degree Obtained</label><input type="text" value="{{ $step2['degree_obtained'] ?? '' }}" readonly></div>
     </div>
 
     <!-- PARENTAL -->
-    <h3>III. Parental Background</h3>
+    <h6>III. Parental Background</h6>
     <table>
         <thead>
-            <tr><th>Details</th><th>Father</th><th>Mother(Maiden name)</th></tr>
+            <tr><th>Details</th><th>Father</th><th>Mother (Maiden name)</th></tr>
         </thead>
         <tbody>
             <tr><td>Name</td><td>{{ $step2['father_name'] ?? '' }}</td><td>{{ $step2['mother_name'] ?? '' }}</td></tr>
@@ -154,7 +503,7 @@
     </div>
 
     <!-- PLEDGE -->
-    <h3>III. Applicant Pledge</h3>
+    <h6>IV. Applicant Pledge</h6>
     <div class="pledge">
         <p>I, {{ $step2['applicant_name'] ?? $application->user->first_name ?? '' }}, do solemnly swear that all data given in the above information are true and correct to the best of my knowledge and based on authentic records.</p>
         <p>I understand that any false information is enough to cause the denial of my application and could subject me to CRIMINAL and/or ADMINISTRATIVE prosecution.</p>
