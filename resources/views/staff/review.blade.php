@@ -160,9 +160,12 @@ function debounce(func, wait) {
 }
 
 // Search function
+// Search function
 function searchApplications(searchTerm) {
+    console.log('Searching for:', searchTerm); // ADD THIS LINE
+    
     if (!searchTerm.trim()) {
-        // If search is empty, reload the original lists
+        console.log('Empty search, reloading lists'); // ADD THIS
         updateApplicationLists();
         return;
     }
@@ -174,13 +177,14 @@ function searchApplications(searchTerm) {
         }
     })
     .then(response => {
+        console.log('Response status:', response.status); // ADD THIS
         if (!response.ok) {
             throw new Error('Network response was not ok');
         }
         return response.json();
     })
     .then(data => {
-        console.log('Search results:', data); // For debugging
+        console.log('Search results:', data); // ADD THIS - CHECK THIS IN BROWSER CONSOLE
         
         // Update tables with search results
         updateTable('underReviewBody', data.underReview || []);
