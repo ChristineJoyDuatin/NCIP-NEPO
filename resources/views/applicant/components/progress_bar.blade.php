@@ -69,6 +69,7 @@ if(in_array($currentStatus, ['Approved','Returned'])) $currentStep = 3;
     box-shadow: 0 4px 12px rgba(0,0,0,0.08);
     margin-bottom: 20px;
     overflow-x: auto;
+    margin-top: 15px !important;
 }
 
 .progress-steps {
