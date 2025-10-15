@@ -54,7 +54,15 @@
     padding: clamp(1rem, 2vw, 1.5rem);
 }
 
-/* Custom table */
+/* Desktop Table */
+.desktop-table {
+    display: block;
+}
+
+.mobile-cards {
+    display: none;
+}
+
 .custom-table {
     background: white;
     border-radius: 12px;
@@ -109,6 +117,67 @@
     font-weight: 600;
 }
 
+/* Mobile Card Design */
+.history-card-item {
+    background: white;
+    border: 2px solid #f0f0f0;
+    border-radius: 12px;
+    padding: 1rem;
+    margin-bottom: 1rem;
+    transition: all 0.3s ease;
+}
+
+.history-card-item:hover {
+    border-color: var(--primary-green);
+    box-shadow: 0 4px 12px rgba(62, 123, 39, 0.1);
+}
+
+.card-item-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 0.75rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 1px solid #f0f0f0;
+}
+
+.card-item-number {
+    background: var(--primary-green);
+    color: white;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 0.9rem;
+}
+
+.card-item-info {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.info-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.info-label {
+    color: #6c757d;
+    font-size: 0.85rem;
+    font-weight: 500;
+}
+
+.info-value {
+    color: #212529;
+    font-weight: 600;
+    font-size: 0.9rem;
+}
+
 /* Empty state */
 .empty-state {
     text-align: center;
@@ -127,40 +196,41 @@
     margin: 0;
 }
 
-/* Responsive tweaks */
-.table-responsive {
-    overflow-x: auto;
-    -webkit-overflow-scrolling: touch;
-}
-
-/* Tablet adjustments */
-@media (max-width: 992px) {
+/* Mobile Responsive - Switch to Cards */
+@media (max-width: 768px) {
+    .desktop-table {
+        display: none;
+    }
+    
+    .mobile-cards {
+        display: block;
+    }
+    
     .coc-history-card {
         width: 100%;
+        margin-top: 4rem !important;
     }
     
-    .custom-table tbody td,
-    .custom-table thead th {
-        padding: 0.6rem;
-    }
-}
-
-/* Mobile adjustments */
-@media (max-width: 768px) {
-    .coc-header h5 {
-        font-size: clamp(0.9rem, 3vw, 1.1rem);
-    }
-    
-    .custom-table table {
-        font-size: clamp(0.7rem, 2vw, 0.9rem);
-        min-width: 480px; 
+    .card-body {
+        padding: 1rem;
     }
 }
 
 /* Extra small devices */
 @media (max-width: 576px) {
-    .custom-table table {
-        min-width: 400px;
+    .coc-header h5 {
+        font-size: 1rem;
+    }
+    
+    .card-item-number {
+        width: 28px;
+        height: 28px;
+        font-size: 0.8rem;
+    }
+    
+    .info-label,
+    .info-value {
+        font-size: 0.8rem;
     }
     
     .status-badge {
@@ -187,8 +257,9 @@
                 <p>No approved COC forms yet.</p>
             </div>
         @else
-            <div class="custom-table">
-                <div class="table-responsive">
+            <!-- Desktop Table View -->
+            <div class="desktop-table">
+                <div class="custom-table">
                     <table>
                         <thead>
                             <tr>
@@ -218,6 +289,34 @@
                         </tbody>
                     </table>
                 </div>
+            </div>
+
+            <!-- Mobile Card View -->
+            <div class="mobile-cards">
+                @foreach($cocHistory as $index => $coc)
+                <div class="history-card-item">
+                    <div class="card-item-header">
+                        <div class="card-item-number">{{ $index + 1 }}</div>
+                        <span class="status-badge">{{ $coc->status }}</span>
+                    </div>
+                    
+                    <div class="card-item-info">
+                        <div class="info-row">
+                            <span class="info-label">
+                                <i class="fas fa-hashtag" style="font-size: 0.75rem;"></i> Application No.
+                            </span>
+                            <span class="info-value">{{ $coc->id }}</span>
+                        </div>
+                        
+                        <div class="info-row">
+                            <span class="info-label">
+                                <i class="fas fa-calendar-check" style="font-size: 0.75rem;"></i> Approved Date
+                            </span>
+                            <span class="info-value">{{ $coc->updated_at->format('M d, Y') }}</span>
+                        </div>
+                    </div>
+                </div>
+                @endforeach
             </div>
         @endif
     </div>
