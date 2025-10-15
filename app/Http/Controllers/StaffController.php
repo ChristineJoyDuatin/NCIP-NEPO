@@ -247,81 +247,62 @@ public function searchApplications(Request $request)
     try {
         $searchTerm = $request->get('search', '');
         
+        \Log::info('Search request received', ['search_term' => $searchTerm]); // ADD THIS FOR LOGGING
+        
         if (empty($searchTerm)) {
             return $this->getApplicationLists($request);
         }
 
-        $underReview = CocApplication::where('status', 'Under Review')
-            ->where(function($query) use ($searchTerm) {
-                $query->whereHas('applicant', function($q) use ($searchTerm) {
-                    $q->where('full_name', 'like', "%{$searchTerm}%");
+        // BETTER SEARCH LOGIC
+        $searchApplications = function($status) use ($searchTerm) {
+            return CocApplication::where('status', $status)
+                ->where(function($query) use ($searchTerm) {
+                    $query->whereHas('applicant', function($q) use ($searchTerm) {
+                        $q->where('full_name', 'LIKE', "%{$searchTerm}%")
+                          ->orWhere('first_name', 'LIKE', "%{$searchTerm}%")
+                          ->orWhere('last_name', 'LIKE', "%{$searchTerm}%")
+                          ->orWhere('middle_name', 'LIKE', "%{$searchTerm}%");
+                    })
+                    ->orWhere('remarks', 'LIKE', "%{$searchTerm}%")
+                    ->orWhere('created_at', 'LIKE', "%{$searchTerm}%")
+                    ->orWhere('id', 'LIKE', "%{$searchTerm}%");
                 })
-                ->orWhere('remarks', 'like', "%{$searchTerm}%")
-                ->orWhere('created_at', 'like', "%{$searchTerm}%");
-            })
-            ->with('applicant')
-            ->orderBy('created_at', 'desc')
-            ->get()
-            ->map(function($app) {
-                return [
-                    'id' => $app->id,
-                    'applicant_name' => $app->applicant->full_name ?? 'N/A',
-                    'created_at' => $app->created_at->format('M d, Y'),
-                    'status' => $app->status,
-                    'remarks' => $app->remarks
-                ];
-            });
+                ->with('applicant')
+                ->orderBy('created_at', 'desc')
+                ->get()
+                ->map(function($app) {
+                    return [
+                        'id' => $app->id,
+                        'applicant_name' => $app->applicant->full_name ?? 'N/A',
+                        'created_at' => $app->created_at->format('M d, Y'),
+                        'status' => $app->status,
+                        'remarks' => $app->remarks
+                    ];
+                });
+        };
 
-        $approved = CocApplication::where('status', 'Approved')
-            ->where(function($query) use ($searchTerm) {
-                $query->whereHas('applicant', function($q) use ($searchTerm) {
-                    $q->where('full_name', 'like', "%{$searchTerm}%");
-                })
-                ->orWhere('remarks', 'like', "%{$searchTerm}%")
-                ->orWhere('created_at', 'like', "%{$searchTerm}%");
-            })
-            ->with('applicant')
-            ->orderBy('created_at', 'desc')
-            ->get()
-            ->map(function($app) {
-                return [
-                    'id' => $app->id,
-                    'applicant_name' => $app->applicant->full_name ?? 'N/A',
-                    'created_at' => $app->created_at->format('M d, Y'),
-                    'status' => $app->status,
-                    'remarks' => $app->remarks
-                ];
-            });
+        $results = [
+            'underReview' => $searchApplications('Under Review'),
+            'approved' => $searchApplications('Approved'),
+            'returned' => $searchApplications('Returned')
+        ];
 
-        $returned = CocApplication::where('status', 'Returned')
-            ->where(function($query) use ($searchTerm) {
-                $query->whereHas('applicant', function($q) use ($searchTerm) {
-                    $q->where('full_name', 'like', "%{$searchTerm}%");
-                })
-                ->orWhere('remarks', 'like', "%{$searchTerm}%")
-                ->orWhere('created_at', 'like', "%{$searchTerm}%");
-            })
-            ->with('applicant')
-            ->orderBy('created_at', 'desc')
-            ->get()
-            ->map(function($app) {
-                return [
-                    'id' => $app->id,
-                    'applicant_name' => $app->applicant->full_name ?? 'N/A',
-                    'created_at' => $app->created_at->format('M d, Y'),
-                    'status' => $app->status,
-                    'remarks' => $app->remarks
-                ];
-            });
+        \Log::info('Search results', [ // ADD THIS FOR LOGGING
+            'search_term' => $searchTerm,
+            'under_review_count' => count($results['underReview']),
+            'approved_count' => count($results['approved']),
+            'returned_count' => count($results['returned'])
+        ]);
 
         return response()->json([
             'success' => true,
-            'underReview' => $underReview,
-            'approved' => $approved,
-            'returned' => $returned
+            'underReview' => $results['underReview'],
+            'approved' => $results['approved'],
+            'returned' => $results['returned']
         ]);
         
     } catch (\Exception $e) {
+        \Log::error('Search error', ['error' => $e->getMessage()]); // ADD THIS
         return response()->json([
             'success' => false,
             'error' => $e->getMessage()
