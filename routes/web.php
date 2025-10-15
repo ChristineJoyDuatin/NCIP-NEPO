@@ -226,6 +226,8 @@ Route::middleware(['auth:web', 'verified'])->group(function () {
         Route::post('/review/{id}/return', [StaffController::class, 'return'])->name('review.return');
         Route::put('/review/{id}/decision', [StaffController::class, 'decision'])->name('review.decision');
         Route::get('/applications/lists', [StaffController::class, 'getApplicationLists'])->name('applications.get-lists');
+        // Add this inside the staff prefix group
+        Route::get('/applications/search', [StaffController::class, 'searchApplications'])->name('staff.applications.search');
     });
 
 });
