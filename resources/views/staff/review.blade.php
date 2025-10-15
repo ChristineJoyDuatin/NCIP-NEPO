@@ -5,9 +5,20 @@
 @section('content')
 <div class="container mt-3">
 
+    <!-- DEBUG INFO -->
+    <div class="alert alert-info mb-3" id="debugInfo" style="display: none;">
+        <strong>Debug Info:</strong>
+        <div id="debugContent"></div>
+    </div>
+
     <!-- Search -->
     <div class="mb-3">
-        <input type="text" class="form-control" id="searchInput" placeholder="Search applications by name, date, or remarks...">
+        <div class="input-group">
+            <input type="text" class="form-control" id="searchInput" placeholder="Search applications by name, date, or remarks...">
+            <button class="btn btn-outline-secondary" type="button" id="clearSearch">Clear</button>
+            <button class="btn btn-outline-info" type="button" id="toggleDebug">Show Debug</button>
+        </div>
+        <small class="text-muted">Search Route: {{ route('staff.applications.search') }}</small>
     </div>
     
     <div class="card shadow-sm mb-4">
@@ -146,7 +157,44 @@
 
 @section('scripts')
 <script>
-// Debounce function to limit API calls
+// Debug logging helper
+let debugMode = false;
+const debugLogs = [];
+
+function logDebug(message, data = null) {
+    const timestamp = new Date().toLocaleTimeString();
+    const logEntry = `[${timestamp}] ${message}`;
+    debugLogs.push(logEntry);
+    console.log(logEntry, data || '');
+    
+    if (debugMode) {
+        updateDebugDisplay();
+    }
+}
+
+function updateDebugDisplay() {
+    const debugContent = document.getElementById('debugContent');
+    if (debugContent) {
+        debugContent.innerHTML = debugLogs.slice(-10).join('<br>');
+    }
+}
+
+// Toggle debug display
+document.addEventListener('DOMContentLoaded', function() {
+    const toggleDebugBtn = document.getElementById('toggleDebug');
+    const debugInfo = document.getElementById('debugInfo');
+    
+    if (toggleDebugBtn) {
+        toggleDebugBtn.addEventListener('click', function() {
+            debugMode = !debugMode;
+            debugInfo.style.display = debugMode ? 'block' : 'none';
+            this.textContent = debugMode ? 'Hide Debug' : 'Show Debug';
+            if (debugMode) updateDebugDisplay();
+        });
+    }
+});
+
+// Debounce function
 function debounce(func, wait) {
     let timeout;
     return function executedFunction(...args) {
@@ -159,40 +207,73 @@ function debounce(func, wait) {
     };
 }
 
-// Search function
+// Search function with extensive logging
 function searchApplications(searchTerm) {
-    console.log('Searching for:', searchTerm);
+    logDebug('=== SEARCH INITIATED ===');
+    logDebug('Search term:', searchTerm);
+    logDebug('Search term length:', searchTerm.length);
+    logDebug('Search term trimmed:', searchTerm.trim());
     
     // If empty, reload original lists
     if (!searchTerm.trim()) {
-        console.log('Empty search, reloading lists');
+        logDebug('Empty search detected, reloading all lists');
         updateApplicationLists();
         return;
     }
 
     const searchUrl = `{{ route("staff.applications.search") }}`;
-    console.log('Fetching from:', searchUrl);
+    const fullUrl = `${searchUrl}?search=${encodeURIComponent(searchTerm)}`;
+    
+    logDebug('Search URL:', fullUrl);
+    logDebug('Encoded search term:', encodeURIComponent(searchTerm));
 
-    fetch(`${searchUrl}?search=${encodeURIComponent(searchTerm)}`, {
+    const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content');
+    logDebug('CSRF Token found:', csrfToken ? 'YES' : 'NO');
+
+    logDebug('Sending fetch request...');
+    
+    fetch(fullUrl, {
         method: 'GET',
         headers: {
             'X-Requested-With': 'XMLHttpRequest',
             'Accept': 'application/json',
-            'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || ''
-        }
+            'X-CSRF-TOKEN': csrfToken || '',
+            'Content-Type': 'application/json'
+        },
+        credentials: 'same-origin'
     })
     .then(response => {
-        console.log('Response status:', response.status);
+        logDebug('Response received!');
+        logDebug('Response status:', response.status);
+        logDebug('Response ok:', response.ok);
+        logDebug('Response headers:', JSON.stringify([...response.headers]));
+        
         if (!response.ok) {
-            throw new Error(`HTTP error! status: ${response.status}`);
+            return response.text().then(text => {
+                logDebug('Error response body:', text);
+                throw new Error(`HTTP ${response.status}: ${text}`);
+            });
         }
         return response.json();
     })
     .then(data => {
-        console.log('Search results received:', data);
+        logDebug('=== RESPONSE DATA RECEIVED ===');
+        logDebug('Success:', data.success);
+        logDebug('Data keys:', Object.keys(data));
+        
+        if (data.underReview) {
+            logDebug('Under Review count:', data.underReview.length);
+            logDebug('Under Review sample:', data.underReview[0]);
+        }
+        if (data.approved) {
+            logDebug('Approved count:', data.approved.length);
+        }
+        if (data.returned) {
+            logDebug('Returned count:', data.returned.length);
+        }
         
         if (data.success) {
-            // Update tables with search results
+            logDebug('Updating tables...');
             updateTable('underReviewBody', data.underReview || []);
             updateTable('approvedBody', data.approved || []);
             updateTable('returnedBody', data.returned || []);
@@ -201,22 +282,32 @@ function searchApplications(searchTerm) {
             document.querySelector('#underReviewCount').textContent = (data.underReview || []).length;
             document.querySelector('#approvedCount').textContent = (data.approved || []).length;
             document.querySelector('#returnedCount').textContent = (data.returned || []).length;
+            
+            logDebug('Tables updated successfully!');
         } else {
-            console.error('Search failed:', data.error);
+            logDebug('ERROR: Success flag is false');
+            logDebug('Error message:', data.error);
             alert('Search failed: ' + (data.error || 'Unknown error'));
         }
     })
     .catch(error => {
-        console.error('Error searching applications:', error);
-        alert('Error searching: ' + error.message);
+        logDebug('=== FETCH ERROR ===');
+        logDebug('Error type:', error.name);
+        logDebug('Error message:', error.message);
+        logDebug('Error stack:', error.stack);
+        console.error('Full error object:', error);
+        alert('Search error: ' + error.message);
     });
 }
 
 // Function to update application lists
 function updateApplicationLists() {
-    console.log('Updating application lists...');
+    logDebug('=== UPDATING APPLICATION LISTS ===');
     
-    fetch('{{ route("staff.applications.get-lists") }}', {
+    const listUrl = '{{ route("staff.applications.get-lists") }}';
+    logDebug('List URL:', listUrl);
+    
+    fetch(listUrl, {
         method: 'GET',
         headers: {
             'X-Requested-With': 'XMLHttpRequest',
@@ -225,48 +316,59 @@ function updateApplicationLists() {
         }
     })
     .then(response => {
+        logDebug('List response status:', response.status);
         if (!response.ok) {
             throw new Error(`HTTP error! status: ${response.status}`);
         }
         return response.json();
     })
     .then(data => {
-        console.log('Lists updated:', data);
+        logDebug('Lists received successfully');
+        logDebug('Under Review:', data.underReview?.length || 0);
+        logDebug('Approved:', data.approved?.length || 0);
+        logDebug('Returned:', data.returned?.length || 0);
         
         if (data.success) {
             updateTable('underReviewBody', data.underReview);
             updateTable('approvedBody', data.approved);
             updateTable('returnedBody', data.returned);
             
-            // Update badge counts
             document.querySelector('#underReviewCount').textContent = data.underReview.length;
             document.querySelector('#approvedCount').textContent = data.approved.length;
             document.querySelector('#returnedCount').textContent = data.returned.length;
         }
     })
     .catch(error => {
+        logDebug('ERROR updating lists:', error.message);
         console.error('Error fetching application lists:', error);
     });
 }
 
 // Update table with data
 function updateTable(tbodyId, applications) {
+    logDebug(`Updating table: ${tbodyId}`);
+    logDebug(`Applications count: ${applications?.length || 0}`);
+    
     const tableBody = document.getElementById(tbodyId);
     if (!tableBody) {
-        console.error('Table body not found:', tbodyId);
+        logDebug(`ERROR: Table body not found: ${tbodyId}`);
         return;
     }
     
     tableBody.innerHTML = '';
     
     if (!applications || applications.length === 0) {
+        logDebug(`No applications for ${tbodyId}`);
         const row = document.createElement('tr');
         row.innerHTML = `<td colspan="5" class="text-muted text-center">No applications found.</td>`;
         tableBody.appendChild(row);
         return;
     }
     
-    applications.forEach(app => {
+    logDebug(`Adding ${applications.length} rows to ${tbodyId}`);
+    
+    applications.forEach((app, index) => {
+        logDebug(`Row ${index}:`, app);
         const row = document.createElement('tr');
         row.innerHTML = `
             <td>${app.applicant_name || 'N/A'}</td>
@@ -279,22 +381,20 @@ function updateTable(tbodyId, applications) {
         `;
         tableBody.appendChild(row);
     });
+    
+    logDebug(`Table ${tbodyId} updated with ${applications.length} rows`);
 }
 
-// Get status badge color
 function getStatusBadgeColor(status) {
     if (!status) return 'secondary';
-    
     const statusLower = status.toLowerCase();
     if (statusLower.includes('approved')) return 'success';
     if (statusLower.includes('returned')) return 'danger';
     return 'warning';
 }
 
-// Get status text
 function getStatusText(status) {
     if (!status) return 'Unknown';
-    
     const statusLower = status.toLowerCase();
     if (statusLower.includes('approved')) return 'Approved';
     if (statusLower.includes('returned')) return 'Returned';
@@ -302,52 +402,60 @@ function getStatusText(status) {
     return status;
 }
 
-// Initialize when page loads
+// Initialize
 document.addEventListener('DOMContentLoaded', function() {
-    console.log('Page loaded, initializing search...');
+    logDebug('=== PAGE LOADED ===');
+    logDebug('Current URL:', window.location.href);
     
     const searchInput = document.getElementById('searchInput');
+    const clearBtn = document.getElementById('clearSearch');
     
     if (!searchInput) {
-        console.error('Search input not found!');
+        logDebug('ERROR: Search input not found!');
         return;
     }
     
-    // Debounced search function (500ms delay)
+    logDebug('Search input found, attaching listeners');
+    
+    // Debounced search
     const debouncedSearch = debounce(function(e) {
+        logDebug('Input event triggered');
         searchApplications(e.target.value);
     }, 500);
     
-    // Add event listener for search input
     searchInput.addEventListener('input', debouncedSearch);
     
-    // Clear search and reload when ESC is pressed or input is cleared
+    // Clear button
+    if (clearBtn) {
+        clearBtn.addEventListener('click', function() {
+            logDebug('Clear button clicked');
+            searchInput.value = '';
+            updateApplicationLists();
+        });
+    }
+    
+    // ESC key to clear
     searchInput.addEventListener('keyup', function(e) {
-        if (e.key === 'Escape' || this.value === '') {
+        if (e.key === 'Escape') {
+            logDebug('ESC pressed, clearing search');
             this.value = '';
             updateApplicationLists();
         }
     });
 
-    // Clear search when switching tabs
+    // Tab switching
     const tabs = document.querySelectorAll('.nav-tabs .nav-link');
     tabs.forEach(tab => {
         tab.addEventListener('click', function() {
+            logDebug('Tab clicked, clearing search');
             searchInput.value = '';
             setTimeout(updateApplicationLists, 100);
         });
     });
     
     // Initial load
+    logDebug('Performing initial load...');
     setTimeout(updateApplicationLists, 1000);
 });
-
-// Poll for updates every 30 seconds (only when not searching)
-setInterval(() => {
-    const searchInput = document.getElementById('searchInput');
-    if (searchInput && !searchInput.value.trim()) {
-        updateApplicationLists();
-    }
-}, 30000);
 </script>
 @endsection
