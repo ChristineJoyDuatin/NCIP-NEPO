@@ -35,8 +35,7 @@
 
     <style>
         .search-container {
-            max-width: 700px;
-            margin: 0 auto;
+            max-width: 500px;
         }
         
         .search-container .input-group {
