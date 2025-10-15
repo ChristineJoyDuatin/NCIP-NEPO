@@ -218,17 +218,18 @@ Route::middleware(['auth:web', 'verified'])->group(function () {
     });
     
     // 👤 Staff Profile & Review
-    Route::prefix('staff')->name('staff.')->group(function () {
-        Route::get('/profile', [StaffController::class, 'profile'])->name('profile');
-        Route::get('/review', [StaffController::class, 'review'])->name('review');
-        Route::get('/review/{id}', [StaffController::class, 'show'])->name('review.show');
-        Route::post('/review/{id}/approve', [StaffController::class, 'approve'])->name('review.approve');
-        Route::post('/review/{id}/return', [StaffController::class, 'return'])->name('review.return');
-        Route::put('/review/{id}/decision', [StaffController::class, 'decision'])->name('review.decision');
-        Route::get('/applications/lists', [StaffController::class, 'getApplicationLists'])->name('applications.get-lists');
-        // Add this inside the staff prefix group
-        Route::get('/applications/search', [StaffController::class, 'searchApplications'])->name('staff.applications.search');
-    });
+  Route::prefix('staff')->name('staff.')->group(function () {
+    Route::get('/profile', [StaffController::class, 'profile'])->name('profile');
+    Route::get('/review', [StaffController::class, 'review'])->name('review');
+    Route::get('/review/{id}', [StaffController::class, 'show'])->name('review.show');
+    Route::post('/review/{id}/approve', [StaffController::class, 'approve'])->name('review.approve');
+    Route::post('/review/{id}/return', [StaffController::class, 'return'])->name('review.return');
+    Route::put('/review/{id}/decision', [StaffController::class, 'decision'])->name('review.decision');
+    Route::get('/applications/lists', [StaffController::class, 'getApplicationLists'])->name('applications.get-lists');
+    
+    // FIX THIS LINE - make sure it's exactly like this:
+    Route::get('/applications/search', [StaffController::class, 'searchApplications'])->name('applications.search');
+});
 
 });
 
