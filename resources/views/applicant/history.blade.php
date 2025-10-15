@@ -212,7 +212,7 @@
     
     .coc-history-card {
         width: 100%;
-        margin-top: 7rem !important;
+        margin-top: 5.5rem !important;
     }
     
     .card-body {
