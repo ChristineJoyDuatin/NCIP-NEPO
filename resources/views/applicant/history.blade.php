@@ -21,7 +21,7 @@
     background: #fff;
     border-radius: 12px;
     box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
-    margin-top: clamp(6rem, 8vw, 8rem) !important;
+    margin-top: clamp(8rem, 10vw, 10rem) !important;
     margin-left: auto;
     margin-right: auto;
     padding: 0;
@@ -157,25 +157,29 @@
 .card-item-info {
     display: flex;
     flex-direction: column;
-    gap: 0.5rem;
+    gap: 0.75rem;
 }
 
 .info-row {
     display: flex;
-    justify-content: space-between;
-    align-items: center;
+    flex-direction: column;
+    gap: 0.25rem;
 }
 
 .info-label {
     color: #6c757d;
-    font-size: 0.85rem;
+    font-size: 0.8rem;
     font-weight: 500;
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
 }
 
 .info-value {
     color: #212529;
     font-weight: 600;
-    font-size: 0.9rem;
+    font-size: 1rem;
+    padding-left: 1.25rem;
 }
 
 /* Empty state */
@@ -208,7 +212,7 @@
     
     .coc-history-card {
         width: 100%;
-        margin-top: 4rem !important;
+        margin-top: 7rem !important;
     }
     
     .card-body {
@@ -303,14 +307,16 @@
                     <div class="card-item-info">
                         <div class="info-row">
                             <span class="info-label">
-                                <i class="fas fa-hashtag" style="font-size: 0.75rem;"></i> Application No.
+                                <i class="fas fa-hashtag" style="font-size: 0.7rem;"></i> 
+                                Application No.
                             </span>
                             <span class="info-value">{{ $coc->id }}</span>
                         </div>
                         
                         <div class="info-row">
                             <span class="info-label">
-                                <i class="fas fa-calendar-check" style="font-size: 0.75rem;"></i> Approved Date
+                                <i class="fas fa-calendar-check" style="font-size: 0.7rem;"></i> 
+                                Approved Date
                             </span>
                             <span class="info-value">{{ $coc->updated_at->format('M d, Y') }}</span>
                         </div>
