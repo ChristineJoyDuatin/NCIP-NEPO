@@ -21,6 +21,7 @@
         width: 100%;
         max-width: 1200px;
         box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        margin-top: 15px !important;
     }
 
     /* Title */
@@ -48,7 +49,7 @@
     .coc-list li {
         font-size: clamp(0.7rem, 0.9vw, 0.85rem);
         padding: 5px 0;
-        border-bottom: 1px solid #f1f1f1;
+        /* border-bottom: 1px solid #f1f1f1; */
     }
     .coc-list li:last-child {
         border-bottom: none;
