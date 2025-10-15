@@ -7,7 +7,7 @@
 
     <!-- Search -->
     <div class="mb-3">
-        <input type="text" class="form-control" placeholder="Search applications...">
+        <input type="text" class="form-control" id="searchInput" placeholder="Search applications by name, date, or remarks...">
     </div>
     
     <div class="card shadow-sm mb-4">
@@ -146,7 +146,58 @@
 
 @section('scripts')
 <script>
-// Function to update application lists
+// Debounce function to limit API calls
+function debounce(func, wait) {
+    let timeout;
+    return function executedFunction(...args) {
+        const later = () => {
+            clearTimeout(timeout);
+            func(...args);
+        };
+        clearTimeout(timeout);
+        timeout = setTimeout(later, wait);
+    };
+}
+
+// Search function
+function searchApplications(searchTerm) {
+    if (!searchTerm.trim()) {
+        // If search is empty, reload the original lists
+        updateApplicationLists();
+        return;
+    }
+
+    fetch(`{{ route("staff.applications.search") }}?search=${encodeURIComponent(searchTerm)}`, {
+        headers: {
+            'X-Requested-With': 'XMLHttpRequest',
+            'Accept': 'application/json'
+        }
+    })
+    .then(response => {
+        if (!response.ok) {
+            throw new Error('Network response was not ok');
+        }
+        return response.json();
+    })
+    .then(data => {
+        console.log('Search results:', data); // For debugging
+        
+        // Update tables with search results
+        updateTable('underReviewBody', data.underReview || []);
+        updateTable('approvedBody', data.approved || []);
+        updateTable('returnedBody', data.returned || []);
+        
+        // Update badge counts
+        document.querySelector('#underReviewCount').textContent = (data.underReview || []).length;
+        document.querySelector('#approvedCount').textContent = (data.approved || []).length;
+        document.querySelector('#returnedCount').textContent = (data.returned || []).length;
+    })
+    .catch(error => {
+        console.error('Error searching applications:', error);
+    });
+}
+
+// Function to update application lists (original function)
 function updateApplicationLists() {
     fetch('{{ route("staff.applications.get-lists") }}', {
         headers: {
@@ -223,14 +274,32 @@ function getStatusText(status) {
     }
 }
 
-// Poll for updates every 10 seconds (mas mabilis for testing)
-setInterval(updateApplicationLists, 10000);
-
-// Also update when tab is clicked
+// Initialize when page loads
 document.addEventListener('DOMContentLoaded', function() {
+    const searchInput = document.getElementById('searchInput');
+    
+    // Debounced search function (300ms delay)
+    const debouncedSearch = debounce(function() {
+        searchApplications(this.value);
+    }, 300);
+    
+    // Add event listener for search input
+    searchInput.addEventListener('input', debouncedSearch);
+    
+    // Clear search and reload original data when search is cleared
+    searchInput.addEventListener('keyup', function(e) {
+        if (e.key === 'Escape' || this.value === '') {
+            this.value = '';
+            updateApplicationLists();
+        }
+    });
+
+    // Also update when tab is clicked
     const tabs = document.querySelectorAll('.nav-tabs .nav-link');
     tabs.forEach(tab => {
         tab.addEventListener('click', function() {
+            // Clear search when switching tabs
+            searchInput.value = '';
             setTimeout(updateApplicationLists, 100);
         });
     });
@@ -238,5 +307,13 @@ document.addEventListener('DOMContentLoaded', function() {
     // Initial call after page load
     setTimeout(updateApplicationLists, 1000);
 });
+
+// Poll for updates every 10 seconds (only when not searching)
+setInterval(() => {
+    const searchInput = document.getElementById('searchInput');
+    if (!searchInput.value.trim()) {
+        updateApplicationLists();
+    }
+}, 10000);
 </script>
 @endsection
