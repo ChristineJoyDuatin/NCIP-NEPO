@@ -6,6 +6,7 @@ use Illuminate\Http\Request;
 use App\Models\CocApplication;
 use App\Models\IpAccount;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Log;
 
 class StaffController extends Controller
 {
@@ -22,7 +23,7 @@ class StaffController extends Controller
     }
 
     // Review Applications
-   public function review()
+    public function review()
     {
         $underReview = CocApplication::where('status', 'Under Review')
             ->with('applicant')
@@ -42,7 +43,7 @@ class StaffController extends Controller
         return view('staff.review', compact('underReview', 'approved', 'returned'));
     }
 
-      public function getApplicationLists(Request $request)
+    public function getApplicationLists(Request $request)
     {
         try {
             $underReview = CocApplication::where('status', 'Under Review')
@@ -102,7 +103,7 @@ class StaffController extends Controller
         }
     }
 
-     public function show($id)
+    public function show($id)
     {
         $application = CocApplication::with('applicantRegistration')->findOrFail($id);
 
@@ -113,7 +114,6 @@ class StaffController extends Controller
 
         $ipAccount = $application->applicant ?? null;
 
-        // Get documents from applicant_registrations
         $documents = $application->applicantRegistration
             ? $application->applicantRegistration->document_path
             : null;
@@ -129,7 +129,6 @@ class StaffController extends Controller
         ));
     }
 
-    // Approve application
     public function approve($id)
     {
         $application = CocApplication::findOrFail($id);
@@ -139,7 +138,6 @@ class StaffController extends Controller
         return redirect()->route('staff.review')->with('success', 'Application approved successfully.');
     }
 
-    // Return application
     public function return($id, Request $request)
     {
         $application = CocApplication::findOrFail($id);
@@ -150,163 +148,159 @@ class StaffController extends Controller
         return redirect()->route('staff.review')->with('success', 'Application returned successfully.');
     }
 
-   public function decision(Request $request, $id)
-{
-    try {
-        $application = CocApplication::findOrFail($id);
+    public function decision(Request $request, $id)
+    {
+        try {
+            $application = CocApplication::findOrFail($id);
 
-        // ✅ Update statuses and remarks
-        $application->index_status = $request->input('index_status');
-        $application->index_remarks = $request->input('index_remarks');
-        $application->genealogy_status = $request->input('genealogy_status');
-        $application->genealogy_remarks = $request->input('genealogy_remarks');
-        $application->documents_status = $request->input('documents_status');
-        $application->documents_remarks = $request->input('documents_remarks');
-        $application->classification = $request->input('classification', []);
+            $application->index_status = $request->input('index_status');
+            $application->index_remarks = $request->input('index_remarks');
+            $application->genealogy_status = $request->input('genealogy_status');
+            $application->genealogy_remarks = $request->input('genealogy_remarks');
+            $application->documents_status = $request->input('documents_status');
+            $application->documents_remarks = $request->input('documents_remarks');
+            $application->classification = $request->input('classification', []);
 
-        // Determine if all approved
-        $allApproved = $application->index_status === 'approved' &&
-                      $application->genealogy_status === 'approved' &&
-                      $application->documents_status === 'approved';
+            $allApproved = $application->index_status === 'approved' &&
+                          $application->genealogy_status === 'approved' &&
+                          $application->documents_status === 'approved';
 
-        if ($allApproved) {
-            $application->status = 'Approved';
-            $application->coc_status = 'Admin Approval';
-            
-            // ✅ AUDIT TRAIL FIELDS
-            $application->approved_by = Auth::id(); // staff/admin who approved
-            $application->approved_at = now();      // timestamp of approval
+            if ($allApproved) {
+                $application->status = 'Approved';
+                $application->coc_status = 'Admin Approval';
+                $application->approved_by = Auth::id();
+                $application->approved_at = now();
+                $application->save();
 
-            $application->save();
-
-            // Create message based on classification
-            $classifications = $application->classification;
-            $message = '';
-            
-            if (is_array($classifications)) {
-                if (in_array('national', $classifications) && in_array('local', $classifications)) {
-                    $message = 'Application has been successfully forwarded to Regional Admin for National and Local Purpose.';
-                } elseif (in_array('national', $classifications)) {
-                    $message = 'Application has been successfully forwarded to Regional Admin for National Purpose.';
-                } elseif (in_array('local', $classifications)) {
-                    $message = 'Application has been successfully forwarded to Provincial Admin for Local Purpose.';
+                $classifications = $application->classification;
+                $message = '';
+                
+                if (is_array($classifications)) {
+                    if (in_array('national', $classifications) && in_array('local', $classifications)) {
+                        $message = 'Application has been successfully forwarded to Regional Admin for National and Local Purpose.';
+                    } elseif (in_array('national', $classifications)) {
+                        $message = 'Application has been successfully forwarded to Regional Admin for National Purpose.';
+                    } elseif (in_array('local', $classifications)) {
+                        $message = 'Application has been successfully forwarded to Provincial Admin for Local Purpose.';
+                    } else {
+                        $message = 'Application has been successfully forwarded to Admin.';
+                    }
                 } else {
                     $message = 'Application has been successfully forwarded to Admin.';
                 }
+
+                if ($request->ajax() || $request->has('ajax') || $request->has('json')) {
+                    return response()->json([
+                        'success' => true,
+                        'message' => $message,
+                        'type' => 'approved'
+                    ]);
+                }
+
+                return redirect()->route('staff.review')->with('success', 'Application forwarded successfully.');
             } else {
-                $message = 'Application has been successfully forwarded to Admin.';
+                $application->status = 'Returned';
+                $application->coc_status = 'Returned';
+                $application->approved_by = Auth::id(); 
+                $application->approved_at = now();
+                $application->save();
+
+                if ($request->ajax() || $request->has('ajax') || $request->has('json')) {
+                    return response()->json([
+                        'success' => true,
+                        'message' => 'Application has been returned to applicant for corrections.',
+                        'type' => 'returned'
+                    ]);
+                }
+
+                return redirect()->route('staff.review')->with('success', 'Application returned to applicant for correction.');
             }
 
+        } catch (\Exception $e) {
             if ($request->ajax() || $request->has('ajax') || $request->has('json')) {
                 return response()->json([
-                    'success' => true,
-                    'message' => $message,
-                    'type' => 'approved'
+                    'success' => false,
+                    'message' => 'Error: ' . $e->getMessage(),
+                    'type' => 'error'
                 ]);
             }
 
-            return redirect()->route('staff.review')
-                            ->with('success', 'Application forwarded successfully.');
-        } else {
-            $application->status = 'Returned';
-            $application->coc_status = 'Returned';
-            
-            // ✅ also record who returned (optional)
-            $application->approved_by = Auth::id(); 
-            $application->approved_at = now();
-            
-            $application->save();
-
-            if ($request->ajax() || $request->has('ajax') || $request->has('json')) {
-                return response()->json([
-                    'success' => true,
-                    'message' => 'Application has been returned to applicant for corrections.',
-                    'type' => 'returned'
-                ]);
-            }
-
-            return redirect()->route('staff.review')
-                            ->with('success', 'Application returned to applicant for correction.');
+            return redirect()->back()->with('error', 'An error occurred while processing the decision.');
         }
+    }
 
-    } catch (\Exception $e) {
-        if ($request->ajax() || $request->has('ajax') || $request->has('json')) {
+    // FIXED SEARCH METHOD
+    public function searchApplications(Request $request)
+    {
+        try {
+            $searchTerm = $request->get('search', '');
+            
+            Log::info('Search request received', ['search_term' => $searchTerm]);
+            
+            // If empty search, return all applications
+            if (empty(trim($searchTerm))) {
+                return $this->getApplicationLists($request);
+            }
+
+            // Helper function to search applications by status
+            $searchByStatus = function($status) use ($searchTerm) {
+                return CocApplication::where('status', $status)
+                    ->where(function($query) use ($searchTerm) {
+                        // Search by applicant name
+                        $query->whereHas('applicant', function($q) use ($searchTerm) {
+                            $q->where('full_name', 'LIKE', "%{$searchTerm}%")
+                              ->orWhere('first_name', 'LIKE', "%{$searchTerm}%")
+                              ->orWhere('last_name', 'LIKE', "%{$searchTerm}%")
+                              ->orWhere('middle_name', 'LIKE', "%{$searchTerm}%");
+                        })
+                        // Search by remarks
+                        ->orWhere('remarks', 'LIKE', "%{$searchTerm}%")
+                        // Search by ID
+                        ->orWhere('id', 'LIKE', "%{$searchTerm}%");
+                    })
+                    ->with('applicant')
+                    ->orderBy('created_at', 'desc')
+                    ->get()
+                    ->map(function($app) {
+                        return [
+                            'id' => $app->id,
+                            'applicant_name' => $app->applicant->full_name ?? 'N/A',
+                            'created_at' => $app->created_at->format('M d, Y'),
+                            'status' => $app->status,
+                            'remarks' => $app->remarks ?? ''
+                        ];
+                    });
+            };
+
+            // Search across all statuses
+            $underReview = $searchByStatus('Under Review');
+            $approved = $searchByStatus('Approved');
+            $returned = $searchByStatus('Returned');
+
+            Log::info('Search results', [
+                'search_term' => $searchTerm,
+                'under_review_count' => $underReview->count(),
+                'approved_count' => $approved->count(),
+                'returned_count' => $returned->count()
+            ]);
+
+            return response()->json([
+                'success' => true,
+                'underReview' => $underReview,
+                'approved' => $approved,
+                'returned' => $returned
+            ]);
+            
+        } catch (\Exception $e) {
+            Log::error('Search error', [
+                'error' => $e->getMessage(),
+                'trace' => $e->getTraceAsString()
+            ]);
+            
             return response()->json([
                 'success' => false,
-                'message' => 'Error: ' . $e->getMessage(),
-                'type' => 'error'
-            ]);
+                'error' => $e->getMessage()
+            ], 500);
         }
-
-        return redirect()->back()->with('error', 'An error occurred while processing the decision.');
     }
-}
-    // Add this method to your StaffController
-public function searchApplications(Request $request)
-{
-    try {
-        $searchTerm = $request->get('search', '');
-        
-        \Log::info('Search request received', ['search_term' => $searchTerm]); // ADD THIS FOR LOGGING
-        
-        if (empty($searchTerm)) {
-            return $this->getApplicationLists($request);
-        }
-
-        // BETTER SEARCH LOGIC
-        $searchApplications = function($status) use ($searchTerm) {
-            return CocApplication::where('status', $status)
-                ->where(function($query) use ($searchTerm) {
-                    $query->whereHas('applicant', function($q) use ($searchTerm) {
-                        $q->where('full_name', 'LIKE', "%{$searchTerm}%")
-                          ->orWhere('first_name', 'LIKE', "%{$searchTerm}%")
-                          ->orWhere('last_name', 'LIKE', "%{$searchTerm}%")
-                          ->orWhere('middle_name', 'LIKE', "%{$searchTerm}%");
-                    })
-                    ->orWhere('remarks', 'LIKE', "%{$searchTerm}%")
-                    ->orWhere('created_at', 'LIKE', "%{$searchTerm}%")
-                    ->orWhere('id', 'LIKE', "%{$searchTerm}%");
-                })
-                ->with('applicant')
-                ->orderBy('created_at', 'desc')
-                ->get()
-                ->map(function($app) {
-                    return [
-                        'id' => $app->id,
-                        'applicant_name' => $app->applicant->full_name ?? 'N/A',
-                        'created_at' => $app->created_at->format('M d, Y'),
-                        'status' => $app->status,
-                        'remarks' => $app->remarks
-                    ];
-                });
-        };
-
-        $results = [
-            'underReview' => $searchApplications('Under Review'),
-            'approved' => $searchApplications('Approved'),
-            'returned' => $searchApplications('Returned')
-        ];
-
-        \Log::info('Search results', [ // ADD THIS FOR LOGGING
-            'search_term' => $searchTerm,
-            'under_review_count' => count($results['underReview']),
-            'approved_count' => count($results['approved']),
-            'returned_count' => count($results['returned'])
-        ]);
-
-        return response()->json([
-            'success' => true,
-            'underReview' => $results['underReview'],
-            'approved' => $results['approved'],
-            'returned' => $results['returned']
-        ]);
-        
-    } catch (\Exception $e) {
-        \Log::error('Search error', ['error' => $e->getMessage()]); // ADD THIS
-        return response()->json([
-            'success' => false,
-            'error' => $e->getMessage()
-        ], 500);
-    }
-}
 }
