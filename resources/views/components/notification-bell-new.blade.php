@@ -444,7 +444,7 @@ function updateUnreadCount() {
         });
 }
 
-// Load notifications on page load
+// Load notifications on page loadss
 document.addEventListener('DOMContentLoaded', function() {
     updateUnreadCount();
     // Refresh unread count every 30 seconds
