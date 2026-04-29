@@ -63,7 +63,7 @@
 }
 
 .custom-table thead {
-    background: var(--primary-green);
+    background: #2E7D46 !important;
 }
 
 .custom-table thead th {
@@ -72,6 +72,7 @@
     padding: 16px 12px;
     font-size: 14px;
     border: none;
+    
 }
 
 .custom-table tbody tr {

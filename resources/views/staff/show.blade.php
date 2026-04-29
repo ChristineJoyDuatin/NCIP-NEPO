@@ -3,7 +3,7 @@
 @section('title', 'Application Details')
 
 @section('content')
-<div class="container-fluid py-4" style="background-color: #f5f5f5; min-height: 100vh;">
+<div class="container-fluid py-4" style="background-color: #fff; min-height: 100vh;">
     <div class="container bg-white shadow rounded p-4">
         <!-- ✅ Ginawang d-flex para kontrolado alignment -->
         <div class="row d-flex">
@@ -79,7 +79,7 @@
     .sticky-sidebar {
         position: sticky;
         top: 20px;
-        align-self: flex-start; /* Important para hindi bumaba */
+        align-self: flex-start; 
     }
 </style>
 @endpush

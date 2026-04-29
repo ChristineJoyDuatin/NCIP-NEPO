@@ -116,46 +116,7 @@
             </div>
         </div>
 
-        {{-- Signature --}}
-        <div class="doc-card">
-            <div class="doc-header">
-                <div class="doc-icon signature-icon">
-                    <i class="fas fa-signature"></i>
-                </div>
-                <div class="doc-info">
-                    <h6 class="doc-title">Applicant Signature</h6>
-                    <p class="doc-subtitle">Digital signature</p>
-                </div>
-                <div class="doc-status">
-                    @if(!empty($application->signature))
-                        <span class="status-badge uploaded">
-                            <i class="fas fa-check-circle"></i>
-                        </span>
-                    @else
-                        <span class="status-badge missing">
-                            <i class="fas fa-times-circle"></i>
-                        </span>
-                    @endif
-                </div>
-            </div>
-            <div class="doc-actions">
-                @if(!empty($application->signature))
-                    <a href="{{ asset('storage/'.$application->signature) }}" target="_blank" class="action-btn view-btn">
-                        <i class="fas fa-eye"></i>
-                        <span>View</span>
-                    </a>
-                    <a href="{{ asset('storage/'.$application->signature) }}" download class="action-btn download-btn">
-                        <i class="fas fa-download"></i>
-                        <span>Download</span>
-                    </a>
-                @else
-                    <div class="empty-state">
-                        <i class="fas fa-pen-fancy text-muted"></i>
-                        <span class="text-muted">No signature uploaded</span>
-                    </div>
-                @endif
-            </div>
-        </div>
+        {{-- Signature section removed --}}
 
         {{-- Tribal Certificate --}}
         <div class="doc-card">
@@ -261,11 +222,10 @@
         
         <div class="progress-container">
             @php
-                $totalDocs = 5;
+                $totalDocs = 4; // Updated: removed signature from count
                 $uploadedDocs = 0;
                 if (!empty($application->applicant_picture)) $uploadedDocs++;
                 if ($ipAccount && !empty($ipAccount->document_path)) $uploadedDocs++;
-                if (!empty($application->signature)) $uploadedDocs++;
                 if (!empty($application->tribal_certificate)) $uploadedDocs++;
                 if (!empty($application->genealogy_form)) $uploadedDocs++;
                 $percentage = ($uploadedDocs / $totalDocs) * 100;
@@ -295,12 +255,7 @@
                 <span class="status-label">Birth Certificate</span>
             </div>
             
-            <div class="status-item">
-                <div class="status-icon {{ !empty($application->signature) ? 'uploaded' : 'missing' }}">
-                    <i class="fas {{ !empty($application->signature) ? 'fa-check' : 'fa-times' }}"></i>
-                </div>
-                <span class="status-label">Signature</span>
-            </div>
+            {{-- Signature status item removed --}}
             
             <div class="status-item">
                 <div class="status-icon {{ !empty($application->tribal_certificate) ? 'uploaded' : 'missing' }}">
@@ -455,7 +410,7 @@
 
 .photo-icon { background: linear-gradient(135deg, #ff6b6b 0%, #ee5a24 100%); }
 .certificate-icon { background: linear-gradient(135deg, #4ecdc4 0%, #44a08d 100%); }
-.signature-icon { background: linear-gradient(135deg, #45b7d1 0%, #3742fa 100%); }
+/* Signature icon CSS removed */
 .tribal-icon { background: linear-gradient(135deg, #f39c12 0%, #d35400 100%); }
 .genealogy-icon { background: linear-gradient(135deg, #9b59b6 0%, #8e44ad 100%); }
 

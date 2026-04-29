@@ -4,13 +4,23 @@
 
 @section('content')
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
 
 <style>
 :root {
-    --primary-green: #3E7B27;
+    --primary-green: #2E7D46;
     --primary-green-hover: #2f5f1e;
     --primary-green-light: #f0f7ed;
 }
+body, .news-content {
+    font-family: 'Poppins', sans-serif;
+    background-color: #fff;
+    color: var(--text-dark);
+    margin:10px;
+}
+
+
+
 .header {
     margin-bottom: 32px;
 }
@@ -59,7 +69,7 @@
 .custom-table table th {
     color: #fff !important;
     font-size: 14px !important;
-    background: #3E7B27 !important;
+    background: #2E7D46 !important;
 }
 
 .custom-table {
@@ -179,7 +189,7 @@
 }
 </style>
 
-<div class="main">
+<div class="news-content">
     <div class="header">
        <h2><i class="fas fa-users me-2" style="color: var(--primary-green);"></i>News Management</h2>
     </div>

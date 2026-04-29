@@ -655,7 +655,6 @@ public function saveCocStep5(Request $request)
     // Validate required files
     $request->validate([
         'applicant_picture'  => 'required|file|mimes:jpg,png,jpeg|max:5120', // 5MB
-        'signature'          => 'required|file|mimes:jpg,png,jpeg|max:5120',
         'tribal_certificate' => 'required|file|mimes:jpg,png,jpeg,pdf|max:10240', // 10MB
         'genealogy_form'     => 'required|file|mimes:pdf,jpg,jpeg,png|max:10240',
     ]);
@@ -678,10 +677,7 @@ public function saveCocStep5(Request $request)
                 ->store('applications/pictures', 'public');
         }
 
-        if ($request->hasFile('signature')) {
-            $application->signature = $request->file('signature')
-                ->store('applications/signatures', 'public');
-        }
+        // signature field removed from step 5 — no longer stored here
 
         if ($request->hasFile('tribal_certificate')) {
             $application->tribal_certificate = $request->file('tribal_certificate')
@@ -718,6 +714,7 @@ public function saveCocStep5(Request $request)
         }
 
         // For normal flow, go to preview
+        $application->user_id = $user->id; // Ensure user_id is set
         $application->save();
 
         return redirect()->route('applicant.coc.preview', $application->id)
@@ -734,6 +731,13 @@ public function saveCocStep5(Request $request)
 public function previewCoc($id)
 {
     $user = Auth::guard('applicant')->user();
+    
+    // Debug output to help diagnose permission issues
+    \Log::info('Preview access attempt', [
+        'user_id' => $user->id,
+        'application_id' => $id
+    ]);
+    
     $application = CocApplication::where('id', $id)
         ->where('user_id', $user->id)
         ->firstOrFail();
@@ -985,6 +989,62 @@ public function history(Request $request)
 }
     
 // ----- Start New Application with Prefilled Data -----
+public function showPurposeSelection($id)
+{
+    $user = Auth::guard('applicant')->user();
+    $application = CocApplication::where('id', $id)
+        ->where('user_id', $user->id)
+        ->where('status', 'Draft')
+        ->firstOrFail();
+
+    return view('applicant.coc.purpose-selection', compact('application'));
+}
+
+public function savePurpose(Request $request)
+{
+    $user = Auth::guard('applicant')->user();
+    $application = CocApplication::where('id', $request->application_id)
+        ->where('user_id', $user->id)
+        ->where('status', 'Draft')
+        ->firstOrFail();
+
+    $request->validate([
+        'purpose' => 'required|array|min:1',
+        'purpose.*' => 'string',
+        'purpose_others' => 'required_if:purpose.*,Others'
+    ]);
+
+    // Get existing step1 data
+    $step1Data = json_decode($application->step1, true);
+    
+    // Ensure we have valid step1 data
+    if (!is_array($step1Data)) {
+        $step1Data = [];
+    }
+
+    // Update only the purpose fields and ensure it's stored as an array
+    $step1Data['purpose'] = array_values($request->purpose); // Convert to array and reindex
+    $step1Data['purpose_others'] = $request->purpose_others;
+
+    // For debugging
+    \Log::info('Saving purpose data:', [
+        'received_purpose' => $request->purpose,
+        'stored_purpose' => $step1Data['purpose'],
+        'purpose_others' => $step1Data['purpose_others']
+    ]);
+    
+    // Save back to application
+    $application->step1 = json_encode($step1Data);
+    $application->save();
+
+    // Update session data
+    session(['coc_step1' => $step1Data]);
+
+    // Redirect directly to step 5 (documents)
+    return redirect()->route('applicant.coc.step5')
+        ->with('success', 'Purpose updated. Please upload your documents to complete your application.');
+}
+
 public function startNewApplicationWithOldData()
 {
     $user = Auth::guard('applicant')->user();
@@ -1037,8 +1097,8 @@ public function startNewApplicationWithOldData()
     // Clear the session data
     session()->forget('last_approved_application');
 
-    return redirect()->route('applicant.coc.step1')
-                     ->with('success', 'Previous application data has been prefilled. Please update the purpose and review other information.');
+    return redirect()->route('applicant.coc.purpose-selection', ['id' => $newApplication->id])
+                     ->with('success', 'Previous application data loaded. Please select your purpose for this application.');
 }
 
 

@@ -44,16 +44,33 @@ class ApplicantRegistrationController extends Controller
     }
 
     // 1️⃣ Create IP Account
+    \Log::info('═══════════════════════════════════════════');
+    \Log::info('📝 Creating IpAccount from registration');
+    \Log::info('   First Name: ' . $data['first_name']);
+    \Log::info('   Last Name: ' . $data['last_name']);
+    \Log::info('   Email: ' . $data['email']);
+    \Log::info('═══════════════════════════════════════════');
+    
     $ipAccount = \App\Models\IpAccount::create([
-        'email'    => $data['email'],
-        'password' => $hashedPassword,
-        'name'     => $data['first_name'].' '.$data['last_name'],
-        // dagdagan mo kung may iba pang fields sa ip_accounts table
+        'first_name' => $data['first_name'],
+        'last_name'  => $data['last_name'],
+        'name'       => $data['first_name'].' '.$data['last_name'],
+        'email'      => $data['email'],
+        'contact'    => $data['contact'] ?? null,
+        'address'    => $data['address'] ?? null,
+        'password'   => $hashedPassword,
+        'status'     => 'pending',
+        'document_path' => $data['document_path'] ?? null,
     ]);
+    
+    \Log::info('✅ IpAccount created with ID: ' . $ipAccount->id);
 
     // 2️⃣ Create Applicant Registration linked to ip_account
     $data['ip_account_id'] = $ipAccount->id;
-    ApplicantRegistration::create($data);
+    $registration = ApplicantRegistration::create($data);
+    
+    \Log::info('✅ ApplicantRegistration created with ID: ' . $registration->id);
+    \Log::info('═══════════════════════════════════════════');
 
     return redirect()->route('login')
         ->with('success', 'Registration submitted. Please wait for approval.');

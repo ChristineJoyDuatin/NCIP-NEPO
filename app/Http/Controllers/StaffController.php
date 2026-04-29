@@ -21,32 +21,31 @@ class StaffController extends Controller
     {
         return view('staff.profile');
     }
-
-    // Review Applications
+    
     public function review()
     {
-        $underReview = CocApplication::where('status', 'Under Review')
-            ->with('applicant')
+        $underReview = CocApplication::with('applicant')
+            ->where('coc_status', 'Under Review')
             ->orderBy('created_at', 'desc')
-            ->get();
-
-        $approved = CocApplication::where('status', 'Approved')
-            ->with('applicant')
+            ->paginate(10);
+        
+        $approved = CocApplication::with('applicant')
+            ->where('coc_status', 'Approved')
             ->orderBy('created_at', 'desc')
-            ->get();
-
-        $returned = CocApplication::where('status', 'Returned')
-            ->with('applicant')
+            ->paginate(10);
+        
+        $returned = CocApplication::with('applicant')
+            ->where('coc_status', 'Returned')
             ->orderBy('created_at', 'desc')
-            ->get();
-
+            ->paginate(10);
+        
         return view('staff.review', compact('underReview', 'approved', 'returned'));
     }
 
     public function getApplicationLists(Request $request)
     {
         try {
-            $underReview = CocApplication::where('status', 'Under Review')
+            $underReview = CocApplication::where('coc_status', 'Under Review')
                 ->with('applicant')
                 ->orderBy('created_at', 'desc')
                 ->get()
@@ -55,12 +54,12 @@ class StaffController extends Controller
                         'id' => $app->id,
                         'applicant_name' => $app->applicant->full_name ?? 'N/A',
                         'created_at' => $app->created_at->format('M d, Y'),
-                        'status' => $app->status,
+                        'status' => $app->coc_status,
                         'remarks' => $app->remarks
                     ];
                 });
 
-            $approved = CocApplication::where('status', 'Approved')
+            $approved = CocApplication::where('coc_status', 'Approved')
                 ->with('applicant')
                 ->orderBy('created_at', 'desc')
                 ->get()
@@ -69,12 +68,12 @@ class StaffController extends Controller
                         'id' => $app->id,
                         'applicant_name' => $app->applicant->full_name ?? 'N/A',
                         'created_at' => $app->created_at->format('M d, Y'),
-                        'status' => $app->status,
+                        'status' => $app->coc_status,
                         'remarks' => $app->remarks
                     ];
                 });
 
-            $returned = CocApplication::where('status', 'Returned')
+            $returned = CocApplication::where('coc_status', 'Returned')
                 ->with('applicant')
                 ->orderBy('created_at', 'desc')
                 ->get()
@@ -83,7 +82,7 @@ class StaffController extends Controller
                         'id' => $app->id,
                         'applicant_name' => $app->applicant->full_name ?? 'N/A',
                         'created_at' => $app->created_at->format('M d, Y'),
-                        'status' => $app->status,
+                        'status' => $app->coc_status,
                         'remarks' => $app->remarks
                     ];
                 });

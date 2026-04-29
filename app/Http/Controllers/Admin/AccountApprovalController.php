@@ -8,54 +8,54 @@ use App\Models\IpAccount;
 use App\Models\User;
 use App\Models\IpRecord;
 use App\Models\CocApplication;
+use App\Models\AdminNotification; // ← ADD THIS
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Mail;
 use App\Mail\AccountApprovedMail;
+use App\Services\NotificationService;
 
 class AccountApprovalController extends Controller
 {
     /**
      * List applicants with approved coc applications
      */
-public function index(Request $request)
-{
-    $status = $request->get('status', 'all');
+    public function index(Request $request)
+    {
+        $status = $request->get('status', 'all');
 
-    $query = CocApplication::with('applicant')
-        ->whereNotIn('coc_status', ['Draft','Under Review'])
-        ->whereHas('applicant');
+        $query = CocApplication::with('applicant')
+            ->whereNotIn('coc_status', ['Draft','Under Review'])
+            ->whereHas('applicant');
 
-    if ($status !== 'all') {
-        $query->where('coc_status', $status);
+        if ($status !== 'all') {
+            $query->where('coc_status', $status);
+        }
+
+        if ($request->filled('search')) {
+            $search = $request->search;
+            $query->whereHas('applicant', function ($q) use ($search) {
+                $q->where('first_name','like',"%{$search}%")
+                  ->orWhere('last_name','like',"%{$search}%")
+                  ->orWhereRaw("CONCAT(first_name,' ',last_name) LIKE ?", ["%{$search}%"])
+                  ->orWhere('email','like',"%{$search}%");
+            });
+        }
+
+        $applications = $query
+            ->orderByRaw("CASE 
+                WHEN coc_status = 'Admin Approval' THEN 1
+                WHEN coc_status = 'Returned' THEN 2
+                ELSE 3 END")
+            ->orderBy('created_at','desc')
+            ->paginate(10);
+
+        if ($request->ajax()) {
+            return view('admin.applicants.partials.applicant-table',
+                compact('applications'))->render();
+        }
+
+        return view('admin.applicants.index', compact('applications','status'));
     }
-
-    if ($request->filled('search')) {
-        $search = $request->search;
-        $query->whereHas('applicant', function ($q) use ($search) {
-            $q->where('first_name','like',"%{$search}%")
-              ->orWhere('last_name','like',"%{$search}%")
-              ->orWhereRaw("CONCAT(first_name,' ',last_name) LIKE ?", ["%{$search}%"])
-              ->orWhere('email','like',"%{$search}%");
-        });
-    }
-
-    $applications = $query
-        ->orderByRaw("CASE 
-            WHEN coc_status = 'Admin Approval' THEN 1
-            WHEN coc_status = 'Returned' THEN 2
-            ELSE 3 END")
-        ->orderBy('created_at','desc')
-        ->paginate(10);
-
-    // for AJAX requests just return table partial
-    if ($request->ajax()) {
-        return view('admin.applicants.partials.applicant-table',
-            compact('applications'))->render();
-    }
-
-    return view('admin.applicants.index', compact('applications','status'));
-}
-
 
     /**
      * Approve pending applicant -> move to IpAccounts
@@ -65,7 +65,6 @@ public function index(Request $request)
         try {
             $applicant = ApplicantRegistration::findOrFail($id);
 
-            // Move/update to IpAccounts
             $ipAccount = IpAccount::updateOrCreate(
                 ['email' => $applicant->email],
                 [
@@ -89,10 +88,45 @@ public function index(Request $request)
                 ]
             );
 
-            // Mark applicant as approved
-            $applicant->update(['status' => 'approved']);
+            $applicant->status = 'approved';
+            $applicant->save();
 
-            // Send approval email to applicant
+            // ─── NOTIFICATION FIX ─────────────────────────────────────────────
+            // Step 1: Delete all pending_account notifications for this applicant.
+            //         This removes it from "Pending Account" tab for ALL admins.
+            AdminNotification::where('related_type', 'ApplicantRegistration')
+                ->where('related_id', $applicant->id)
+                ->where('type', 'pending_account')
+                ->delete();
+
+            // Step 2: Create ONE account_approved notification per admin.
+            //         Guard with exists() check to prevent duplicates if approve
+            //         is somehow called twice.
+            $admins = User::where('role', 'admin')->where('status', 'active')->get();
+
+            foreach ($admins as $admin) {
+                $alreadyExists = AdminNotification::where('user_id', $admin->id)
+                    ->where('type', 'account_approved')
+                    ->where('related_type', 'IpAccount')
+                    ->where('related_id', $ipAccount->id)
+                    ->exists();
+
+                if (!$alreadyExists) {
+                    AdminNotification::create([
+                        'user_id'      => $admin->id,
+                        'type'         => 'account_approved',
+                        'title'        => 'Account Approved',
+                        'message'      => $applicant->first_name . ' ' . $applicant->last_name . ' has been approved and is now active.',
+                        'related_id'   => $ipAccount->id,
+                        'related_type' => 'IpAccount',
+                        'action_url'   => route('admin.applicants.transaction', $ipAccount->id),
+                        'priority'     => 'normal',
+                        'is_read'      => false,
+                    ]);
+                }
+            }
+            // ──────────────────────────────────────────────────────────────────
+
             if (!empty($ipAccount->email)) {
                 try {
                     Mail::to($ipAccount->email)->send(new AccountApprovedMail($applicant));
@@ -101,7 +135,6 @@ public function index(Request $request)
                 }
             }
 
-            // Return JSON response for AJAX requests
             if ($request->ajax()) {
                 return response()->json([
                     'success' => true,
@@ -133,7 +166,6 @@ public function index(Request $request)
             $applicant = ApplicantRegistration::findOrFail($id);
             $reason = $request->input('reason', 'No reason provided');
 
-            // Send decline email with reason
             if (!empty($applicant->email)) {
                 try {
                     $emailMessage = "Hi {$applicant->first_name},\n\n" .
@@ -160,11 +192,18 @@ public function index(Request $request)
                 }
             }
 
-            // Remove the applicant from database (hard delete to allow re-registration)
+            // ─── CLEAN UP NOTIFICATIONS ON DECLINE ────────────────────────────
+            // Remove pending_account notifications so it also disappears
+            // from "Pending Account" tab when declined, not just when approved.
+            AdminNotification::where('related_type', 'ApplicantRegistration')
+                ->where('related_id', $applicant->id)
+                ->where('type', 'pending_account')
+                ->delete();
+            // ──────────────────────────────────────────────────────────────────
+
             $applicantName = $applicant->first_name . ' ' . $applicant->last_name;
             $applicant->delete();
 
-            // Return JSON response for AJAX requests
             if ($request->ajax()) {
                 return response()->json([
                     'success' => true,
@@ -210,20 +249,22 @@ public function index(Request $request)
     }
 
     /**
+     * View COC application details
+     */
+    public function viewCoc($id)
+    {
+        $coc = \App\Models\CocApplication::with('applicant')->findOrFail($id);
+        return view('admin.applicants.coc', compact('coc'));
+    }
+
+    /**
      * View applicant details
      */
-public function viewCoc($id)
-{
-    $coc = \App\Models\CocApplication::with('applicant')->findOrFail($id);
-
-    return view('admin.applicants.coc', compact('coc'));
-}
     public function view($id)
     {
         $applicant = ApplicantRegistration::findOrFail($id);
         return view('admin.applicants.view', compact('applicant'));
     }
-
 
     /**
      * View applicant document
@@ -244,38 +285,38 @@ public function viewCoc($id)
     /**
      * Archive an IpAccount
      */
-   public function archive($id)
-{
-    $account = IpAccount::findOrFail($id);
+    public function archive($id)
+    {
+        $account = IpAccount::findOrFail($id);
 
-    // Archive related applications and records
-    CocApplication::where('user_id', $account->id)->delete();
-    IpRecord::where('first_name', $account->first_name)
+        CocApplication::where('user_id', $account->id)->delete();
+        IpRecord::where('first_name', $account->first_name)
+                ->where('last_name', $account->last_name)
+                ->delete();
+
+        $account->delete();
+
+        return redirect()->route('admin.applicants.accounts')
+                         ->with('success', 'Account and related records archived successfully.');
+    }
+
+    /**
+     * Restore an archived IpAccount
+     */
+    public function restore($id)
+    {
+        $account = IpAccount::onlyTrashed()->findOrFail($id);
+        $account->restore();
+
+        CocApplication::onlyTrashed()->where('user_id', $account->id)->restore();
+        IpRecord::onlyTrashed()
+            ->where('first_name', $account->first_name)
             ->where('last_name', $account->last_name)
-            ->delete();
+            ->restore();
 
-    $account->delete(); // archive account mismo
-
-    return redirect()->route('admin.applicants.accounts')
-                     ->with('success', 'Account and related records archived successfully.');
-}
-
-public function restore($id)
-{
-    $account = IpAccount::onlyTrashed()->findOrFail($id);
-    $account->restore();
-
-    // Restore related applications and records
-    CocApplication::onlyTrashed()->where('user_id', $account->id)->restore();
-    IpRecord::onlyTrashed()
-        ->where('first_name', $account->first_name)
-        ->where('last_name', $account->last_name)
-        ->restore();
-
-    return redirect()->route('admin.archive.accounts')
-                     ->with('success', 'Account and related records restored successfully.');
-}
-
+        return redirect()->route('admin.archive.accounts')
+                         ->with('success', 'Account and related records restored successfully.');
+    }
 
     /**
      * Show archived accounts
@@ -313,7 +354,6 @@ public function restore($id)
 
         $pendingAccounts = $query->get();
 
-        // Quick OCR name match
         $pendingAccounts->transform(function ($account) {
             $expectedName  = strtolower($account->first_name . ' ' . $account->last_name);
             $extractedName = strtolower($account->name ?? '');
@@ -325,181 +365,184 @@ public function restore($id)
     }
 
     /**
-     * Admin approval of CocApplication -> move to IpRecords
+     * Admin approval of CocApplication
      */
-public function adminApprove($id)
-{
-    $application = CocApplication::findOrFail($id);
+    public function adminApprove($id)
+    {
+        $application = CocApplication::findOrFail($id);
 
-    // Check current status, block if already Approved
-    if ($application->coc_status === 'Approved') {
+        if ($application->coc_status === 'Approved') {
+            return redirect()->back()
+                             ->with('info', 'This application is already approved. No action taken.');
+        }
+
+        $application->status     = 'Approved';
+        $application->coc_status = 'Approved';
+        $application->save();
+
+        NotificationService::notifyCocApproved($application);
+
         return redirect()->back()
-                         ->with('info', 'This application is already approved. No action taken.');
+                         ->with('success', 'Application status updated to Approved.');
     }
 
-    // Just update status, do not move to IpRecord
-    $application->status     = 'Approved';
-    $application->coc_status = 'Approved';
-    $application->save();
+    /**
+     * Restore IP Record
+     */
+    public function restoreIpRecord($id)
+    {
+        $record = IpRecord::onlyTrashed()->findOrFail($id);
+        $record->restore();
 
-    return redirect()->back()
-                     ->with('success', 'Application status updated to Approved. No record was moved.');
-}
-
-
-// Restore IP Record
-public function restoreIpRecord($id)
-{
-    $record = IpRecord::onlyTrashed()->findOrFail($id);
-    $record->restore();
-
-    return redirect()->route('admin.archive.ip_records')
-                     ->with('success', 'IP Record restored successfully.');
-}
-
-// Restore Staff/Admin Accounts
-public function restoreStaffAdmin($id)
-{
-    $account = User::onlyTrashed()->findOrFail($id);
-    $account->restore();
-
-    return redirect()->route('admin.archive.accounts')
-                     ->with('success', 'Staff/Admin account restored successfully.');
-}
-
-// Restore Applicant Accounts (IpAccount)
-public function restoreIpAccount($id)
-{
-    $account = IpAccount::onlyTrashed()->findOrFail($id);
-    $account->restore();
-
-    return redirect()->route('admin.archive.accounts')
-                     ->with('success', 'Applicant account restored successfully.');
-}
-
-public function transaction($id)
-{
-    $applicant = IpAccount::find($id);
-    
-    if (!$applicant) {
-        abort(404);
+        return redirect()->route('admin.archive.ip_records')
+                         ->with('success', 'IP Record restored successfully.');
     }
 
-    // ✅ Get applications by user_id (for newly approved accounts)
-    // OR by email match (for old accounts approved before the fix)
-    $applications = CocApplication::where(function($query) use ($id, $applicant) {
-        $query->where('user_id', $id)
-              ->orWhereHas('applicant', function($q) use ($applicant) {
-                  $q->where('email', $applicant->email);
-              });
-    })
-    ->orderBy('submitted_at', 'desc')
-    ->get();
+    /**
+     * Restore Staff/Admin Account
+     */
+    public function restoreStaffAdmin($id)
+    {
+        $account = User::onlyTrashed()->findOrFail($id);
+        $account->restore();
 
-    return view('admin.applicants.transaction', compact('applicant', 'applications'));
-}
-public function search(Request $request)
-{
-    $status = $request->input('status', 'all');
-    $search = $request->input('search', '');
-
-    $query = \App\Models\CocApplication::with(['applicant' => function($q) {
-        $q->select('id', 'first_name', 'last_name', 'email', 'tribe');
-    }]);
-
-    // ✅ Filter by status
-    if ($status !== 'all') {
-        $query->where('coc_status', $status);
+        return redirect()->route('admin.archive.accounts')
+                         ->with('success', 'Staff/Admin account restored successfully.');
     }
 
-    // ✅ EXPANDED SEARCH: name, email, address, purpose
-    if (!empty($search)) {
-        $searchTerm = strtolower($search);
-        
-        $query->where(function($q) use ($searchTerm) {
-            // Search by applicant name and email
-            $q->whereHas('applicant', function ($query) use ($searchTerm) {
-                $query->where(function($q2) use ($searchTerm) {
-                    $q2->whereRaw("LOWER(CONCAT(first_name, ' ', last_name)) LIKE ?", ["%{$searchTerm}%"])
-                        ->orWhereRaw('LOWER(first_name) LIKE ?', ["%{$searchTerm}%"])
-                        ->orWhereRaw('LOWER(last_name) LIKE ?', ["%{$searchTerm}%"])
-                        ->orWhereRaw('LOWER(email) LIKE ?', ["%{$searchTerm}%"]);
+    /**
+     * Restore IpAccount
+     */
+    public function restoreIpAccount($id)
+    {
+        $account = IpAccount::onlyTrashed()->findOrFail($id);
+        $account->restore();
+
+        return redirect()->route('admin.archive.accounts')
+                         ->with('success', 'Applicant account restored successfully.');
+    }
+
+    /**
+     * View transaction history of an IpAccount
+     */
+    public function transaction($id)
+    {
+        $applicant = IpAccount::find($id);
+
+        if (!$applicant) {
+            abort(404);
+        }
+
+        $applications = CocApplication::where(function($query) use ($id, $applicant) {
+            $query->where('user_id', $id)
+                  ->orWhereHas('applicant', function($q) use ($applicant) {
+                      $q->where('email', $applicant->email);
+                  });
+        })
+        ->orderBy('submitted_at', 'desc')
+        ->get();
+
+        return view('admin.applicants.transaction', compact('applicant', 'applications'));
+    }
+
+    /**
+     * Search COC applications (AJAX)
+     */
+    public function search(Request $request)
+    {
+        $status = $request->input('status', 'all');
+        $search = $request->input('search', '');
+
+        $query = \App\Models\CocApplication::with(['applicant' => function($q) {
+            $q->select('id', 'first_name', 'last_name', 'email', 'tribe');
+        }]);
+
+        if ($status !== 'all') {
+            $query->where('coc_status', $status);
+        }
+
+        if (!empty($search)) {
+            $searchTerm = strtolower($search);
+
+            $query->where(function($q) use ($searchTerm) {
+                $q->whereHas('applicant', function ($query) use ($searchTerm) {
+                    $query->where(function($q2) use ($searchTerm) {
+                        $q2->whereRaw("LOWER(CONCAT(first_name, ' ', last_name)) LIKE ?", ["%{$searchTerm}%"])
+                            ->orWhereRaw('LOWER(first_name) LIKE ?', ["%{$searchTerm}%"])
+                            ->orWhereRaw('LOWER(last_name) LIKE ?', ["%{$searchTerm}%"])
+                            ->orWhereRaw('LOWER(email) LIKE ?', ["%{$searchTerm}%"]);
+                    });
+                })
+                ->orWhere(function($q) use ($searchTerm) {
+                    $q->whereRaw('LOWER(step1) LIKE ?', ["%{$searchTerm}%"])
+                      ->orWhereRaw('LOWER(step1) LIKE ?', ["%\"province_name\":\"%{$searchTerm}%\"%"])
+                      ->orWhereRaw('LOWER(step1) LIKE ?', ["%\"municipality_name\":\"%{$searchTerm}%\"%"])
+                      ->orWhereRaw('LOWER(step1) LIKE ?', ["%\"barangay_name\":\"%{$searchTerm}%\"%"])
+                      ->orWhereRaw('LOWER(step1) LIKE ?', ["%\"purpose\":%\"%{$searchTerm}%\"%"])
+                      ->orWhereRaw('LOWER(step1) LIKE ?', ["%\"purpose_others\":\"%{$searchTerm}%\"%"]);
                 });
-            })
-            // Search in step1 JSON data for address and purpose
-            ->orWhere(function($q) use ($searchTerm) {
-                $q->whereRaw('LOWER(step1) LIKE ?', ["%{$searchTerm}%"])
-                  ->orWhereRaw('LOWER(step1) LIKE ?', ["%\"province_name\":\"%{$searchTerm}%\"%"])
-                  ->orWhereRaw('LOWER(step1) LIKE ?', ["%\"municipality_name\":\"%{$searchTerm}%\"%"])
-                  ->orWhereRaw('LOWER(step1) LIKE ?', ["%\"barangay_name\":\"%{$searchTerm}%\"%"])
-                  ->orWhereRaw('LOWER(step1) LIKE ?', ["%\"purpose\":%\"%{$searchTerm}%\"%"])
-                  ->orWhereRaw('LOWER(step1) LIKE ?', ["%\"purpose_others\":\"%{$searchTerm}%\"%"]);
             });
-        });
-    }
-
-    $applications = $query
-        ->orderByRaw("CASE WHEN coc_status = 'Admin Approval' THEN 1
-                          WHEN coc_status = 'Returned' THEN 2 ELSE 3 END")
-        ->orderBy('created_at', 'desc')
-        ->paginate(10);
-
-    // ✅ Format JSON response with proper address and purpose extraction
-    $formatted = $applications->map(function ($app) {
-        $step1 = $app->step1 ? json_decode($app->step1, true) : [];
-        
-        // Extract address from step1
-        $address = '';
-        if (!empty($step1)) {
-            $addressParts = [
-                $step1['barangay_name'] ?? '',
-                $step1['municipality_name'] ?? '',
-                $step1['province_name'] ?? ''
-            ];
-            $address = implode(', ', array_filter($addressParts));
         }
-        
-        // Extract purpose from step1
-        $purpose = '';
-        if (!empty($step1['purpose'])) {
-            if (is_array($step1['purpose'])) {
-                $purpose = implode(', ', array_filter($step1['purpose']));
-            } else {
-                $purpose = $step1['purpose'];
+
+        $applications = $query
+            ->orderByRaw("CASE WHEN coc_status = 'Admin Approval' THEN 1
+                              WHEN coc_status = 'Returned' THEN 2 ELSE 3 END")
+            ->orderBy('created_at', 'desc')
+            ->paginate(10);
+
+        $formatted = $applications->map(function ($app) {
+            $step1 = $app->step1 ? json_decode($app->step1, true) : [];
+
+            $address = '';
+            if (!empty($step1)) {
+                $addressParts = [
+                    $step1['barangay_name'] ?? '',
+                    $step1['municipality_name'] ?? '',
+                    $step1['province_name'] ?? ''
+                ];
+                $address = implode(', ', array_filter($addressParts));
             }
-        }
-        if (!empty($step1['purpose_others'])) {
-            $purpose .= ($purpose ? ', ' : '') . $step1['purpose_others'];
-        }
 
-        return [
-            'id' => $app->id,
-            'applicant_id' => $app->applicant->id,
-            'first_name' => $app->applicant->first_name,
-            'last_name' => $app->applicant->last_name,
-            'full_name' => $app->applicant->first_name . ' ' . $app->applicant->last_name,
-            'email' => $app->applicant->email,
-            'tribe' => $app->applicant->tribe,
-            'coc_status' => $app->coc_status,
-            'classification' => $app->classification ?? [],
-            'created_at' => $app->created_at->format('Y-m-d H:i:s'),
-            'address' => $address ?: '-',
-            'purpose' => $purpose ?: '-',
-            'step1' => $step1
-        ];
-    });
+            $purpose = '';
+            if (!empty($step1['purpose'])) {
+                if (is_array($step1['purpose'])) {
+                    $purpose = implode(', ', array_filter($step1['purpose']));
+                } else {
+                    $purpose = $step1['purpose'];
+                }
+            }
+            if (!empty($step1['purpose_others'])) {
+                $purpose .= ($purpose ? ', ' : '') . $step1['purpose_others'];
+            }
 
-    return response()->json([
-        'success' => true,
-        'applicants' => $formatted,
-        'pagination' => [
-            'current_page' => $applications->currentPage(),
-            'last_page' => $applications->lastPage(),
-            'total' => $applications->total(),
-            'from' => $applications->firstItem(),
-            'to' => $applications->lastItem(),
-        ],
-        'total' => $applications->total()
-    ]);
-}
+            return [
+                'id'           => $app->id,
+                'applicant_id' => $app->applicant->id,
+                'first_name'   => $app->applicant->first_name,
+                'last_name'    => $app->applicant->last_name,
+                'full_name'    => $app->applicant->first_name . ' ' . $app->applicant->last_name,
+                'email'        => $app->applicant->email,
+                'tribe'        => $app->applicant->tribe,
+                'coc_status'   => $app->coc_status,
+                'classification' => $app->classification ?? [],
+                'created_at'   => $app->created_at->format('Y-m-d H:i:s'),
+                'address'      => $address ?: '-',
+                'purpose'      => $purpose ?: '-',
+                'step1'        => $step1
+            ];
+        });
+
+        return response()->json([
+            'success'    => true,
+            'applicants' => $formatted,
+            'pagination' => [
+                'current_page' => $applications->currentPage(),
+                'last_page'    => $applications->lastPage(),
+                'total'        => $applications->total(),
+                'from'         => $applications->firstItem(),
+                'to'           => $applications->lastItem(),
+            ],
+            'total' => $applications->total()
+        ]);
+    }
 }

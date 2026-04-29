@@ -1,7 +1,7 @@
 @extends('layouts.applicant')
 
 @section('title', 'COC Application')
-@section('page-title', 'Application for Certificate of Confirmation (COC)')
+@section('page-title', 'Application for COC')
 
 @section('content')
 

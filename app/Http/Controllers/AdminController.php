@@ -10,6 +10,8 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Http;
+use Carbon\Carbon;
+use App\Services\NotificationService;
 
 class AdminController extends Controller
 {
@@ -45,18 +47,14 @@ class AdminController extends Controller
     });
     $chartData = $monthlyApplications->pluck('count');
 
-    // Applications for applicants table (wag isama walang applicant)
-    $applications = CocApplication::with('applicant')
+    // Get monthly application data for the past 12 months
+    $monthlyData = $this->getMonthlyApplicationData();
+
+    // Get recent applications (last 10)
+    $recentApplications = CocApplication::with('applicant')
         ->whereHas('applicant')
-        ->orderByRaw("
-            CASE 
-                WHEN coc_status = 'Admin Approval' THEN 1
-                WHEN coc_status = 'Returned' THEN 2
-                ELSE 3
-            END
-        ")
-        ->orderBy('created_at', 'desc')
-        ->take(10)
+        ->latest('created_at')
+        ->limit(5)
         ->get();
 
     return view('dashboard', compact(
@@ -66,8 +64,37 @@ class AdminController extends Controller
         'totalPending',
         'chartLabels',
         'chartData',
-        'applications'
+        'monthlyData',
+        'recentApplications'
     ));
+}
+
+/**
+ * Get monthly application data for the past 12 months
+ */
+private function getMonthlyApplicationData()
+{
+    $labels = [];
+    $data = [];
+
+    // Get data for the past 12 months
+    for ($i = 11; $i >= 0; $i--) {
+        $date = Carbon::now()->subMonths($i);
+        $month = $date->format('M Y'); // Example: "Jan 2025"
+        $labels[] = $month;
+
+        // Count applications created in this month
+        $count = CocApplication::whereYear('created_at', $date->year)
+            ->whereMonth('created_at', $date->month)
+            ->count();
+
+        $data[] = $count;
+    }
+
+    return [
+        'labels' => $labels,
+        'data' => $data,
+    ];
 }
 
 

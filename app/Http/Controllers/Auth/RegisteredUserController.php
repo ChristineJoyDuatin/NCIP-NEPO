@@ -9,7 +9,9 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rules;
 use Illuminate\View\View;
-
+use App\Models\AdminNotification;
+use App\Models\User;
+use App\Services\NotificationService;
 // OCR
 use thiagoalessio\TesseractOCR\TesseractOCR;
 
@@ -28,11 +30,29 @@ class RegisteredUserController extends Controller
          */
         public function store(Request $request): RedirectResponse
     {
+        $messages = [
+            'email.regex' => 'Please use Gmail address only (@gmail.com)',
+            'contact.size' => 'Phone number must be 11 digits, your input is ' . strlen($request->contact) . ' digits',
+            'contact.regex' => 'Phone number must contain only numbers',
+        ];
+
         $request->validate([
             'first_name'       => ['required', 'string', 'max:255'],
             'last_name'        => ['required', 'string', 'max:255'],
-            'email'            => ['required', 'string', 'email', 'max:255', 'unique:applicant_registrations,email'],
-            'contact'          => ['nullable', 'string', 'max:20'],
+            'email'            => [
+                'required', 
+                'string', 
+                'email', 
+                'max:255', 
+                'unique:applicant_registrations,email',
+                'regex:/^[a-zA-Z0-9._%+-]+@gmail\.com$/i'
+            ],
+            'contact'          => [
+                'required', 
+                'string', 
+                'size:11',
+                'regex:/^09[0-9]{9}$/' // Must start with 09 followed by 9 digits
+            ],
             'province_code'    => ['required', 'string'],
             'municipality_code'=> ['required', 'string'],
             'barangay_code'    => ['required', 'string'],
@@ -102,7 +122,24 @@ class RegisteredUserController extends Controller
             'document_text'     => $documentText,
             'birth_date'        => $ocrBirthDate, // extracted birth date
         ]);
-    
+    $applicant = ApplicantRegistration::latest()->first();
+
+// Kunin lahat ng admin
+$admins = User::where('role', 'admin')->where('status', 'active')->get();
+
+foreach ($admins as $admin) {
+    AdminNotification::create([
+        'user_id'      => $admin->id,
+        'type'         => 'pending_account',
+        'title'        => 'New Registration',
+        'message'      => "{$applicant->first_name} {$applicant->last_name} has registered.",
+        'related_id'   => $applicant->id,
+        'related_type' => 'ApplicantRegistration',
+        'action_url'   => route('admin.applicants.view', $applicant->id),
+        'priority'     => 'high',
+        'is_read'      => false,
+    ]);
+}
         return redirect()->route('login')
                          ->with('success', 'Your registration has been submitted and is pending admin approval.');
     }

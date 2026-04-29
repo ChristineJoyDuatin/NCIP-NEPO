@@ -5,11 +5,16 @@
 @section('content')
 <style>
 :root {
-    --primary-green: #3E7B27;
+    --primary-green:  #2E7D46;;
     --primary-green-hover: #2f5f1e;
     --primary-green-light: #f0f7ed;
 }
-
+body, .IP-content {
+    font-family: 'Poppins', sans-serif;
+    background-color: #fff;
+    color: var(--text-dark);
+    margin:10px;
+}
 .filter-card {
     background: #fff;
     border-radius: 12px;
@@ -247,7 +252,7 @@
 }
 </style>
 
-<div class="main">
+<div class="IP-content">
     @if(session('success'))
         <div class="alert alert-success alert-dismissible fade show" role="alert">
             <i class="fas fa-check-circle me-2"></i> {{ session('success') }}

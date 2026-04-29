@@ -196,11 +196,10 @@ class ApplicantController extends Controller
 
         $data = $request->validate([
             'applicant_picture' => 'required|image|max:2048',
-            'signature' => 'required|image|max:2048',
             'tribal_certificate' => 'required|image|max:2048',
         ]);
 
-        foreach (['applicant_picture','signature','tribal_certificate'] as $fileField) {
+        foreach (['applicant_picture','tribal_certificate'] as $fileField) {
             if ($request->hasFile($fileField)) {
                 $data[$fileField] = $request->file($fileField)->store('coc_documents', 'public');
             }

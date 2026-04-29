@@ -7,7 +7,7 @@
     @include('applicant.components.progress_bar', ['application' => $application])
     <div class="track-status-container mt-4">
         <div class="status-card">
-            <h2 class="card-title">📋 Track Application Status</h2>
+            <h2 class="card-title">Track Application Status</h2>
             <div class="info-grid">
                 <p><span>Name:</span> {{ Auth::user()->full_name }}</p>
                 <p><span>Date of Application:</span> {{ $application->created_at ? $application->created_at->format('F d, Y') : 'N/A' }}</p>

@@ -438,10 +438,18 @@
                     'NAPOLCOM Requirement (PNP)','BJMP: Age Waiver (AW)','BuCor: Age Waiver (AW)','BFP: Age Waiver (AW)',
                     'AFP: Age Waiver (AW)','IPMR (IPMR)','Cert. of Tribal Marriage (CTM)','Travel Abroad (TA)'
                 ];
-                $selectedPurposes = $step1['purpose'] ?? [];
+                // Make sure we have an array of selected purposes
+                $step1Array = is_string($step1) ? json_decode($step1, true) : $step1;
+                $selectedPurposes = isset($step1Array['purpose']) ? (is_array($step1Array['purpose']) ? $step1Array['purpose'] : [$step1Array['purpose']]) : [];
             @endphp
             @foreach($purposes as $index => $p)
-                <label><input type="checkbox" {{ in_array($p, $selectedPurposes) ? 'checked' : '' }} disabled> {{ $index+1 }}. {{ $p }}</label>
+                <label>
+                    <input type="checkbox" 
+                        {{ in_array($p, $selectedPurposes) ? 'checked' : '' }} 
+                        disabled
+                    > 
+                    {{ $index+1 }}. {{ $p }}
+                </label>
             @endforeach
             <label>Others: <input type="text" value="{{ $step1['purpose_others'] ?? '' }}" readonly></label>
         </div>

@@ -16,7 +16,7 @@ class CocApplication extends Model
         'step3',
         'step4',
         'applicant_picture',
-        'signature',
+        // 'signature' removed: field no longer used for uploads in Step 5
         'tribal_certificate',
         'birth_certificate',
         'genealogy_form',

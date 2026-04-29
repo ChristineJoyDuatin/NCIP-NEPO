@@ -43,30 +43,6 @@
                                 @enderror
                             </div>
 
-                            {{-- Signature --}}
-                            <div class="upload-section">
-                                <label class="upload-label required" for="signature">
-                                    <i class="fas fa-signature"></i>
-                                    Signature
-                                </label>
-                                <div class="upload-wrapper">
-                                    <input type="file" 
-                                           name="signature" 
-                                           id="signature"
-                                           class="upload-input" 
-                                           required 
-                                           accept="image/*">
-                                    <div class="upload-placeholder">
-                                        <i class="fas fa-cloud-upload-alt"></i>
-                                        <span class="upload-text">Choose file or drag here</span>
-                                        <span class="upload-hint">JPG, PNG, GIF (Max 5MB)</span>
-                                    </div>
-                                    <div class="file-info d-none"></div>
-                                </div>
-                                @error('signature')
-                                    <span class="error-message">{{ $message }}</span>
-                                @enderror
-                            </div>
 
                             {{-- Tribal Certificate --}}
                             <div class="upload-section">

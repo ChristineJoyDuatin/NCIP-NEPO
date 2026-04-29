@@ -946,12 +946,20 @@ div[style*="display: flex"] {
                     'NAPOLCOM Requirement (PNP)','BJMP: Age Waiver (AW)','BuCor: Age Waiver (AW)','BFP: Age Waiver (AW)',
                     'AFP: Age Waiver (AW)','IPMR (IPMR)','Cert. of Tribal Marriage (CTM)','Travel Abroad (TA)'
                 ];
-                $selectedPurposes = $step1['purpose'] ?? [];
+                // Make sure we have an array of selected purposes
+                $step1Array = is_string($step1) ? json_decode($step1, true) : $step1;
+                $selectedPurposes = isset($step1Array['purpose']) ? (is_array($step1Array['purpose']) ? $step1Array['purpose'] : [$step1Array['purpose']]) : [];
             @endphp
             @foreach($purposes as $index => $p)
-                <label><input type="checkbox" {{ in_array($p, $selectedPurposes) ? 'checked' : '' }} disabled> {{ $index+1 }}. {{ $p }}</label>
+                <label>
+                    <input type="checkbox" 
+                        {{ in_array($p, $selectedPurposes) ? 'checked' : '' }} 
+                        disabled
+                    > 
+                    {{ $index+1 }}. {{ $p }}
+                </label>
             @endforeach
-            <label>Others: <input type="text" value="{{ $step1['purpose_others'] ?? '' }}" readonly></label>
+            <label>Others: <input type="text" value="{{ $step1Array['purpose_others'] ?? '' }}" readonly></label>
         </div>
     </div>
     
@@ -1182,15 +1190,7 @@ div[style*="display: flex"] {
                 </div>
                             
 
-                {{-- Signature --}}
-                <div class="doc-item mb-3">
-                    <span class="doc-label fw-bold">Applicant Signature:</span>
-                    @if(!empty($application->signature))
-                        <a href="{{ asset('storage/'.$application->signature) }}" target="_blank" class="view-btn btn btn-outline-primary btn-sm ms-2">View</a>
-                    @else
-                        <span class="text-muted ms-2">No signature uploaded</span>
-                    @endif
-                </div>
+                {{-- Signature removed — no longer required in step 5 --}}
 
                 {{-- Tribal Certificate --}}
                 <div class="doc-item mb-3">
